@@ -30,3 +30,6 @@ nats/consumer/topst-consumer
 nats/tests/test_queue
 nats/tests/test_publisher
 boards/aig/build/
+nats/consumer/test-pub
+nats/consumer/test_decode
+*.dSYM

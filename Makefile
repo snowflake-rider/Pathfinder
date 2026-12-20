@@ -22,7 +22,7 @@ verify-mac: services-up
 	$(BUN) test tests/recorder tests/server tests/ui
 
 replay:
-	$(PY) -I -m topst_nav replay --port $(PORT) --scenario $(SCENARIO)
+	$(PY) -I -m topst_nav replay --port $(PORT) --scenario $(SCENARIO) $(ARGS)
 
 services-up:
 	$(COMPOSE) up -d --wait
