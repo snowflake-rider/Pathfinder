@@ -33,3 +33,4 @@ nats/consumer/test-pub
 nats/consumer/test_decode
 *.dSYM
 .archify/
+.spannercg/

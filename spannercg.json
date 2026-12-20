@@ -1,0 +1,7 @@
+{
+  "repoId": "snowflake-rider/topst-rebuild",
+  "exclude": [
+    "**/fixtures/"
+  ],
+  "storeSource": true
+}
