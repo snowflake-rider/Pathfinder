@@ -32,3 +32,4 @@ boards/aig/build/
 nats/consumer/test-pub
 nats/consumer/test_decode
 *.dSYM
+.archify/
