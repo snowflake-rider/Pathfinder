@@ -25,7 +25,7 @@ When a request also fits another pstack skill, read its `SKILL.md` and follow it
 This is required for every request. Do it before any other work.
 
 1. **Split.** Break the request into subtasks that can run at the same time. List them in the task list before you spawn anything.
-2. **Make them exclusive.** Each subtask owns its own files, doc tab or question. No two subtasks write the same file. No subtask needs another's result. If two pieces touch the same file, or one needs the other's output, merge them into one subtask (`pstack:principle-separate-before-serializing-shared-state`).
+2. **Make them exclusive.** Each subtask owns its own files or question. No two subtasks write the same file. No subtask needs another's result. If two pieces touch the same file, or one needs the other's output, merge them into one subtask (`pstack:principle-separate-before-serializing-shared-state`).
 3. **Fan out in one message.** Send one subagent per subtask, all in a single message so they run in parallel. Use `pstack:poteto-agent` with the model and effort from `~/.claude/rules/pstack-models.md`. Use `Explore` for read-only work.
 4. **Write standalone briefs.** The first line of every brief is `Read <pstack>/skills/poteto-mode/worker.md before anything else.` Then give the goal, the exact files or tab it owns, what it must not touch, how to verify, and what to report.
 5. **Keep the main thread for judgment.** Subagents read and write. The main thread merges their summaries, not raw file dumps, and reviews each result itself (`pstack:principle-guard-the-context-window`).
@@ -35,22 +35,21 @@ Skip the split only when the whole request takes a handful of tool calls. Then d
 
 ## Project
 
-Pathfinder rebuilds topst-mini navigation from scratch, with the same behavior and stack: Python on Pi160, C on AI-G (YOLOv8s), Python on D3-G (OpenCV). Status: built on 2026-12-20 (branch `build/2026-12-20`); `make verify` passes and the replay runs end to end on this Mac (Verification › Build result 2026-12-20). The rebuild is hypothetical: it never runs on the real machines, and every machine, camera, Ethernet link and the Wi-Fi link between Pi160 and the Mac is assumed to work 100%: nothing drops or slows down. By the user's decision (2026-12-20) nothing is designed or tested for a Wi-Fi drop either (Full picture › The assumption). Software faults are still handled. Every decision on existing fault handling is made (Full picture › Decisions). The proofs still open are in Review.
+Pathfinder is BEV-CAM navigation across four machines: Python on Pi160, C on AI-G (YOLOv8s), Python on D3-G (OpenCV), and Bun and C on the Mac mini recorder. `make verify` passes and the replay runs end to end on this Mac. It never runs on the real machines: every machine, camera, Ethernet link and the Wi-Fi link between Pi160 and the Mac is taken to work 100%, and by the user's decision (2026-12-20) nothing is designed or tested for a Wi-Fi drop. Software faults are still handled. Keep this framing out of READMEs and `docs/`.
 
 ### What to read
 
-1. **Design doc (single source of truth):** [Pathfinder navigation design](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih), a Claude Doc. Read it with the Claude Docs connector (`read` on the project), never web-fetch it. There are no local copies; never export or keep one in this repository. Tabs:
-   - Overview: goal, machines, behavior kept, decisions, defaults you can change
-   - Full picture: the assumption, every flow step by step, who owns what, the decisions made
-   - Pi160 › Core, Core 쉽게 보기 (한국어), Worker, Service (systemd), Monitoring (Beszel)
-   - Boards › Floor detection
-   - Viewer, Review (proofs still open before build), Verification
-   - Mac mini › Recorder, NATS path, Protobuf plan
-   - Traffic side
-   - CLAUDE.md: the doc's copy of these project instructions
-2. **The original system (read only):** `/Users/snowflake/Workspace/topst-mini`. Start with its `AGENTS.md`, then `docs/architecture.md` and `issues/`. Never edit it from here.
+1. **Design (single source of truth): [`docs/`](docs/README.md)**, Korean Markdown, one file per topic:
+   - `overview.md`: goal, machines, key decisions, defaults you can change
+   - `architecture.md`: every flow step by step, who owns what
+   - `pi160-core.md`, `pi160-worker.md`, `pi160-service.md` (systemd and Beszel monitoring)
+   - `boards.md`: AI-G, D3-G, floor detection, launch
+   - `viewer.md`, `mac-mini.md` (recorder, NATS path, protobuf), `traffic.md`
+   - `verification.md`: what each check proves and how to run it
+2. **History (read only):** the older [Claude Doc](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih), read with the Claude Docs connector, never web-fetched. It keeps the decision history, the Review proofs and the 2026-12-20 build record. Use it only when a task needs that history; `docs/` wins where they differ. Never link it from READMEs or `docs/`.
+3. **The original system (read only):** `/Users/snowflake/Workspace/topst-mini`. Start with its `AGENTS.md`, then `docs/architecture.md` and `issues/`. Never edit it from here.
 
-Read only the tab the task needs.
+Read only the docs file the task needs.
 
 ### Rules that never relax
 
@@ -63,4 +62,4 @@ Read only the tab the task needs.
 
 ### Design changes
 
-When the design changes, edit the Claude Doc, in the tab that owns the topic. It is the only place the design lives.
+When the design changes, edit the `docs/` file that owns the topic, in Korean, core content only (no history, debates or open questions). It is the only place the design lives. Folder READMEs link to `docs/`; keep those links current when a file moves.
