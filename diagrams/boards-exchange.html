@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pi160 and the boards: one frame in flight</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; min-width: 0; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    .caption {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--color-muted);
+      margin-top: 1rem;
+    }
+
+    svg { width: 100%; min-width: 1200px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">topst-rebuild</p>
+    <h1>Pi160 and the boards: one frame in flight</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1200 568" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="boards-exchange-title boards-exchange-desc">
+        <title id="boards-exchange-title">Pi160 and the boards: one frame in flight</title>
+        <desc id="boards-exchange-desc">Swimlane of the board exchange: Pi160 sends a captured frame to AI-G and D3-G only when both boards are free, checks each reply's seq and CRC, and then either plans and draws the pair or holds the frame when a reply is invalid or later than the 150 ms deadline.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Lane dividers -->
+        <line x1="24" y1="32" x2="1184" y2="32" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+        <line x1="24" y1="132" x2="1184" y2="132" stroke="rgba(45,49,66,0.10)" stroke-width="1"/>
+        <line x1="24" y1="388" x2="1184" y2="388" stroke="rgba(45,49,66,0.10)" stroke-width="1"/>
+        <line x1="24" y1="488" x2="1184" y2="488" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+        <!-- Actor column divider -->
+        <line x1="120" y1="32" x2="120" y2="488" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+
+        <!-- Lane labels -->
+        <text x="40" y="80" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.18em">AI-G</text>
+        <text x="40" y="94" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace">fixed address</text>
+        <text x="40" y="256" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.18em">PI160</text>
+        <text x="40" y="270" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace">worker · step()</text>
+        <text x="40" y="436" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.18em">D3-G</text>
+        <text x="40" y="450" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace">fixed address</text>
+
+        <!-- Arrows (drawn first, behind nodes) -->
+        <!-- Frame captured -> both boards free? -->
+        <line x1="264" y1="260" x2="296" y2="260" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Both free? NO -> back to the next captured frame (not sent) -->
+        <path d="M 360,304 V 336 Q 360,344 352,344 H 212 Q 204,344 204,336 V 284" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <!-- Both free? YES -> send to boards -->
+        <line x1="424" y1="260" x2="464" y2="260" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Send -> AI-G -->
+        <path d="M 534,228 V 90 Q 534,82 542,82 H 644" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Send -> D3-G -->
+        <path d="M 534,292 V 430 Q 534,438 542,438 H 644" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- AI-G reply -> check -->
+        <path d="M 804,82 H 906 Q 914,82 914,90 V 228" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- D3-G reply -> check -->
+        <path d="M 804,438 H 906 Q 914,438 914,430 V 292" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Check -> valid pair in 150 ms? -->
+        <line x1="984" y1="260" x2="1016" y2="260" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Valid pair? YES -> plan and draw -->
+        <line x1="1080" y1="220" x2="1080" y2="196" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Valid pair? NO -> hold and draw -->
+        <line x1="1080" y1="300" x2="1080" y2="324" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Arrow labels -->
+        <rect x="430" y="240" width="28" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="444" y="249" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">YES</text>
+
+        <rect x="242" y="352" width="80" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="282" y="361" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">NO · NOT SENT</text>
+
+        <rect x="555" y="62" width="76" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="593" y="71" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SEQ·LEN·JPEG</text>
+
+        <rect x="555" y="418" width="76" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="593" y="427" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SEQ·LEN·JPEG</text>
+
+        <rect x="815" y="62" width="80" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="855" y="71" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SEQ·CRC·BOXES</text>
+
+        <rect x="811" y="418" width="88" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="855" y="427" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SEQ·CRC·REJECT</text>
+
+        <rect x="1088" y="202" width="28" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="1102" y="211" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">YES</text>
+
+        <rect x="1088" y="306" width="24" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="1100" y="315" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">NO</text>
+
+        <!-- Pi160: frame captured (start) -->
+        <rect x="144" y="236" width="120" height="48" rx="20" fill="#f5f5f5"/>
+        <rect x="144" y="236" width="120" height="48" rx="20" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <text x="204" y="257" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Frame captured</text>
+        <text x="204" y="271" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">BEV-CAM · 30 fps</text>
+
+        <!-- Pi160: both boards free? (focal admission rule) -->
+        <polygon points="360,216 424,260 360,304 296,260" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <text x="360" y="257" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Both boards</text>
+        <text x="360" y="271" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">free?</text>
+
+        <!-- Pi160: send to boards -->
+        <rect x="464" y="228" width="140" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="464" y="228" width="140" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="534" y="250" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Send to boards</text>
+        <text x="534" y="265" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">frame becomes inflight</text>
+        <text x="534" y="279" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">both pending = seq</text>
+
+        <!-- AI-G: person detector -->
+        <rect x="644" y="58" width="160" height="48" rx="6" fill="#f5f5f5"/>
+        <rect x="644" y="58" width="160" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="724" y="79" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Person detector</text>
+        <text x="724" y="93" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">YOLOv8s in C · class 1 only</text>
+
+        <!-- D3-G: floor detector -->
+        <rect x="644" y="414" width="160" height="48" rx="6" fill="#f5f5f5"/>
+        <rect x="644" y="414" width="160" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="724" y="435" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Floor detector</text>
+        <text x="724" y="449" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">OpenCV · 2 region lists</text>
+
+        <!-- Pi160: check replies -->
+        <rect x="844" y="228" width="140" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="844" y="228" width="140" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="914" y="250" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Check replies</text>
+        <text x="914" y="265" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">seq + CRC before payload</text>
+        <text x="914" y="279" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">late reply frees board</text>
+
+        <!-- Pi160: valid pair in 150 ms? -->
+        <polygon points="1080,220 1144,260 1080,300 1016,260" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="1080" y="257" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Valid pair</text>
+        <text x="1080" y="271" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">in 150 ms?</text>
+
+        <!-- Pi160: plan and draw (end) -->
+        <rect x="1000" y="148" width="160" height="48" rx="20" fill="#f5f5f5"/>
+        <rect x="1000" y="148" width="160" height="48" rx="20" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <text x="1080" y="169" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Plan + draw</text>
+        <text x="1080" y="183" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">route if route_visible()</text>
+
+        <!-- Pi160: hold and draw (end) -->
+        <rect x="1000" y="324" width="160" height="48" rx="20" fill="#f5f5f5"/>
+        <rect x="1000" y="324" width="160" height="48" rx="20" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <text x="1080" y="345" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Hold + draw</text>
+        <text x="1080" y="359" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">no route · gate count → 0</text>
+
+        <!-- Callouts (margin asides) -->
+        <text x="1176" y="64" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', serif" text-anchor="end">Either way, step() draws</text>
+        <text x="1176" y="82" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', serif" text-anchor="end">the frame, publishes it</text>
+        <text x="1176" y="100" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', serif" text-anchor="end">and clears inflight.</text>
+        <text x="1176" y="420" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', serif" text-anchor="end">One 150 ms deadline for</text>
+        <text x="1176" y="438" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', serif" text-anchor="end">both boards, counted from</text>
+        <text x="1176" y="456" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', serif" text-anchor="end">captured_ns, judged on Tick.</text>
+
+        <!-- Legend -->
+        <line x1="24" y1="508" x2="1184" y2="508" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <text x="24" y="524" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+
+        <rect x="24" y="538" width="24" height="12" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <text x="56" y="548" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Start / end</text>
+
+        <rect x="144" y="538" width="24" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="176" y="548" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Step</text>
+
+        <polygon points="240,544 252,538 264,544 252,550" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="272" y="548" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Decision</text>
+
+        <polygon points="352,544 364,538 376,544 364,550" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <text x="384" y="548" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Admission: a new frame only when both boards are free</text>
+
+        <line x1="640" y1="544" x2="668" y2="544" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="676" y="548" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Message or step</text>
+
+        <line x1="796" y1="544" x2="824" y2="544" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <text x="832" y="548" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Frame not sent; frames never queue</text>
+      </svg>
+    </div>
+
+    <p class="caption">Source: topst-rebuild design doc, tabs Boards (Exchange) and Pi160 › Core (Every frame drawn, Board timeout).</p>
+  </div>
+</body>
+</html>

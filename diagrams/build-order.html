@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>topst-rebuild · Build order</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1360px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    .caption {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--color-muted);
+      margin-top: 1rem;
+    }
+
+    svg { width: 100%; min-width: 1360px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">topst-rebuild</p>
+    <h1>Build order: navigation first, every step gated by tests</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1360 456" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="build-order-title build-order-desc">
+        <title id="build-order-title">topst-rebuild build order and its test gates</title>
+        <desc id="build-order-desc">The rebuild is built in order from scaffold, core reducer, planner and floor detector, io shell, systemd unit with replay, and board workers, each with its repository folders and the tests that gate it, before the Mac-side steps 07 to 11, which never block navigation; the core reducer is the focal step.</desc>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Group brackets: the doc splits steps 1-6 (navigation, first) from 7-11 (Mac, never blocks them) -->
+        <g aria-hidden="true" stroke="#bfc0c0" stroke-width="1">
+          <line x1="96" y1="68" x2="1096" y2="68"/>
+          <line x1="96" y1="68" x2="96" y2="76"/>
+          <line x1="1096" y1="68" x2="1096" y2="76"/>
+          <line x1="1104" y1="68" x2="1264" y2="68"/>
+          <line x1="1104" y1="68" x2="1104" y2="76"/>
+          <line x1="1264" y1="68" x2="1264" y2="76"/>
+        </g>
+        <g font-family="'Geist Mono', monospace" font-size="8" letter-spacing="0.14em" text-anchor="middle" fill="#5a6580">
+          <text x="596" y="60">NAVIGATION · COMES FIRST</text>
+          <text x="1184" y="60">MAC · NEVER BLOCKS 01–06</text>
+        </g>
+
+        <!-- Rail -->
+        <g aria-hidden="true">
+          <rect x="92" y="176" width="168" height="48" fill="rgba(45,49,66,0.05)" data-role="rail" data-step="scaffold" data-index="1"/>
+          <rect x="260" y="176" width="168" height="48" fill="rgba(191,69,32,0.08)" data-role="rail" data-step="core-reducer" data-index="2" data-focal="true"/>
+          <line x1="260" y1="176" x2="428" y2="176" stroke="#bf4520" stroke-width="1"/>
+          <line x1="260" y1="224" x2="428" y2="224" stroke="#bf4520" stroke-width="1"/>
+          <rect x="428" y="176" width="168" height="48" fill="rgba(45,49,66,0.05)" data-role="rail" data-step="planner-floor" data-index="3"/>
+          <rect x="596" y="176" width="168" height="48" fill="rgba(45,49,66,0.09)" data-role="rail" data-step="io-shell" data-index="4"/>
+          <rect x="764" y="176" width="168" height="48" fill="rgba(45,49,66,0.05)" data-role="rail" data-step="systemd-replay" data-index="5"/>
+          <rect x="932" y="176" width="168" height="48" fill="rgba(45,49,66,0.09)" data-role="rail" data-step="board-workers" data-index="6"/>
+          <rect x="1100" y="176" width="168" height="48" fill="rgba(45,49,66,0.05)" data-role="rail" data-step="mac-side" data-index="7"/>
+        </g>
+
+        <!-- Numbers and guides -->
+        <g font-family="'Geist Mono', monospace" font-size="8" font-weight="600" letter-spacing="0.14em" text-anchor="middle">
+          <text x="176" y="100" fill="#4f5d75" data-role="number" data-step="scaffold">01</text><line x1="176" y1="120" x2="176" y2="156" stroke="#bfc0c0"/>
+          <text x="344" y="100" fill="#bf4520" data-role="number" data-step="core-reducer">02</text><line x1="344" y1="120" x2="344" y2="156" stroke="#bf4520"/>
+          <text x="512" y="100" fill="#4f5d75" data-role="number" data-step="planner-floor">03</text><line x1="512" y1="120" x2="512" y2="156" stroke="#bfc0c0"/>
+          <text x="680" y="100" fill="#4f5d75" data-role="number" data-step="io-shell">04</text><line x1="680" y1="120" x2="680" y2="156" stroke="#bfc0c0"/>
+          <text x="848" y="100" fill="#4f5d75" data-role="number" data-step="systemd-replay">05</text><line x1="848" y1="120" x2="848" y2="156" stroke="#bfc0c0"/>
+          <text x="1016" y="100" fill="#4f5d75" data-role="number" data-step="board-workers">06</text><line x1="1016" y1="120" x2="1016" y2="156" stroke="#bfc0c0"/>
+          <text x="1184" y="100" fill="#4f5d75" data-role="number" data-step="mac-side">07</text><line x1="1184" y1="120" x2="1184" y2="156" stroke="#bfc0c0"/>
+        </g>
+
+        <!-- Medallions -->
+        <g aria-hidden="true" fill="#f5f5f5" stroke-width="1">
+          <circle cx="176" cy="200" r="36" stroke="#2d3142" data-role="medallion" data-step="scaffold"/>
+          <circle cx="344" cy="200" r="36" fill="#f5f5f5" stroke="none"/>
+          <circle cx="344" cy="200" r="36" fill="rgba(191,69,32,0.08)" stroke="#bf4520" data-role="medallion" data-step="core-reducer" data-focal="true"/>
+          <circle cx="512" cy="200" r="36" stroke="#2d3142" data-role="medallion" data-step="planner-floor"/>
+          <circle cx="680" cy="200" r="36" stroke="#2d3142" data-role="medallion" data-step="io-shell"/>
+          <circle cx="848" cy="200" r="36" stroke="#2d3142" data-role="medallion" data-step="systemd-replay"/>
+          <circle cx="1016" cy="200" r="36" stroke="#2d3142" data-role="medallion" data-step="board-workers"/>
+          <circle cx="1184" cy="200" r="36" stroke="#2d3142" data-role="medallion" data-step="mac-side"/>
+        </g>
+
+        <!-- Icons (Tabler, from primitive-icons.md): file, sync, search, api, monitoring, server, desktop -->
+        <g aria-hidden="true" fill="none" stroke="#2d3142" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(164 188)"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/></g>
+          <g transform="translate(332 188)" stroke="#bf4520"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></g>
+          <g transform="translate(500 188)"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></g>
+          <g transform="translate(668 188)"><path d="M7 4a2 2 0 0 0 -2 2v3a2 3 0 0 1 -2 3a2 3 0 0 1 2 3v3a2 2 0 0 0 2 2"/><path d="M17 4a2 2 0 0 1 2 2v3a2 3 0 0 0 2 3a2 3 0 0 0 -2 3v3a2 2 0 0 1 -2 2"/></g>
+          <g transform="translate(836 188)"><path d="M4 19l16 0"/><path d="M4 15l4 -6l4 2l4 -5l4 4"/></g>
+          <g transform="translate(1004 188)"><path d="M3 7a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3"/><path d="M3 15a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -2"/><path d="M7 8l0 .01"/><path d="M7 16l0 .01"/></g>
+          <g transform="translate(1172 188)"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></g>
+        </g>
+
+        <!-- Row keys -->
+        <g font-family="'Geist Mono', monospace" font-size="8" letter-spacing="0.14em" fill="#5a6580">
+          <text x="40" y="324">REPO</text>
+          <text x="40" y="344">GATE</text>
+        </g>
+
+        <!-- Titles, repository folders, gating tests -->
+        <g font-family="'Geist', sans-serif" text-anchor="middle">
+          <text x="176" y="296" fill="#2d3142" font-size="12" font-weight="600">Scaffold</text><text x="176" y="324" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">core/ ids · protocol/</text><text x="176" y="344" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">header + proto checks</text>
+          <text x="344" y="296" fill="#bf4520" font-size="12" font-weight="600">Core reducer</text><text x="344" y="324" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">core/ state, gate</text><text x="344" y="344" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">tables + gate model</text>
+          <text x="512" y="296" fill="#2d3142" font-size="12" font-weight="600">Planner + floor</text><text x="512" y="324" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">core/ plan, floor</text><text x="512" y="344" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">property + parity</text>
+          <text x="680" y="296" fill="#2d3142" font-size="12" font-weight="600">io shell</text><text x="680" y="324" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">io/ capture, boards, http</text><text x="680" y="344" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">io faults, BEV-CAM</text>
+          <text x="848" y="296" fill="#2d3142" font-size="12" font-weight="600">systemd + replay</text><text x="848" y="324" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">deploy/ · replay/</text><text x="848" y="344" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">e2e, kill, liveness</text>
+          <text x="1016" y="296" fill="#2d3142" font-size="12" font-weight="600">Board workers</text><text x="1016" y="324" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">boards/aig/ · boards/d3g/</text><text x="1016" y="344" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">C filter, golden bytes</text>
+          <text x="1184" y="296" fill="#2d3142" font-size="12" font-weight="600">Mac side · 07–11</text><text x="1184" y="324" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">recorder/ ui/ io/video</text><text x="1184" y="344" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">recorder, view poll, venv</text>
+        </g>
+
+        <!-- Legend strip -->
+        <line x1="40" y1="384" x2="1320" y2="384" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <text x="40" y="404" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+        <circle cx="52" cy="424" r="8" fill="#f5f5f5" stroke="#2d3142"/><text x="68" y="428" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Stage</text>
+        <circle cx="148" cy="424" r="8" fill="rgba(191,69,32,0.08)" stroke="#bf4520"/><text x="164" y="428" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Focal stage</text>
+        <text x="284" y="428" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif" font-style="italic">Equal spacing shows order, not effort. Stage 07 groups steps 07–11: recorder, light badge, encoder thread, moq-relay, UI and Bun server.</text>
+      </svg>
+    </div>
+    <p class="caption">From the design doc, Verification tab (Build order, Verification and Repository layout).</p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Route visibility gate · topst-rebuild</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    .caption {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--color-muted);
+      margin-top: 1rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">topst-rebuild</p>
+    <h1>Route visibility gate</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 548" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="state-route-gate-title state-route-gate-desc">
+        <title id="state-route-gate-title">Route visibility gate in NavState</title>
+        <desc id="state-route-gate-desc">State machine of the NavState gate: capture starts in STARTING with no clean pairs, and in LIVE each clean pair raises clean_pairs until the third opens the gate and the route is drawn, while any hold returns the count to zero.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Zone: capture LIVE (painted first) -->
+        <rect x="52" y="180" width="856" height="232" rx="8" fill="rgba(79,93,117,0.035)" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+        <text x="68" y="200" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LIVE</text>
+
+        <!-- Transitions (drawn before states) -->
+        <!-- start -> STARTING -->
+        <line x1="156" y1="54" x2="156" y2="84" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- STARTING -> 0 clean pairs -->
+        <line x1="156" y1="140" x2="156" y2="240" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- clean pair: 0 -> 1, 1 -> 2 -->
+        <line x1="228" y1="272" x2="300" y2="272" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="444" y1="272" x2="516" y2="272" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- clean pair: 2 -> gate open (headline) -->
+        <line x1="660" y1="272" x2="732" y2="272" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <!-- clean pair at 3: stays open -->
+        <path d="M780 240 V216 Q780 208 788 208 H820 Q828 208 828 216 V240" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- holds: each count returns to 0 -->
+        <path d="M372 304 V328 Q372 336 364 336 H200 Q192 336 192 328 V304" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <path d="M588 304 V352 Q588 360 580 360 H164 Q156 360 156 352 V304" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <path d="M804 304 V376 Q804 384 796 384 H128 Q120 384 120 376 V304" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+
+        <!-- Transition labels on opaque masks -->
+        <g font-family="'Geist Mono', ui-monospace, monospace" font-size="8" text-anchor="middle" letter-spacing="0.06em" fill="#4f5d75">
+          <rect x="164" y="62" width="76" height="12" rx="2" fill="#f5f5f5"/><text x="202" y="71">INIT(SESSION)</text>
+          <rect x="164" y="150" width="80" height="12" rx="2" fill="#f5f5f5"/><text x="204" y="159">CAPTURESTARTED</text>
+          <rect x="234" y="254" width="60" height="12" rx="2" fill="#f5f5f5"/><text x="264" y="263">CLEAN PAIR</text>
+          <rect x="450" y="254" width="60" height="12" rx="2" fill="#f5f5f5"/><text x="480" y="263">CLEAN PAIR</text>
+          <rect x="666" y="254" width="60" height="12" rx="2" fill="#f5f5f5"/><text x="696" y="263" fill="#bf4520">CLEAN PAIR</text>
+          <rect x="774" y="190" width="60" height="12" rx="2" fill="#f5f5f5"/><text x="804" y="199">CLEAN PAIR</text>
+          <rect x="266" y="318" width="32" height="12" rx="2" fill="#f5f5f5"/><text x="282" y="327">HOLD</text>
+          <rect x="464" y="342" width="32" height="12" rx="2" fill="#f5f5f5"/><text x="480" y="351">HOLD</text>
+          <rect x="680" y="366" width="32" height="12" rx="2" fill="#f5f5f5"/><text x="696" y="375">HOLD</text>
+        </g>
+
+        <!-- Start pseudo-state -->
+        <circle cx="156" cy="48" r="6" fill="#2d3142"/>
+
+        <!-- State: STARTING -->
+        <rect x="92" y="84" width="128" height="56" rx="8" fill="#f5f5f5"/>
+        <rect x="92" y="84" width="128" height="56" rx="8" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <rect x="100" y="90" width="44" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
+        <text x="122" y="99" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CAPTURE</text>
+        <text x="156" y="118" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">STARTING</text>
+        <text x="156" y="132" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">frames ignored</text>
+
+        <!-- State: 0 clean pairs -->
+        <rect x="84" y="240" width="144" height="64" rx="8" fill="#f5f5f5"/>
+        <rect x="84" y="240" width="144" height="64" rx="8" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="92" y="246" width="40" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="112" y="255" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">HIDDEN</text>
+        <text x="156" y="278" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">0 clean pairs</text>
+        <text x="156" y="293" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">clean_pairs = 0</text>
+
+        <!-- State: 1 clean pair -->
+        <rect x="300" y="240" width="144" height="64" rx="8" fill="#f5f5f5"/>
+        <rect x="300" y="240" width="144" height="64" rx="8" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="308" y="246" width="40" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="328" y="255" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">HIDDEN</text>
+        <text x="372" y="278" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">1 clean pair</text>
+        <text x="372" y="293" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">clean_pairs = 1</text>
+
+        <!-- State: 2 clean pairs -->
+        <rect x="516" y="240" width="144" height="64" rx="8" fill="#f5f5f5"/>
+        <rect x="516" y="240" width="144" height="64" rx="8" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="524" y="246" width="40" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="544" y="255" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">HIDDEN</text>
+        <text x="588" y="278" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">2 clean pairs</text>
+        <text x="588" y="293" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">clean_pairs = 2</text>
+
+        <!-- State: gate open (focal) -->
+        <rect x="732" y="240" width="144" height="64" rx="8" fill="#f5f5f5"/>
+        <rect x="732" y="240" width="144" height="64" rx="8" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <rect x="740" y="246" width="40" height="12" rx="2" fill="transparent" stroke="rgba(191,69,32,0.50)" stroke-width="0.8"/>
+        <text x="760" y="255" fill="#bf4520" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SHOWN</text>
+        <text x="804" y="278" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Gate open</text>
+        <text x="804" y="293" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">clean_pairs = 3</text>
+
+        <!-- Annotation callout: exits from any state -->
+        <path d="M262 48 H166" fill="none" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="268" y="52" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">Restart or CaptureEnded in any state emits Exit(reason);</text>
+        <text x="268" y="72" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">the next process begins again at init(), with clean_pairs = 0.</text>
+
+        <!-- Key strip -->
+        <line x1="52" y1="444" x2="908" y2="444" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <g font-family="'Geist Mono', ui-monospace, monospace">
+          <text x="52" y="470" fill="#2d3142" font-size="8" letter-spacing="0.14em">CLEAN PAIR</text>
+          <text x="140" y="470" fill="#4f5d75" font-size="9">both replies inside board_reply_ms (150 ms), no person, d3.frame_regions not empty, ≤ frame_fresh_ms (200 ms) after the last pair</text>
+          <text x="52" y="490" fill="#2d3142" font-size="8" letter-spacing="0.14em">HOLD</text>
+          <text x="140" y="490" fill="#4f5d75" font-size="9">a person in inflight.aig (even before D3-G replies), stale input, a board timeout, or a Reject such as EMPTY: clean_pairs = 0</text>
+          <text x="52" y="510" fill="#2d3142" font-size="8" letter-spacing="0.14em">NO CHANGE</text>
+          <text x="140" y="510" fill="#4f5d75" font-size="9">a late reply to a lower seq only frees its board; clean_pairs is kept</text>
+        </g>
+      </svg>
+    </div>
+
+    <p class="caption">From the design doc, Pi160 › Core tab: Gate, Early person stop, Empty list, Capture transitions, Stale results, Board timeout.</p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>One drawn frame, layer by layer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    .caption {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--color-muted);
+      margin-top: 1rem;
+    }
+
+    svg { width: 100%; min-width: 1000px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">topst-rebuild</p>
+    <h1>One drawn frame, layer by layer</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1000 908" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="exploded-frame-title exploded-frame-desc">
+        <title id="exploded-frame-title">One drawn frame, layer by layer</title>
+        <desc id="exploded-frame-desc">Exploded view of one video frame as Pi160 draws it: the BEV-CAM JPEG at the base, then the grid with START, GOAL and the seq stamp, the D3-G obstacle outlines, the AI-G person boxes, and the route on top as the focal layer, which never shares a frame with a person box.</desc>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <g data-exploded data-origin="324 628" data-gap="140">
+        <line data-role="trace" x1="170.34" y1="694" x2="170.34" y2="122" stroke="rgba(45,49,66,0.3)" stroke-width="0.8" stroke-dasharray="4,3"/><line data-role="trace" x1="529.66" y1="720" x2="529.66" y2="148" stroke="rgba(45,49,66,0.3)" stroke-width="0.8" stroke-dasharray="4,3"/>
+        <g data-part="camera" data-name="Camera frame" data-rect="0 0 208 156 4" data-z="0" data-t="12" data-level="0"><path data-role="silhouette" d="M 170.34 694 A 5.66 2.83 0 0 1 172 692 L 320 618 A 5.66 2.83 0 0 1 328 618 L 528 718 A 5.66 2.83 0 0 1 529.66 720 L 529.66 732 A 5.66 2.83 0 0 1 528 734 L 380 808 A 5.66 2.83 0 0 1 372 808 L 172 708 A 5.66 2.83 0 0 1 170.34 706 Z" fill="#ffffff"/><path d="M 170.34 694 A 5.66 2.83 0 0 0 172 696 L 372 796 A 5.66 2.83 0 0 0 376 796.83 L 376 808.83 A 5.66 2.83 0 0 1 372 808 L 172 708 A 5.66 2.83 0 0 1 170.34 706 Z" fill="rgba(45,49,66,0.07)"/><path d="M 376 796.83 A 5.66 2.83 0 0 0 380 796 L 528 722 A 5.66 2.83 0 0 0 529.66 720 L 529.66 732 A 5.66 2.83 0 0 1 528 734 L 380 808 A 5.66 2.83 0 0 1 376 808.83 Z" fill="rgba(45,49,66,0.15)"/><polygon points="324 622 520 720 376 792 180 694" fill="rgba(45,49,66,0.06)"/><polygon points="326 704 344 713 326 722 308 713" fill="rgba(45,49,66,0.2)"/><polygon points="392 695 410 704 398 710 380 701" fill="rgba(45,49,66,0.2)"/><ellipse cx="353" cy="738.5" rx="8.49" ry="4.24" fill="rgba(45,49,66,0.28)"/><polygon points="362 644 368 647 362 650 356 647" fill="rgba(45,49,66,0.55)"/><polygon points="470 698 476 701 470 704 464 701" fill="rgba(45,49,66,0.55)"/><polygon points="230 710 236 713 230 716 224 713" fill="rgba(45,49,66,0.55)"/><polygon points="338 764 344 767 338 770 332 767" fill="rgba(45,49,66,0.55)"/><path d="M 170.34 694 A 5.66 2.83 0 0 0 172 696 L 372 796 A 5.66 2.83 0 0 0 380 796 L 528 722 A 5.66 2.83 0 0 0 529.66 720" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 170.34 694 A 5.66 2.83 0 0 1 172 692 L 320 618 A 5.66 2.83 0 0 1 328 618 L 528 718 A 5.66 2.83 0 0 1 529.66 720 L 529.66 732 A 5.66 2.83 0 0 1 528 734 L 380 808 A 5.66 2.83 0 0 1 372 808 L 172 708 A 5.66 2.83 0 0 1 170.34 706 Z" fill="none" stroke="#2d3142" stroke-width="1.2" stroke-linejoin="round"/><g data-role="label"><line data-role="leader" x1="535.66" y1="726" x2="581.66" y2="726" stroke="rgba(45,49,66,0.4)" stroke-width="0.8"/><circle cx="529.66" cy="726" r="2" fill="#2d3142"/><text data-role="name" x="593.66" y="725" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', sans-serif">Camera frame</text><text x="593.66" y="741" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" letter-spacing="0.08em">bev-cam jpeg, decoded once</text></g></g>
+        <g data-part="grid" data-name="Grid + stamp" data-rect="0 0 208 156 4" data-z="152" data-t="4" data-level="1"><path data-role="silhouette" d="M 170.34 550 A 5.66 2.83 0 0 1 172 548 L 320 474 A 5.66 2.83 0 0 1 328 474 L 528 574 A 5.66 2.83 0 0 1 529.66 576 L 529.66 580 A 5.66 2.83 0 0 1 528 582 L 380 656 A 5.66 2.83 0 0 1 372 656 L 172 556 A 5.66 2.83 0 0 1 170.34 554 Z" fill="#ffffff"/><path d="M 170.34 550 A 5.66 2.83 0 0 0 172 552 L 372 652 A 5.66 2.83 0 0 0 376 652.83 L 376 656.83 A 5.66 2.83 0 0 1 372 656 L 172 556 A 5.66 2.83 0 0 1 170.34 554 Z" fill="rgba(45,49,66,0.07)"/><path d="M 376 652.83 A 5.66 2.83 0 0 0 380 652 L 528 578 A 5.66 2.83 0 0 0 529.66 576 L 529.66 580 A 5.66 2.83 0 0 1 528 582 L 380 656 A 5.66 2.83 0 0 1 376 656.83 Z" fill="rgba(45,49,66,0.15)"/><path d="M 374 509 L 242 575 M 386 515 L 254 581 M 398 521 L 266 587 M 410 527 L 278 593 M 422 533 L 290 599 M 434 539 L 302 605 M 446 545 L 314 611 M 458 551 L 326 617 M 350 509 L 458 563 M 338 515 L 446 569 M 326 521 L 434 575 M 314 527 L 422 581 M 302 533 L 410 587 M 290 539 L 398 593 M 278 545 L 386 599 M 266 551 L 374 605 M 254 557 L 362 611 M 242 563 L 350 617" fill="none" stroke="rgba(45,49,66,0.4)" stroke-width="0.6"/><polygon points="242 563 254 569 242 575 230 569" fill="rgba(45,49,66,0.22)"/><polygon points="458 551 470 557 458 563 446 557" fill="rgba(45,49,66,0.22)"/><polygon points="362 503 470 557 338 623 230 569" fill="none" stroke="rgba(45,49,66,0.7)" stroke-width="0.8"/><text transform="matrix(1,0.5,-1,0.5,324,472)" x="10" y="142" fill="#2d3142" font-size="10" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.04em">START</text><text transform="matrix(1,0.5,-1,0.5,324,472)" x="164" y="22" fill="#2d3142" font-size="10" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.04em">GOAL</text><text transform="matrix(1,0.5,-1,0.5,324,472)" x="164" y="148" fill="#4f5d75" font-size="10" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.04em">seq n</text><path d="M 170.34 550 A 5.66 2.83 0 0 0 172 552 L 372 652 A 5.66 2.83 0 0 0 380 652 L 528 578 A 5.66 2.83 0 0 0 529.66 576" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 170.34 550 A 5.66 2.83 0 0 1 172 548 L 320 474 A 5.66 2.83 0 0 1 328 474 L 528 574 A 5.66 2.83 0 0 1 529.66 576 L 529.66 580 A 5.66 2.83 0 0 1 528 582 L 380 656 A 5.66 2.83 0 0 1 372 656 L 172 556 A 5.66 2.83 0 0 1 170.34 554 Z" fill="none" stroke="#2d3142" stroke-width="1.2" stroke-linejoin="round"/><g data-role="label"><line data-role="leader" x1="535.66" y1="578" x2="581.66" y2="578" stroke="rgba(45,49,66,0.4)" stroke-width="0.8"/><circle cx="529.66" cy="578" r="2" fill="#2d3142"/><text data-role="name" x="593.66" y="577" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', sans-serif">Grid + stamp</text><text x="593.66" y="593" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" letter-spacing="0.08em">start, goal, seq in a corner</text></g></g>
+        <g data-part="obstacles" data-name="Obstacles" data-rect="0 0 208 156 4" data-z="296" data-t="4" data-level="2"><path data-role="silhouette" d="M 170.34 406 A 5.66 2.83 0 0 1 172 404 L 320 330 A 5.66 2.83 0 0 1 328 330 L 528 430 A 5.66 2.83 0 0 1 529.66 432 L 529.66 436 A 5.66 2.83 0 0 1 528 438 L 380 512 A 5.66 2.83 0 0 1 372 512 L 172 412 A 5.66 2.83 0 0 1 170.34 410 Z" fill="#ffffff"/><path d="M 170.34 406 A 5.66 2.83 0 0 0 172 408 L 372 508 A 5.66 2.83 0 0 0 376 508.83 L 376 512.83 A 5.66 2.83 0 0 1 372 512 L 172 412 A 5.66 2.83 0 0 1 170.34 410 Z" fill="rgba(45,49,66,0.07)"/><path d="M 376 508.83 A 5.66 2.83 0 0 0 380 508 L 528 434 A 5.66 2.83 0 0 0 529.66 432 L 529.66 436 A 5.66 2.83 0 0 1 528 438 L 380 512 A 5.66 2.83 0 0 1 376 512.83 Z" fill="rgba(45,49,66,0.15)"/><polygon points="326 413 350 425 326 437 302 425" fill="rgba(45,49,66,0.06)" stroke="#2d3142" stroke-width="1"/><polygon points="392 404 416 416 398 425 374 413" fill="rgba(45,49,66,0.06)" stroke="#2d3142" stroke-width="1"/><path d="M 170.34 406 A 5.66 2.83 0 0 0 172 408 L 372 508 A 5.66 2.83 0 0 0 380 508 L 528 434 A 5.66 2.83 0 0 0 529.66 432" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 170.34 406 A 5.66 2.83 0 0 1 172 404 L 320 330 A 5.66 2.83 0 0 1 328 330 L 528 430 A 5.66 2.83 0 0 1 529.66 432 L 529.66 436 A 5.66 2.83 0 0 1 528 438 L 380 512 A 5.66 2.83 0 0 1 372 512 L 172 412 A 5.66 2.83 0 0 1 170.34 410 Z" fill="none" stroke="#2d3142" stroke-width="1.2" stroke-linejoin="round"/><g data-role="label"><line data-role="leader" x1="535.66" y1="434" x2="581.66" y2="434" stroke="rgba(45,49,66,0.4)" stroke-width="0.8"/><circle cx="529.66" cy="434" r="2" fill="#2d3142"/><text data-role="name" x="593.66" y="433" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', sans-serif">Obstacles</text><text x="593.66" y="449" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" letter-spacing="0.08em">d3-g frame + reference regions</text></g></g>
+        <g data-part="people" data-name="Person boxes" data-rect="0 0 208 156 4" data-z="440" data-t="4" data-level="3"><path data-role="silhouette" d="M 170.34 262 A 5.66 2.83 0 0 1 172 260 L 320 186 A 5.66 2.83 0 0 1 328 186 L 528 286 A 5.66 2.83 0 0 1 529.66 288 L 529.66 292 A 5.66 2.83 0 0 1 528 294 L 380 368 A 5.66 2.83 0 0 1 372 368 L 172 268 A 5.66 2.83 0 0 1 170.34 266 Z" fill="#ffffff"/><path d="M 170.34 262 A 5.66 2.83 0 0 0 172 264 L 372 364 A 5.66 2.83 0 0 0 376 364.83 L 376 368.83 A 5.66 2.83 0 0 1 372 368 L 172 268 A 5.66 2.83 0 0 1 170.34 266 Z" fill="rgba(45,49,66,0.07)"/><path d="M 376 364.83 A 5.66 2.83 0 0 0 380 364 L 528 290 A 5.66 2.83 0 0 0 529.66 288 L 529.66 292 A 5.66 2.83 0 0 1 528 294 L 380 368 A 5.66 2.83 0 0 1 376 368.83 Z" fill="rgba(45,49,66,0.15)"/><polygon points="356 296 374 305 350 317 332 308" fill="rgba(45,49,66,0.06)" stroke="#2d3142" stroke-width="1.2"/><path d="M 170.34 262 A 5.66 2.83 0 0 0 172 264 L 372 364 A 5.66 2.83 0 0 0 380 364 L 528 290 A 5.66 2.83 0 0 0 529.66 288" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/><path d="M 170.34 262 A 5.66 2.83 0 0 1 172 260 L 320 186 A 5.66 2.83 0 0 1 328 186 L 528 286 A 5.66 2.83 0 0 1 529.66 288 L 529.66 292 A 5.66 2.83 0 0 1 528 294 L 380 368 A 5.66 2.83 0 0 1 372 368 L 172 268 A 5.66 2.83 0 0 1 170.34 266 Z" fill="none" stroke="#2d3142" stroke-width="1.2" stroke-linejoin="round"/><g data-role="label"><line data-role="leader" x1="535.66" y1="290" x2="581.66" y2="290" stroke="rgba(45,49,66,0.4)" stroke-width="0.8"/><circle cx="529.66" cy="290" r="2" fill="#2d3142"/><text data-role="name" x="593.66" y="289" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', sans-serif">Person boxes</text><text x="593.66" y="305" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" letter-spacing="0.08em">ai-g, people only</text></g></g>
+        <g data-part="route" data-name="Route" data-rect="0 0 208 156 4" data-z="584" data-t="4" data-level="4" data-focal><path data-role="silhouette" d="M 170.34 118 A 5.66 2.83 0 0 1 172 116 L 320 42 A 5.66 2.83 0 0 1 328 42 L 528 142 A 5.66 2.83 0 0 1 529.66 144 L 529.66 148 A 5.66 2.83 0 0 1 528 150 L 380 224 A 5.66 2.83 0 0 1 372 224 L 172 124 A 5.66 2.83 0 0 1 170.34 122 Z" fill="#ffffff"/><path d="M 380 220 A 5.66 2.83 0 0 1 372 220 L 172 120 A 5.66 2.83 0 0 1 172 116 L 320 42 A 5.66 2.83 0 0 1 328 42 L 528 142 A 5.66 2.83 0 0 1 528 146 Z" fill="rgba(191,69,32,0.1)"/><path d="M 170.34 118 A 5.66 2.83 0 0 0 172 120 L 372 220 A 5.66 2.83 0 0 0 376 220.83 L 376 224.83 A 5.66 2.83 0 0 1 372 224 L 172 124 A 5.66 2.83 0 0 1 170.34 122 Z" fill="rgba(191,69,32,0.2)"/><path d="M 376 220.83 A 5.66 2.83 0 0 0 380 220 L 528 146 A 5.66 2.83 0 0 0 529.66 144 L 529.66 148 A 5.66 2.83 0 0 1 528 150 L 380 224 A 5.66 2.83 0 0 1 376 224.83 Z" fill="rgba(191,69,32,0.32)"/><polyline points="242 137 266 125 302 125 326 113 374 113 386 107 422 107 458 125" fill="none" stroke="#bf4520" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="242" cy="137" rx="4.24" ry="2.12" fill="#bf4520"/><ellipse cx="458" cy="125" rx="5.66" ry="2.83" fill="#f5f5f5" stroke="#bf4520" stroke-width="1.6"/><path d="M 170.34 118 A 5.66 2.83 0 0 0 172 120 L 372 220 A 5.66 2.83 0 0 0 380 220 L 528 146 A 5.66 2.83 0 0 0 529.66 144" fill="none" stroke="rgba(191,69,32,0.7)" stroke-width="0.8"/><path d="M 170.34 118 A 5.66 2.83 0 0 1 172 116 L 320 42 A 5.66 2.83 0 0 1 328 42 L 528 142 A 5.66 2.83 0 0 1 529.66 144 L 529.66 148 A 5.66 2.83 0 0 1 528 150 L 380 224 A 5.66 2.83 0 0 1 372 224 L 172 124 A 5.66 2.83 0 0 1 170.34 122 Z" fill="none" stroke="#bf4520" stroke-width="1.2" stroke-linejoin="round"/><g data-role="label"><line data-role="leader" x1="535.66" y1="146" x2="581.66" y2="146" stroke="rgba(191,69,32,0.6)" stroke-width="0.8"/><circle cx="529.66" cy="146" r="2" fill="#bf4520"/><text data-role="name" x="593.66" y="145" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', sans-serif">Route</text><text x="593.66" y="161" fill="#bf4520" font-size="10" font-family="'Geist Mono', monospace" letter-spacing="0.08em">only while route_visible()</text></g></g>
+        </g>
+        <line x1="170.34" y1="824" x2="833.66" y2="824" stroke="rgba(45,49,66,0.1)" stroke-width="0.8"/><text x="170.34" y="844" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">NEVER TOGETHER</text><text x="300" y="844" fill="#2d3142" font-size="14" font-family="'Instrument Serif', serif" font-style="italic">A person and a route never appear in the same picture: a frame with a person gets its box and no route.</text><text x="170.34" y="868" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">FOCAL LAYER</text><text x="300" y="868" fill="#2d3142" font-size="14" font-family="'Instrument Serif', serif" font-style="italic">The route returns only after three fresh, person-free pairs in a row; a held frame is drawn without it.</text>
+      </svg>
+    </div>
+    <p class="caption">Source: design doc, Pi160 › Worker › Rendering and Pi160 › Core (draw(), Early person stop); Full picture › Route and person.</p>
+  </div>
+</body>
+</html>

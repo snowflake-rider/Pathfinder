@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Behavior kept, traced to design and test · topst-rebuild</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    .caption {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--color-muted);
+      margin-top: 1rem;
+    }
+
+    svg { width: 100%; min-width: 1200px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">topst-rebuild</p>
+    <h1>Behavior kept, traced to design and test</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1200 852" xmlns="http://www.w3.org/2000/svg" role="img" data-diagram-type="requirement-traceability" aria-labelledby="traceability-title traceability-desc">
+        <title id="traceability-title">Behavior kept, traced to design and test</title>
+        <desc id="traceability-desc">Six behaviors that topst-rebuild keeps from topst-mini, each traced from the Overview tab to the design element that enforces it and the test that proves it; the fixed tape-corner calibration has neither a named design element nor a test.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+<text x="40" y="48" fill="#4f5d75" font-size="11" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">SOURCE</text>
+<text x="40" y="66" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">OVERVIEW TAB</text>
+<text x="200" y="48" fill="#4f5d75" font-size="11" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">REQUIREMENT</text>
+<text x="200" y="66" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">BEHAVIOR KEPT FROM TOPST-MINI</text>
+<text x="560" y="48" fill="#4f5d75" font-size="11" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">SATISFIED BY</text>
+<text x="560" y="66" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">DESIGN ELEMENT · OWNING TAB</text>
+<text x="864" y="48" fill="#4f5d75" font-size="11" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">VERIFIED BY</text>
+<text x="864" y="66" fill="#5a6580" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">VERIFICATION TAB</text>
+<line x1="40" y1="80" x2="1160" y2="80" stroke="#bfc0c0" stroke-width="1.5"/>
+<g data-trace-row="Input" data-trace-source="Overview › Behavior kept, item 1">
+<g data-diagram-role="source" data-trace-kind="source" data-trace-id="Overview #1" data-source-ref="Overview › Behavior kept from topst-mini, item 1" data-trace-rel="derives" data-trace-from="Overview #1" data-trace-to="Input">
+<rect x="40" y="96" width="144" height="96" rx="6" fill="#ffffff" stroke="#bfc0c0" stroke-width="1"/>
+<text x="56" y="120" fill="#4f5d75" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Overview #1</text>
+<text x="56" y="142" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">Behavior kept</tspan></text>
+<text x="56" y="159" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">from topst-mini</tspan></text>
+</g>
+<g data-diagram-role="requirement" data-trace-kind="requirement" data-trace-id="Input">
+<rect x="200" y="96" width="344" height="96" rx="6" fill="#ffffff" stroke="#bfc0c0" stroke-width="1"/>
+<text x="216" y="120" fill="#4f5d75" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Input</text>
+<text x="528" y="120" fill="#5a6580" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="end">FROM OVERVIEW #1</text>
+<text x="216" y="142" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">Use BEV-CAM only. Never use the</tspan></text>
+<text x="216" y="159" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">front camera.</tspan></text>
+</g>
+<g data-diagram-role="design-element" data-trace-kind="design" data-trace-id="io/capture" data-trace-rel="satisfies" data-trace-from="io/capture" data-trace-to="Input">
+<rect x="560" y="96" width="288" height="96" rx="6" fill="#ffffff" stroke="#2e5aa8" stroke-width="1"/>
+<text x="576" y="120" fill="#2e5aa8" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">io/capture</text>
+<text x="832" y="120" fill="#5a6580" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="end">SATISFIES · WORKER</text>
+<text x="576" y="142" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">The only module that opens a</tspan></text>
+<text x="576" y="159" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">camera: FFmpeg MJPEG from BEV-CAM.</tspan></text>
+</g>
+<g data-diagram-role="verification" data-trace-kind="test" data-trace-id="BEV-CAM only" data-trace-rel="verifies" data-trace-from="BEV-CAM only" data-trace-to="Input">
+<rect x="864" y="96" width="296" height="96" rx="6" fill="#ffffff" stroke="#2e5aa8" stroke-width="1"/>
+<text x="880" y="120" fill="#2e5aa8" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">BEV-CAM only</text>
+<text x="1144" y="120" fill="#5a6580" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="end">VERIFIES</text>
+<text x="880" y="142" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">A test checks that </tspan><tspan font-family="'Geist Mono', ui-monospace, monospace">io/capture</tspan></text>
+<text x="880" y="159" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">opens BEV-CAM.</tspan></text>
+</g>
+</g>
+<line x1="40" y1="202" x2="1160" y2="202" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+<g data-trace-row="Grid" data-trace-source="Overview › Behavior kept, item 3">
+<g data-diagram-role="source" data-trace-kind="source" data-trace-id="Overview #3" data-source-ref="Overview › Behavior kept from topst-mini, item 3" data-trace-rel="derives" data-trace-from="Overview #3" data-trace-to="Grid">
+<rect x="40" y="212" width="144" height="96" rx="6" fill="#ffffff" stroke="#bfc0c0" stroke-width="1"/>
+<text x="56" y="236" fill="#4f5d75" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Overview #3</text>
+<text x="56" y="258" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">Behavior kept</tspan></text>
+<text x="56" y="275" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">from topst-mini</tspan></text>
+</g>
+<g data-diagram-role="requirement" data-trace-kind="requirement" data-trace-id="Grid">
+<rect x="200" y="212" width="344" height="96" rx="6" fill="#ffffff" stroke="#bfc0c0" stroke-width="1"/>
+<text x="216" y="236" fill="#4f5d75" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Grid</text>
+<text x="528" y="236" fill="#5a6580" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="end">FROM OVERVIEW #3</text>
+<text x="216" y="258" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">The tape corners are a fixed</tspan></text>
+<text x="216" y="275" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">calibration constant.</tspan></text>
+</g>
+<g data-diagram-role="coverage-gap" data-trace-rel="satisfies" data-trace-missing="true" data-trace-to="Grid">
+<rect x="560" y="212" width="288" height="96" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="576" y="236" fill="#bf4520" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">NO LINKED ELEMENT</text>
+<text x="832" y="236" fill="#bf4520" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="end">MISSING</text>
+<text x="576" y="258" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">No element that holds the tape</tspan></text>
+<text x="576" y="275" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">corners is named in Core,</tspan></text>
+<text x="576" y="292" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">Worker or Boards.</tspan></text>
+</g>
+<g data-diagram-role="coverage-gap" data-trace-rel="verifies" data-trace-missing="true" data-trace-to="Grid">
+<rect x="864" y="212" width="296" height="96" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="880" y="236" fill="#bf4520" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">NO VERIFICATION</text>
+<text x="1144" y="236" fill="#bf4520" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="end">MISSING</text>
+<text x="880" y="258" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">Verification names no test</tspan></text>
+<text x="880" y="275" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">for the tape corners.</tspan></text>
+</g>
+</g>
+<line x1="40" y1="318" x2="1160" y2="318" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+<g data-trace-row="Obstacles" data-trace-source="Overview › Behavior kept, item 4">
+<g data-diagram-role="source" data-trace-kind="source" data-trace-id="Overview #4" data-source-ref="Overview › Behavior kept from topst-mini, item 4" data-trace-rel="derives" data-trace-from="Overview #4" data-trace-to="Obstacles">
+<rect x="40" y="328" width="144" height="96" rx="6" fill="#ffffff" stroke="#bfc0c0" stroke-width="1"/>
+<text x="56" y="352" fill="#4f5d75" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Overview #4</text>
+<text x="56" y="374" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">Behavior kept</tspan></text>
+<text x="56" y="391" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">from topst-mini</tspan></text>
+</g>
+<g data-diagram-role="requirement" data-trace-kind="requirement" data-trace-id="Obstacles">
+<rect x="200" y="328" width="344" height="96" rx="6" fill="#ffffff" stroke="#bfc0c0" stroke-width="1"/>
+<text x="216" y="352" fill="#4f5d75" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Obstacles</text>
+<text x="528" y="352" fill="#5a6580" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="end">FROM OVERVIEW #4</text>
+<text x="216" y="374" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">Every D3-G region of the same JPEG,</tspan></text>
+<text x="216" y="391" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">nothing from AI-G. An empty D3-G</tspan></text>
+<text x="216" y="408" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">list blocks the search.</tspan></text>
+</g>
+<g data-diagram-role="design-element" data-trace-kind="design" data-trace-id="observe()" data-trace-rel="satisfies" data-trace-from="observe()" data-trace-to="Obstacles">
+<rect x="560" y="328" width="288" height="96" rx="6" fill="#ffffff" stroke="#2e5aa8" stroke-width="1"/>
+<text x="576" y="352" fill="#2e5aa8" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">observe()</text>
+<text x="832" y="352" fill="#5a6580" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="end">SATISFIES · CORE</text>
+<text x="576" y="374" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">Obstacles are every region in</tspan></text>
+<text x="576" y="391" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist Mono', ui-monospace, monospace">pair.d3</tspan><tspan font-family="'Geist', system-ui, sans-serif">, frame and reference;</tspan></text>
+<text x="576" y="408" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist Mono', ui-monospace, monospace">step()</tspan><tspan font-family="'Geist', system-ui, sans-serif"> has held an EMPTY pair.</tspan></text>
+</g>
+<g data-diagram-role="verification" data-trace-kind="test" data-trace-id="Property · obstacles" data-trace-rel="verifies" data-trace-from="Property · obstacles" data-trace-to="Obstacles">
+<rect x="864" y="328" width="296" height="96" rx="6" fill="#ffffff" stroke="#2e5aa8" stroke-width="1"/>
+<text x="880" y="352" fill="#2e5aa8" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Property · obstacles</text>
+<text x="1144" y="352" fill="#5a6580" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="end">VERIFIES</text>
+<text x="880" y="374" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">The obstacle set always equals</tspan></text>
+<text x="880" y="391" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">the D3-G regions of the same</tspan></text>
+<text x="880" y="408" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">JPEG, whatever AI-G reports.</tspan></text>
+</g>
+</g>
+<line x1="40" y1="434" x2="1160" y2="434" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+<g data-trace-row="Hiding the route" data-trace-source="Overview › Behavior kept, item 5">
+<g data-diagram-role="source" data-trace-kind="source" data-trace-id="Overview #5" data-source-ref="Overview › Behavior kept from topst-mini, item 5" data-trace-rel="derives" data-trace-from="Overview #5" data-trace-to="Hiding the route">
+<rect x="40" y="444" width="144" height="96" rx="6" fill="#ffffff" stroke="#bfc0c0" stroke-width="1"/>
+<text x="56" y="468" fill="#4f5d75" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Overview #5</text>
+<text x="56" y="490" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">Behavior kept</tspan></text>
+<text x="56" y="507" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">from topst-mini</tspan></text>
+</g>
+<g data-diagram-role="requirement" data-trace-kind="requirement" data-trace-id="Hiding the route">
+<rect x="200" y="444" width="344" height="96" rx="6" fill="#ffffff" stroke="#bfc0c0" stroke-width="1"/>
+<text x="216" y="468" fill="#4f5d75" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Hiding the route</text>
+<text x="528" y="468" fill="#5a6580" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="end">FROM OVERVIEW #5</text>
+<text x="216" y="490" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">A person, a stale input, or a missing or</tspan></text>
+<text x="216" y="507" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">invalid reply hides the route. It returns</tspan></text>
+<text x="216" y="524" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">after three fresh, person-free pairs.</tspan></text>
+</g>
+<g data-diagram-role="design-element" data-trace-kind="design" data-trace-id="route_visible()" data-trace-rel="satisfies" data-trace-from="route_visible()" data-trace-to="Hiding the route">
+<rect x="560" y="444" width="288" height="96" rx="6" fill="#ffffff" stroke="#2e5aa8" stroke-width="1"/>
+<text x="576" y="468" fill="#2e5aa8" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">route_visible()</text>
+<text x="832" y="468" fill="#5a6580" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="end">SATISFIES · CORE</text>
+<text x="576" y="490" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">The one check that the route may</tspan></text>
+<text x="576" y="507" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">show. Each hold resets the gate;</tspan></text>
+<text x="576" y="524" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">it reopens after 3 clean pairs.</tspan></text>
+</g>
+<g data-diagram-role="verification" data-trace-kind="test" data-trace-id="Property · visibility" data-trace-rel="verifies" data-trace-from="Property · visibility" data-trace-to="Hiding the route">
+<rect x="864" y="444" width="296" height="96" rx="6" fill="#ffffff" stroke="#2e5aa8" stroke-width="1"/>
+<text x="880" y="468" fill="#2e5aa8" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Property · visibility</text>
+<text x="1144" y="468" fill="#5a6580" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="end">VERIFIES</text>
+<text x="880" y="490" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist Mono', ui-monospace, monospace">route_visible</tspan><tspan font-family="'Geist', system-ui, sans-serif"> is false on stale</tspan></text>
+<text x="880" y="507" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">input, a missing or invalid reply,</tspan></text>
+<text x="880" y="524" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">or a person in view.</tspan></text>
+</g>
+</g>
+<line x1="40" y1="550" x2="1160" y2="550" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+<g data-trace-row="No Lock or Replan" data-trace-source="Overview › Behavior kept, item 6">
+<g data-diagram-role="source" data-trace-kind="source" data-trace-id="Overview #6" data-source-ref="Overview › Behavior kept from topst-mini, item 6" data-trace-rel="derives" data-trace-from="Overview #6" data-trace-to="No Lock or Replan">
+<rect x="40" y="560" width="144" height="96" rx="6" fill="#ffffff" stroke="#bfc0c0" stroke-width="1"/>
+<text x="56" y="584" fill="#4f5d75" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Overview #6</text>
+<text x="56" y="606" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">Behavior kept</tspan></text>
+<text x="56" y="623" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">from topst-mini</tspan></text>
+</g>
+<g data-diagram-role="requirement" data-trace-kind="requirement" data-trace-id="No Lock or Replan">
+<rect x="200" y="560" width="344" height="96" rx="6" fill="#ffffff" stroke="#bfc0c0" stroke-width="1"/>
+<text x="216" y="584" fill="#4f5d75" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">No Lock or Replan</text>
+<text x="528" y="584" fill="#5a6580" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="end">FROM OVERVIEW #6</text>
+<text x="216" y="606" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">The route always follows the newest</tspan></text>
+<text x="216" y="623" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">finished plan, and nothing freezes it.</tspan></text>
+<text x="216" y="640" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">Restart is the viewer&#x27;s only command.</tspan></text>
+</g>
+<g data-diagram-role="design-element" data-trace-kind="design" data-trace-id="step()" data-trace-rel="satisfies" data-trace-from="step()" data-trace-to="No Lock or Replan">
+<rect x="560" y="560" width="288" height="96" rx="6" fill="#ffffff" stroke="#2e5aa8" stroke-width="1"/>
+<text x="576" y="584" fill="#2e5aa8" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">step()</text>
+<text x="832" y="584" fill="#5a6580" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="end">SATISFIES · CORE</text>
+<text x="576" y="606" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">Each complete pair is planned and</tspan></text>
+<text x="576" y="623" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">drawn in its own </tspan><tspan font-family="'Geist Mono', ui-monospace, monospace">step()</tspan><tspan font-family="'Geist', system-ui, sans-serif">, and </tspan><tspan font-family="'Geist Mono', ui-monospace, monospace">shown</tspan></text>
+<text x="576" y="640" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">takes the new plan at once.</tspan></text>
+</g>
+<g data-diagram-role="verification" data-trace-kind="test" data-trace-id="Gate model" data-trace-rel="verifies" data-trace-from="Gate model" data-trace-to="No Lock or Replan">
+<rect x="864" y="560" width="296" height="96" rx="6" fill="#ffffff" stroke="#2e5aa8" stroke-width="1"/>
+<text x="880" y="584" fill="#2e5aa8" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Gate model</text>
+<text x="1144" y="584" fill="#5a6580" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="end">VERIFIES</text>
+<text x="880" y="606" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">A frame drawn with the route</tspan></text>
+<text x="880" y="623" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">carries the newest plan of this</tspan></text>
+<text x="880" y="640" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">session; passes 1,106,161 states.</tspan></text>
+</g>
+</g>
+<line x1="40" y1="666" x2="1160" y2="666" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+<g data-trace-row="No motion" data-trace-source="Overview › Behavior kept, item 7">
+<g data-diagram-role="source" data-trace-kind="source" data-trace-id="Overview #7" data-source-ref="Overview › Behavior kept from topst-mini, item 7" data-trace-rel="derives" data-trace-from="Overview #7" data-trace-to="No motion">
+<rect x="40" y="676" width="144" height="96" rx="6" fill="#ffffff" stroke="#bfc0c0" stroke-width="1"/>
+<text x="56" y="700" fill="#4f5d75" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Overview #7</text>
+<text x="56" y="722" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">Behavior kept</tspan></text>
+<text x="56" y="739" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">from topst-mini</tspan></text>
+</g>
+<g data-diagram-role="requirement" data-trace-kind="requirement" data-trace-id="No motion">
+<rect x="200" y="676" width="344" height="96" rx="6" fill="#ffffff" stroke="#bfc0c0" stroke-width="1"/>
+<text x="216" y="700" fill="#4f5d75" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">No motion</text>
+<text x="528" y="700" fill="#5a6580" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="end">FROM OVERVIEW #7</text>
+<text x="216" y="722" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">Keep </tspan><tspan font-family="'Geist Mono', ui-monospace, monospace">path: []</tspan><tspan font-family="'Geist', system-ui, sans-serif"> and </tspan><tspan font-family="'Geist Mono', ui-monospace, monospace">motion_clearance: null</tspan><tspan font-family="'Geist', system-ui, sans-serif">.</tspan></text>
+<text x="216" y="739" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">Restart restarts the worker only. The</tspan></text>
+<text x="216" y="756" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">viewer never commands motion.</tspan></text>
+</g>
+<g data-diagram-role="design-element" data-trace-kind="design" data-trace-id="route_points" data-trace-rel="satisfies" data-trace-from="route_points" data-trace-to="No motion">
+<rect x="560" y="676" width="288" height="96" rx="6" fill="#ffffff" stroke="#2e5aa8" stroke-width="1"/>
+<text x="576" y="700" fill="#2e5aa8" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">route_points</text>
+<text x="832" y="700" fill="#5a6580" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="end">SATISFIES · CORE</text>
+<text x="576" y="722" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">A record for the Mac, never a path</tspan></text>
+<text x="576" y="739" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">to drive: </tspan><tspan font-family="'Geist Mono', ui-monospace, monospace">path: []</tspan><tspan font-family="'Geist', system-ui, sans-serif"> and</tspan></text>
+<text x="576" y="756" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist Mono', ui-monospace, monospace">motion_clearance: null</tspan><tspan font-family="'Geist', system-ui, sans-serif"> stay.</tspan></text>
+</g>
+<g data-diagram-role="verification" data-trace-kind="test" data-trace-id="Property · state" data-trace-rel="verifies" data-trace-from="Property · state" data-trace-to="No motion">
+<rect x="864" y="676" width="296" height="96" rx="6" fill="#ffffff" stroke="#2e5aa8" stroke-width="1"/>
+<text x="880" y="700" fill="#2e5aa8" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Property · state</text>
+<text x="1144" y="700" fill="#5a6580" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="end">VERIFIES</text>
+<text x="880" y="722" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">Every </tspan><tspan font-family="'Geist Mono', ui-monospace, monospace">ViewState</tspan><tspan font-family="'Geist', system-ui, sans-serif"> has </tspan><tspan font-family="'Geist Mono', ui-monospace, monospace">path: []</tspan></text>
+<text x="880" y="739" fill="#2d3142" font-size="12" font-weight="400" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">and </tspan><tspan font-family="'Geist Mono', ui-monospace, monospace">motion_clearance: null</tspan><tspan font-family="'Geist', system-ui, sans-serif">.</tspan></text>
+</g>
+</g>
+<line x1="40" y1="800" x2="1160" y2="800" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+<text x="40" y="828" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+<rect x="120" y="820" width="16" height="8" rx="2" fill="#ffffff" stroke="#2e5aa8" stroke-width="1"/>
+<text x="144" y="828" fill="#4f5d75" font-size="10" font-family="'Geist', system-ui, sans-serif">Linked element</text>
+<rect x="280" y="820" width="16" height="8" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="304" y="828" fill="#4f5d75" font-size="10" font-family="'Geist', system-ui, sans-serif">Open gap: the doc names no link</text>
+<text x="1160" y="828" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.1em" text-anchor="end">OVERVIEW #2 (ROUTE) LEFT OUT: SIX-ROW LIMIT</text>
+      </svg>
+    </div>
+    <p class="caption">From the design doc: Overview › Behavior kept, Pi160 › Core and Worker, and Verification.</p>
+  </div>
+</body>
+</html>

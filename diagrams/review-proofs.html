@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proofs before build: three open, one done · topst-rebuild</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 736px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    .caption {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--color-muted);
+      margin-top: 1rem;
+    }
+
+    svg { width: 100%; min-width: 736px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">topst-rebuild</p>
+    <h1>Proofs before build: three open, one done</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 736 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="review-proofs-title review-proofs-desc">
+        <title id="review-proofs-title">Proofs before build: three open, one done</title>
+        <desc id="review-proofs-desc">Kanban board of the four proofs the Review tab lists before build: three are open (NAV-08 layouts with an AI-G golden-bytes fixture, the REF_MIN_AREA check and the venv publish smoke test) and the gate model is done, each tagged with the build step it gates.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+<rect x="32" y="40" width="320" height="376" rx="8" fill="rgba(45,49,66,0.02)"/>
+<rect x="384" y="40" width="320" height="376" rx="8" fill="rgba(45,49,66,0.02)"/>
+<text x="48" y="60" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Open before build</text>
+<rect x="296" y="48" width="40" height="16" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+<text x="316" y="58" fill="rgba(45,49,66,0.8)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="middle">3</text>
+<line x1="32" y1="76" x2="352" y2="76" stroke="rgba(45,49,66,0.20)" stroke-width="1"/>
+<text x="400" y="60" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Done</text>
+<rect x="648" y="48" width="40" height="16" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+<text x="668" y="58" fill="rgba(45,49,66,0.8)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="middle">1</text>
+<line x1="384" y1="76" x2="704" y2="76" stroke="rgba(45,49,66,0.20)" stroke-width="1"/>
+<rect x="48" y="88" width="288" height="96" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="60" y="110" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">NAV-08 layouts, AI-G golden bytes</tspan></text>
+<text x="60" y="126" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Boards › Floor detection · Verification</text>
+<rect x="60" y="138" width="52" height="14" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+<text x="86" y="148" fill="rgba(45,49,66,0.8)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="middle">OPEN</text>
+<text x="120" y="149" fill="#2d3142" font-size="10" font-family="'Geist', system-ui, sans-serif">Add both as tests</text>
+<rect x="60" y="160" width="52" height="14" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+<text x="86" y="170" fill="rgba(45,49,66,0.8)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="middle">BUILD</text>
+<text x="120" y="171" fill="#2d3142" font-size="10" font-family="'Geist', system-ui, sans-serif">3 floor detector, 6 board workers</text>
+<rect x="48" y="196" width="288" height="96" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="60" y="218" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist Mono', ui-monospace, monospace">REF_MIN_AREA</tspan><tspan font-family="'Geist', system-ui, sans-serif"> size floor check</tspan></text>
+<text x="60" y="234" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Boards › Floor detection</text>
+<rect x="60" y="246" width="52" height="14" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+<text x="86" y="256" fill="rgba(45,49,66,0.8)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="middle">OPEN</text>
+<text x="120" y="257" fill="#2d3142" font-size="10" font-family="'Geist', system-ui, sans-serif">Keeps the dark 36×44 px box</text>
+<rect x="60" y="268" width="52" height="14" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+<text x="86" y="278" fill="rgba(45,49,66,0.8)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="middle">BUILD</text>
+<text x="120" y="279" fill="#2d3142" font-size="10" font-family="'Geist', system-ui, sans-serif">3 floor detector</text>
+<rect x="48" y="304" width="288" height="96" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="60" y="326" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">Venv publish smoke test</tspan></text>
+<text x="60" y="342" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Verification · moq-rs==0.22.0</text>
+<rect x="60" y="354" width="52" height="14" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+<text x="86" y="364" fill="rgba(45,49,66,0.8)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="middle">OPEN</text>
+<text x="120" y="365" fill="#2d3142" font-size="10" font-family="'Geist', system-ui, sans-serif">Publishes video for 10 s</text>
+<rect x="60" y="376" width="52" height="14" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+<text x="86" y="386" fill="rgba(45,49,66,0.8)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="middle">BUILD</text>
+<text x="120" y="387" fill="#2d3142" font-size="10" font-family="'Geist', system-ui, sans-serif">9 MoQ video encoder</text>
+<rect x="400" y="88" width="288" height="96" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<text x="412" y="110" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif"><tspan font-family="'Geist', system-ui, sans-serif">Gate model extended and rerun</tspan></text>
+<text x="412" y="126" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Verification › Gate model · 8/8 broken caught</text>
+<rect x="412" y="138" width="52" height="14" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+<text x="438" y="148" fill="rgba(45,49,66,0.8)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="middle">PASSED</text>
+<text x="472" y="149" fill="#2d3142" font-size="10" font-family="'Geist', system-ui, sans-serif">2026-12-20, in 1,106,161 states</text>
+<rect x="412" y="160" width="52" height="14" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+<text x="438" y="170" fill="rgba(45,49,66,0.8)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em" text-anchor="middle">BUILD</text>
+<text x="472" y="171" fill="#2d3142" font-size="10" font-family="'Geist', system-ui, sans-serif">2 core reducer with gate</text>
+<line x1="32" y1="440" x2="704" y2="440" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="32" y="456" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+<rect x="32" y="468" width="16" height="8" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="56" y="476" fill="#4f5d75" font-size="10" font-family="'Geist', system-ui, sans-serif">Open proof</text>
+<rect x="176" y="468" width="16" height="8" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<text x="200" y="476" fill="#4f5d75" font-size="10" font-family="'Geist', system-ui, sans-serif">Done</text>
+<rect x="280" y="468" width="16" height="8" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+<text x="304" y="476" fill="#4f5d75" font-size="10" font-family="'Geist', system-ui, sans-serif">BUILD n: the step it gates in Verification › Build order</text>
+      </svg>
+    </div>
+    <p class="caption">From the design doc: Review; build steps from Verification › Build order.</p>
+  </div>
+</body>
+</html>

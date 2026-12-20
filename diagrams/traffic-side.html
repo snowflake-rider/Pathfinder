@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>topst-rebuild · Traffic side</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    .caption {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--color-muted);
+      margin-top: 1rem;
+    }
+
+    svg { width: 100%; min-width: 1000px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">topst-rebuild</p>
+    <h1>The traffic side never reaches navigation</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1000 580" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="traffic-side-title traffic-side-desc">
+        <title id="traffic-side-title">Traffic side never reaches navigation</title>
+        <desc id="traffic-side-desc">signal-node's Pi 5 reads the pedestrian light through a USB webcam and its own AI-G, then publishes SignalState and Heartbeat to the Mac's NATS for the recorder and the browser badge, while the Pi160 navigation worker only publishes and subscribes to nothing.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Zones (drawn first) -->
+        <rect x="32" y="32" width="368" height="288" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <rect x="140" y="36" width="152" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="216" y="45" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">TRAFFIC SIDE · NOT REBUILT</text>
+
+        <rect x="440" y="32" width="528" height="288" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <rect x="676" y="36" width="56" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="704" y="45" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">MAC MINI</text>
+
+        <rect x="440" y="360" width="272" height="136" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <rect x="596" y="364" width="112" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="652" y="373" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">PI160 · NAVIGATION</text>
+
+        <!-- Arrows (behind boxes) -->
+        <!-- webcam -> signal-node -->
+        <line x1="176" y1="112" x2="216" y2="112" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- signal-node -> AI-G frames, AI-G -> signal-node detections -->
+        <line x1="276" y1="144" x2="276" y2="224" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="316" y1="224" x2="316" y2="144" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- signal-node -> NATS -->
+        <line x1="376" y1="112" x2="488" y2="112" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- NATS -> recorder -->
+        <line x1="668" y1="112" x2="744" y2="112" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- recorder session API -> browser badge -->
+        <line x1="834" y1="144" x2="834" y2="224" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <!-- Pi160 worker publishes GridState only -->
+        <line x1="548" y1="408" x2="548" y2="144" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Blocked: no subscription from NATS into Pi160 -->
+        <line x1="608" y1="144" x2="608" y2="348" stroke="#bf4520" stroke-width="1.2" stroke-dasharray="5,4"/>
+        <line x1="598" y1="348" x2="618" y2="348" stroke="#bf4520" stroke-width="1.6"/>
+        <!-- Pi160 video (route drawn in) -> browser -->
+        <path d="M 668,440 H 826 Q 834,440 834,432 V 288" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Arrow labels -->
+        <rect x="184" y="94" width="24" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="196" y="103" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">USB</text>
+
+        <rect x="212" y="178" width="56" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="240" y="187" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">TCP :9000</text>
+
+        <rect x="324" y="178" width="60" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="354" y="187" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">DETECTIONS</text>
+
+        <rect x="402" y="94" width="60" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="432" y="103" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">STATE + HB</text>
+
+        <rect x="678" y="94" width="56" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="706" y="103" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">CROSSWALK</text>
+
+        <rect x="842" y="178" width="64" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="874" y="187" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SESSION API</text>
+
+        <rect x="472" y="220" width="68" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="506" y="229" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">PUBLISH ONLY</text>
+
+        <rect x="616" y="220" width="68" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="650" y="229" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">NO SUBSCRIBE</text>
+
+        <rect x="720" y="422" width="56" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="748" y="431" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">MOQ VIDEO</text>
+
+        <!-- Node: USB webcam (input) -->
+        <rect x="56" y="80" width="120" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="56" y="80" width="120" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+        <rect x="64" y="88" width="24" height="12" rx="2" fill="transparent" stroke="rgba(90,101,128,0.40)" stroke-width="0.8"/>
+        <text x="76" y="97" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CAM</text>
+        <text x="116" y="120" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">USB webcam</text>
+        <text x="116" y="135" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">pedestrian light</text>
+
+        <!-- Node: signal-node on its Pi 5 (external, runs unchanged) -->
+        <rect x="216" y="80" width="160" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="216" y="80" width="160" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <rect x="224" y="88" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+        <text x="238" y="97" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PI 5</text>
+        <text x="296" y="120" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">signal-node</text>
+        <text x="296" y="135" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">C · 7-seg digits</text>
+
+        <!-- Node: Simulator (test display only) -->
+        <rect x="56" y="224" width="120" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="56" y="224" width="120" height="64" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="4,3"/>
+        <rect x="64" y="232" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+        <text x="78" y="241" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">TEST</text>
+        <text x="116" y="264" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Simulator</text>
+        <text x="116" y="279" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">no wire format</text>
+
+        <!-- Node: its own AI-G (external) -->
+        <rect x="216" y="224" width="160" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="216" y="224" width="160" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <rect x="224" y="232" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+        <text x="238" y="241" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AI-G</text>
+        <text x="296" y="264" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">YOLO server</text>
+        <text x="296" y="279" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">192.168.0.100</text>
+
+        <!-- Node: NATS server (store) -->
+        <rect x="488" y="80" width="180" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="488" y="80" width="180" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <rect x="496" y="88" width="28" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
+        <text x="510" y="97" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">NATS</text>
+        <text x="578" y="120" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">NATS server</text>
+        <text x="578" y="135" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">core NATS · CROSSWALK</text>
+
+        <!-- Node: Bun recorder -->
+        <rect x="744" y="80" width="180" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="744" y="80" width="180" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="752" y="88" width="24" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="764" y="97" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">BUN</text>
+        <text x="834" y="120" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Bun recorder</text>
+        <text x="834" y="135" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">traffic rows · latest hb</text>
+
+        <!-- Node: Browser badge -->
+        <rect x="744" y="224" width="180" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="744" y="224" width="180" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="752" y="232" width="20" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="762" y="241" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">UI</text>
+        <text x="834" y="264" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Browser badge</text>
+        <text x="834" y="279" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">beside video, never over</text>
+
+        <!-- Node: Pi160 navigation worker -->
+        <rect x="488" y="408" width="180" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="488" y="408" width="180" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="496" y="416" width="36" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="514" y="425" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PI160</text>
+        <text x="578" y="448" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Navigation worker</text>
+        <text x="578" y="463" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">subscribes to nothing</text>
+
+        <!-- Editorial aside, bottom-left margin -->
+        <text x="56" y="420" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">No traffic light reading ever</text>
+        <text x="56" y="440" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">affects a navigation decision.</text>
+
+        <!-- Legend strip -->
+        <line x1="32" y1="520" x2="968" y2="520" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <text x="32" y="536" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+
+        <rect x="32" y="548" width="14" height="10" rx="2" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+        <text x="52" y="556" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Input</text>
+
+        <rect x="104" y="548" width="14" height="10" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <text x="124" y="556" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Runs unchanged</text>
+
+        <rect x="224" y="548" width="14" height="10" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <text x="244" y="556" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Store</text>
+
+        <rect x="296" y="548" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="316" y="556" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Rebuild code</text>
+
+        <rect x="404" y="548" width="14" height="10" rx="2" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="424" y="556" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Test display</text>
+
+        <line x1="512" y1="553" x2="540" y2="553" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="548" y="556" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Data flow</text>
+
+        <line x1="620" y1="553" x2="648" y2="553" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <text x="656" y="556" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">HTTP API</text>
+
+        <line x1="724" y1="553" x2="752" y2="553" stroke="#bf4520" stroke-width="1.2" stroke-dasharray="5,4"/>
+        <line x1="752" y1="547" x2="752" y2="559" stroke="#bf4520" stroke-width="1.6"/>
+        <text x="764" y="556" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Blocked: no path exists</text>
+      </svg>
+    </div>
+    <p class="caption">From the design doc, Traffic side tab (GridState subject from Mac mini › NATS path).</p>
+  </div>
+</body>
+</html>

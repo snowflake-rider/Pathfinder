@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>topst-rebuild diagrams</title>
+<meta name="claude:search" content="A gallery of eighteen diagrams of the topst-rebuild navigation design, one per kind: architecture, deployment, sequence, state machine, flowchart, swimlane, data flow, database schema, layer stack, exploded and axonometric views, steps, traceability and kanban. Each diagram is shown full width under its type and source tab, grouped into system, flows, logic, structure and delivery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mut:light-dark(#5b5f6b,#a3a6b5);--acc:light-dark(#1d2bd8,#8f99ff);--rule:light-dark(#e3e4ea,#262838)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header,main,nav{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding-top:48px;padding-bottom:20px}
+h1{font:500 clamp(32px,5vw,52px)/1.05 Spectral,Georgia,serif;margin:0 0 14px}
+header p{max-width:68ch;margin:0;color:var(--mut)}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--rule);z-index:2}
+.scroll{display:flex;gap:22px;overflow-x:auto;padding:12px 0}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.scroll a:hover,.scroll a:focus-visible{color:var(--acc)}
+h2{font:500 30px/1.1 Spectral,Georgia,serif;margin:56px 0 4px;scroll-margin-top:64px}
+h2+p{margin:0 0 20px;color:var(--mut)}
+figure{margin:0 0 36px;border-top:1px solid var(--rule);padding-top:16px}
+figcaption{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin-bottom:10px}
+figcaption b{font-size:18px}
+figcaption span{color:var(--mut);font-size:14px}
+figcaption .t{color:var(--acc);font-weight:600}
+figcaption a{margin-left:auto;color:var(--acc);font-size:14px}
+iframe{display:block;width:100%;height:720px;border:1px solid var(--rule);border-radius:6px;background:#f5f5f5}
+footer{max-width:1240px;margin:40px auto 60px;padding:0 20px;color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<h1>topst-rebuild, drawn eighteen ways</h1>
+<p>Every diagram is drawn from the navigation design doc, the single source of truth. Each one names its type and the tab it comes from. Where a builder had to cut detail or infer a rule, the diagram's own page says so.</p>
+</header>
+<nav><div class="scroll" id="nav"></div></nav>
+<main id="main"></main>
+<footer>Default diagram-design skin. Restyle on request. The design itself lives only in the Claude Doc.</footer>
+<script>
+{
+const groups=[
+ {id:"system",name:"System",note:"What runs where, and the one boundary navigation never crosses.",items:[
+  ["architecture","Machine map","Architecture","Overview, Full picture"],
+  ["deployment","Where each process runs","Deployment","Pi160, Service, Mac mini"],
+  ["traffic-side","Traffic side, walled off","Architecture","Traffic side"],
+  ["axonometric-site","The site from above","Axonometric plan","Overview, Full picture, Core"]]},
+ {id:"flows",name:"Flows",note:"One frame, one poll, one recording, in the order they happen.",items:[
+  ["sequence-frame","One frame, camera to screen","Sequence","Full picture, Worker, Core"],
+  ["sequence-viewer","Viewer poll and Restart","Sequence","Viewer, Worker, Recorder"],
+  ["boards-exchange","Pi160 and the two boards","Swimlane","Boards, Core"],
+  ["dataflow-recording","Recording path to TimescaleDB","Data flow","NATS path, Recorder"]]},
+ {id:"logic",name:"Logic",note:"What step() decides, and the states it moves through.",items:[
+  ["flowchart-step","What step() does with a reply","Flowchart","Core"],
+  ["state-route-gate","The route gate","State machine","Core"],
+  ["state-service-lifecycle","Worker lifecycle under systemd","State machine","Service, Core"],
+  ["floor-detection","Floor detection on D3-G","Flowchart","Floor detection, Boards"]]},
+ {id:"structure",name:"Structure",note:"How the pieces stack and what they store.",items:[
+  ["layers-pi160","Pi160 worker layers","Layer stack","Pi160, Worker, Core"],
+  ["exploded-frame","One drawn frame, pulled apart","Exploded axonometric","Worker, Core"],
+  ["schema-recorder","Recorder tables","Database schema","Recorder, Protobuf plan"]]},
+ {id:"delivery",name:"Delivery",note:"Build order, what proves each rule, and what is still open.",items:[
+  ["build-order","Build order","Steps","Verification"],
+  ["traceability","Rules to code to tests","Requirement traceability","Overview, Verification"],
+  ["review-proofs","Proofs before build","Kanban","Review"]]}];
+const esc=s=>s.replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+document.getElementById("nav").innerHTML=groups.map(g=>`<a href="#${g.id}">${g.name}</a>`).join("");
+document.getElementById("main").innerHTML=groups.map(g=>`<section><h2 id="${g.id}">${g.name}</h2><p>${esc(g.note)}</p>${g.items.map(([f,t,k,s])=>`<figure><figcaption><b>${esc(t)}</b><span class="t">${esc(k)}</span><span>${esc(s)}</span><a href="${f}.html">Open alone</a></figcaption><iframe src="${f}.html" title="${esc(t)}" loading="lazy"></iframe></figure>`).join("")}</section>`).join("");
+const fit=fr=>{try{const d=fr.contentDocument;if(d&&d.body){fr.style.height=(d.documentElement.scrollHeight+4)+"px"}}catch(e){}};
+document.querySelectorAll("iframe").forEach(fr=>{fr.addEventListener("load",()=>{fit(fr);setTimeout(()=>fit(fr),600)})});
+addEventListener("resize",()=>document.querySelectorAll("iframe").forEach(fit));
+}
+</script>
+</body>
+</html>

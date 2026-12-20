@@ -1,0 +1,44 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "moq-status-track-spike",
+      "dependencies": {
+        "@moq/json": "0.22.0",
+        "@moq/watch": "0.22.0",
+      },
+    },
+  },
+  "packages": {
+    "@kixelated/libavjs-webcodecs-polyfill": ["@kixelated/libavjs-webcodecs-polyfill@0.5.6", "", { "dependencies": { "@libav.js/types": "^6.7.7", "@ungap/global-this": "^0.4.4" } }, "sha512-A6FBsEAT/t0cDDaxo3h5XabiHX2RtycQbWV+MNKUghmctrXU1ygl05i3TTtnSF/eLmCLLO8xBMrXO+eGnpLWFw=="],
+
+    "@libav.js/types": ["@libav.js/types@6.10.9", "", {}, "sha512-AdngxD/VO8OI6/w7wlJC77kuFcsSvCUuo2RuC6gGeSW2DEvbzgBo2JtFLV6UWZp/tRNZhKm6jS0Tv8gwCKBHLg=="],
+
+    "@moq/clock": ["@moq/clock@0.22.0", "", {}, "sha512-LqkPhA6HKrSkETyvnYI+4SBlzeFTvSvOrQwLJzU7NuEuJCGcD2K2uUfNmPOWj2e1tQd9zwIqzUpN3kfV0+TK/Q=="],
+
+    "@moq/hang": ["@moq/hang@0.22.0", "", { "dependencies": { "@moq/clock": "^0.22.0", "@moq/json": "^0.22.0", "@moq/net": "^0.22.0", "@moq/signals": "^0.22.0", "zod": "^4.6.7" } }, "sha512-MB0xL6At+09QXeXZRn7eA7E0m/oYTZ36+3HTDkHRTAANeyR5RZO5phwA9fedUCkK/1IBWycJQJ7eyLWmLjXkjQ=="],
+
+    "@moq/json": ["@moq/json@0.22.0", "", { "dependencies": { "@moq/clock": "^0.22.0", "@moq/net": "^0.22.0", "@moq/signals": "^0.22.0" } }, "sha512-8Ro/E4F1dRtqjRh8fMz4N4iSUTJRVnHayZrkPnQZhKvb7BaOiPxrfRzV6mvHh1v/SwIvBVAWewPWm+14htOrjQ=="],
+
+    "@moq/libav": ["@moq/libav@0.22.0", "", { "dependencies": { "@libav.js/types": "6.10.9" } }, "sha512-PzRrsN/zcvUu9JqDV+nyrFzpf+DdtzAUmKFWqs/DUObRQj39RTN+5rHaP4Zu488Dv1ymGqsSdfv7lxDNt63Bnw=="],
+
+    "@moq/msf": ["@moq/msf@0.22.0", "", { "dependencies": { "@moq/json": "^0.22.0", "@moq/net": "^0.22.0", "zod": "^4.6.7" } }, "sha512-LVS/HqO8QfV4KF/KtdnupWM0E21KphTw5DudpxGF4nZ2cWBLForLz0bhmZmMykUVYfZheJN+OPG5cKQMr5ZdxA=="],
+
+    "@moq/net": ["@moq/net@0.22.1", "", { "dependencies": { "@moq/clock": "^0.22.0", "@moq/qmux": "^0.4.0", "@moq/signals": "^0.22.0", "pako": "^3.0.3" } }, "sha512-BoT4PERENq+H9zYfwuG2v8xtjqWI2ela5uBiPyWh5Q7n9SfpbE+j1fyG7vKTpHRioxsT4FQzMPPu8giDcsLxdA=="],
+
+    "@moq/qmux": ["@moq/qmux@0.4.0", "", { "dependencies": { "@moq/clock": "^0.22.0" } }, "sha512-MIV4zIJcy9ar6CNy9vHrFbbJtawg3uutDa4TF3hjhKawJW4weA0WoCzFQtuKBQ0KAakpxnvYyQBb/QiL0vvQMA=="],
+
+    "@moq/signals": ["@moq/signals@0.22.0", "", { "dependencies": { "@moq/clock": "^0.22.0" } }, "sha512-kpVpXy0PBfQhe6wqsiOTHO/xkjKy/+NmvabAIQpHUuZDeQLtR1fhxUPxDrI1rXruAEN5mJxG6Vugj2dizemxyQ=="],
+
+    "@moq/watch": ["@moq/watch@0.22.0", "", { "dependencies": { "@kixelated/libavjs-webcodecs-polyfill": "^0.5.6", "@moq/clock": "^0.22.0", "@moq/hang": "^0.22.0", "@moq/json": "^0.22.0", "@moq/libav": "^0.22.0", "@moq/msf": "^0.22.0", "@moq/net": "^0.22.0", "@moq/signals": "^0.22.0", "media-captions": "0.0.18" } }, "sha512-0dsJIvTWhTklYSnsZNlQSx84EsAAD43pXMynISYjj9KDRO3J8GR7BLG242QfD1DgeMwglxrCGTT1KlWum1nlvw=="],
+
+    "@ungap/global-this": ["@ungap/global-this@0.4.4", "", {}, "sha512-mHkm6FvepJECMNthFuIgpAEFmPOk71UyXuIxYfjytvFTnSDBIz7jmViO+LfHI/AjrazWije0PnSP3+/NlwzqtA=="],
+
+    "media-captions": ["media-captions@0.0.18", "", {}, "sha512-JW18P6FuHdyLSGwC4TQ0kF3WdNj/+wMw2cKOb8BnmY6vSJGtnwJ+vkYj+IjHOV34j3XMc70HDeB/QYKR7E7fuQ=="],
+
+    "pako": ["pako@3.0.3", "", {}, "sha512-tmrebBBYI5FOw8QICGwJNqE8fotC8R+gwcxOvoFNv+GKehOI6Lc6YBolNcQNnC4v96l1wt7rh102ifD4kVeZAQ=="],
+
+    "zod": ["zod@4.6.7", "", {}, "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="],
+  }
+}

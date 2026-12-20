@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>One frame, camera to screen · topst-rebuild</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    .caption {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--color-muted);
+      margin-top: 1rem;
+    }
+
+    svg { width: 100%; min-width: 1000px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">topst-rebuild</p>
+    <h1>One frame, camera to screen</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1000 644" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sequence-frame-title sequence-frame-desc">
+        <title id="sequence-frame-title">One frame, camera to screen</title>
+        <desc id="sequence-frame-desc">Sequence diagram of one BEV-CAM frame: the Pi160 worker decodes it in step() as a Frame keyed by session and seq, sends the same JPEG with its seq to AI-G and D3-G, matches each reply by seq, plans and draws the frame with its seq stamped in a corner in the step() that completes the pair, and publishes it as H.264 over MoQ to the relay on the Mac mini, where the browser plays it.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+          <marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4f5d75" stroke-width="1.2"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- LIFELINES. Centres: BEV-CAM 104, Pi160 304, AI-G 504, D3-G 680, Mac 856 -->
+        <line x1="104" y1="96" x2="104" y2="556" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="304" y1="96" x2="304" y2="556" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="504" y1="96" x2="504" y2="556" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="680" y1="96" x2="680" y2="556" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="856" y1="96" x2="856" y2="556" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+
+        <!-- ACTIVATION BARS -->
+        <!-- Pi160: step(FrameCaptured) -->
+        <rect x="300" y="172" width="8" height="24" fill="#f5f5f5"/>
+        <rect x="300" y="172" width="8" height="24" fill="rgba(45,49,66,0.06)" stroke="#4f5d75" stroke-width="0.8"/>
+        <!-- Pi160: step(BoardReplied) for the AI-G reply -->
+        <rect x="300" y="284" width="8" height="24" fill="#f5f5f5"/>
+        <rect x="300" y="284" width="8" height="24" fill="rgba(45,49,66,0.06)" stroke="#4f5d75" stroke-width="0.8"/>
+        <!-- Pi160: step(BoardReplied) that completes the pair, plans and draws (focal) -->
+        <rect x="300" y="332" width="8" height="104" fill="#f5f5f5"/>
+        <rect x="300" y="332" width="8" height="104" fill="rgba(191,69,32,0.18)" stroke="#bf4520" stroke-width="1"/>
+        <!-- D3-G: floor detection -->
+        <rect x="676" y="204" width="8" height="136" fill="#f5f5f5"/>
+        <rect x="676" y="204" width="8" height="136" fill="rgba(45,49,66,0.06)" stroke="#4f5d75" stroke-width="0.8"/>
+        <!-- AI-G: person detection -->
+        <rect x="500" y="236" width="8" height="56" fill="#f5f5f5"/>
+        <rect x="500" y="236" width="8" height="56" fill="rgba(45,49,66,0.06)" stroke="#4f5d75" stroke-width="0.8"/>
+        <!-- Mac: relay and player -->
+        <rect x="852" y="472" width="8" height="64" fill="#f5f5f5"/>
+        <rect x="852" y="472" width="8" height="64" fill="rgba(45,49,66,0.06)" stroke="#4f5d75" stroke-width="0.8"/>
+
+        <!-- MESSAGES (time flows down) -->
+        <!-- M1 BEV-CAM -> Pi160: MJPEG stream (one-way) -->
+        <line x1="104" y1="136" x2="304" y2="136" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+        <!-- M2 self: io/capture feeds FrameCaptured into step() -->
+        <path d="M 304 152 L 332 152 A 8 8 0 0 1 340 160 L 340 168 A 8 8 0 0 1 332 176 L 308 176" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- M3 Pi160 -> D3-G: JPEG + seq -->
+        <line x1="304" y1="208" x2="676" y2="208" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- M4 Pi160 -> AI-G: the same JPEG + seq -->
+        <line x1="304" y1="240" x2="500" y2="240" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- M5 AI-G -> Pi160: person boxes (reply) -->
+        <line x1="500" y1="288" x2="308" y2="288" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <!-- M6 D3-G -> Pi160: two region lists (reply) -->
+        <line x1="676" y1="336" x2="308" y2="336" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <!-- M7 self inside step(): plan() then draw() (focal) -->
+        <path d="M 308 360 L 332 360 A 8 8 0 0 1 340 368 L 340 384 A 8 8 0 0 1 332 392 L 308 392" fill="none" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <!-- M8 Pi160 -> Mac: H.264 over MoQ (one-way) -->
+        <line x1="304" y1="476" x2="852" y2="476" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+        <!-- M9 self on the Mac: moq-relay -> <moq-watch> in the browser (one-way) -->
+        <path d="M 860 496 L 884 496 A 8 8 0 0 1 892 504 L 892 516 A 8 8 0 0 1 884 524 L 860 524" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+
+        <!-- MESSAGE LABELS (opaque masks, 8px above their stroke) -->
+        <rect x="170" y="116" width="68" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="204" y="125" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">MJPEG FRAME</text>
+
+        <rect x="348" y="158" width="80" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="388" y="167" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">FRAMECAPTURED</text>
+
+        <rect x="560" y="188" width="64" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="592" y="197" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">JPEG + SEQ</text>
+
+        <rect x="372" y="220" width="64" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="404" y="229" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">JPEG + SEQ</text>
+
+        <rect x="366" y="268" width="76" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="404" y="277" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PERSON BOXES</text>
+
+        <rect x="554" y="316" width="76" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="592" y="325" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">REGION LISTS</text>
+
+        <rect x="348" y="370" width="68" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="382" y="379" fill="#bf4520" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PLAN · DRAW</text>
+
+        <rect x="360" y="456" width="88" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="404" y="465" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">H.264 OVER MOQ</text>
+
+        <rect x="900" y="504" width="60" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="930" y="513" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">MOQ-WATCH</text>
+
+        <!-- STEP() NOTES, left of the Pi160 lifeline. KEY chips mark where FrameKey (session, seq) is used. -->
+        <!-- step(FrameCaptured) -->
+        <text x="288" y="180" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">step(FrameCaptured)</text>
+        <rect x="148" y="185" width="24" height="12" rx="2" fill="#f5f5f5" stroke="rgba(45,49,66,0.45)" stroke-width="0.8"/>
+        <text x="160" y="194" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">KEY</text>
+        <text x="288" y="194" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">Frame (session, seq)</text>
+
+        <!-- step(BoardReplied), AI-G reply -->
+        <text x="288" y="292" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">step(BoardReplied)</text>
+        <rect x="132" y="297" width="24" height="12" rx="2" fill="#f5f5f5" stroke="rgba(45,49,66,0.45)" stroke-width="0.8"/>
+        <text x="144" y="306" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">KEY</text>
+        <text x="288" y="306" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">seq must match inflight</text>
+
+        <!-- step(BoardReplied), D3-G reply completes the pair -->
+        <text x="288" y="344" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">step(BoardReplied)</text>
+        <text x="288" y="358" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">pair complete</text>
+        <text x="288" y="372" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">plan: every D3-G region</text>
+        <text x="288" y="386" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">draw: grid, boxes, route</text>
+        <text x="288" y="400" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">route only if route_visible()</text>
+        <rect x="143" y="409" width="24" height="12" rx="2" fill="#f5f5f5" stroke="rgba(45,49,66,0.45)" stroke-width="0.8"/>
+        <text x="155" y="418" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">KEY</text>
+        <text x="288" y="418" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">seq drawn in a corner</text>
+        <text x="288" y="432" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">→ PublishFrame</text>
+
+        <!-- encoder thread -->
+        <text x="288" y="460" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">encoder thread, OpenH264</text>
+        <rect x="126" y="465" width="24" height="12" rx="2" fill="#f5f5f5" stroke="rgba(45,49,66,0.45)" stroke-width="0.8"/>
+        <text x="138" y="474" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">KEY</text>
+        <text x="288" y="474" fill="#2d3142" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">timestamp is captured_us</text>
+        <text x="288" y="488" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">not the FrameKey</text>
+
+        <!-- ACTOR BOXES (drawn after arrows and labels) -->
+        <!-- BEV-CAM (input) -->
+        <rect x="32" y="40" width="144" height="56" rx="6" fill="#f5f5f5"/>
+        <rect x="32" y="40" width="144" height="56" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+        <rect x="40" y="48" width="28" height="12" rx="2" fill="transparent" stroke="rgba(90,101,128,0.40)" stroke-width="0.8"/>
+        <text x="54" y="57" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CAM</text>
+        <text x="104" y="72" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">BEV-CAM</text>
+        <text x="104" y="87" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">overhead · Ethernet</text>
+
+        <!-- Pi160 worker (backend) -->
+        <rect x="224" y="40" width="160" height="56" rx="6" fill="#f5f5f5"/>
+        <rect x="224" y="40" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="232" y="48" width="36" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="250" y="57" fill="rgba(45,49,66,0.80)" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">PI160</text>
+        <text x="304" y="72" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Pi160 worker</text>
+        <text x="304" y="87" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">shell + step()</text>
+
+        <!-- AI-G (external board) -->
+        <rect x="432" y="40" width="144" height="56" rx="6" fill="#f5f5f5"/>
+        <rect x="432" y="40" width="144" height="56" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <rect x="440" y="48" width="36" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+        <text x="458" y="57" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">BOARD</text>
+        <text x="504" y="72" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">AI-G</text>
+        <text x="504" y="87" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">YOLOv8s · people</text>
+
+        <!-- D3-G (external board) -->
+        <rect x="608" y="40" width="144" height="56" rx="6" fill="#f5f5f5"/>
+        <rect x="608" y="40" width="144" height="56" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <rect x="616" y="48" width="36" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+        <text x="634" y="57" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">BOARD</text>
+        <text x="680" y="72" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">D3-G</text>
+        <text x="680" y="87" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">OpenCV · regions</text>
+
+        <!-- Mac mini (external) -->
+        <rect x="784" y="40" width="144" height="56" rx="6" fill="#f5f5f5"/>
+        <rect x="784" y="40" width="144" height="56" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <rect x="792" y="48" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+        <text x="806" y="57" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">MAC</text>
+        <text x="856" y="72" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Mac mini</text>
+        <text x="856" y="87" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">moq-relay → browser</text>
+
+        <!-- LEGEND -->
+        <line x1="32" y1="580" x2="968" y2="580" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <text x="32" y="596" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+
+        <rect x="32" y="608" width="6" height="16" fill="rgba(45,49,66,0.06)" stroke="#4f5d75" stroke-width="0.8"/>
+        <text x="46" y="620" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">step() call</text>
+
+        <rect x="128" y="608" width="6" height="16" fill="rgba(191,69,32,0.18)" stroke="#bf4520" stroke-width="1"/>
+        <text x="142" y="620" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">step() that plans and draws</text>
+
+        <line x1="304" y1="617" x2="332" y2="617" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="340" y="620" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">request or event</text>
+
+        <line x1="452" y1="617" x2="480" y2="617" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <text x="488" y="620" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">board reply</text>
+
+        <line x1="572" y1="617" x2="600" y2="617" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+        <text x="608" y="620" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">one-way stream</text>
+
+        <rect x="712" y="610" width="24" height="12" rx="2" fill="#f5f5f5" stroke="rgba(45,49,66,0.45)" stroke-width="0.8"/>
+        <text x="724" y="619" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">KEY</text>
+        <text x="744" y="620" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">FrameKey (session, seq) used here</text>
+      </svg>
+    </div>
+    <p class="caption">From the design doc: Full picture › One frame, camera to screen, with detail from Pi160 › Worker and Core.</p>
+  </div>
+</body>
+</html>

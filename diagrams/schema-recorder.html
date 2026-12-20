@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recorder tables · Database schema · topst-rebuild</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #f5f5f5; --color-ink: #2d3142; --color-muted: #4f5d75;
+      --font-sans: 'Geist', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1240px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+    .caption { margin-top: 1rem; color: var(--color-muted); font: 400 0.75rem var(--font-mono); }
+    svg { width: 100%; min-width: 1080px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">topst-rebuild</p>
+    <h1>Recorder tables: sessions, grid rows and light rows</h1>
+
+    <div class="diagram-container">
+    <svg viewBox="0 0 1080 488" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="schema-recorder-title schema-recorder-desc">
+      <title id="schema-recorder-title">Recorder tables in TimescaleDB</title>
+      <desc id="schema-recorder-desc">The rebuild's four experiment tables: a grid row in detections stores its SessionId and frame_seq, claims its event_id in event_ids and references its recording in sessions, while a light row in traffic is keyed by node_id, captured_at and frame_seq and joins a recording only through received_at at query time.</desc>
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+      </defs>
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+      
+      <!-- Schema group: every table lives in the experiment schema -->
+      <rect x="20" y="44" width="1040" height="348" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.20)" stroke-width="0.8" stroke-dasharray="4,4"/>
+      <text x="32" y="60" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">EXPERIMENT</text>
+      
+      <!-- Connectors (drawn before tables) -->
+      <path d="M280 120 H420" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+      <path d="M280 144 H320 Q328 144 328 152 V208 Q328 216 336 216 H420" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <path d="M280 168 H296 Q304 168 304 176 V304 Q304 312 312 312 H420" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+      <path d="M800 264 H660" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+      
+      <!-- Connector labels: masked, 8px above their segment -->
+      <rect x="312" y="100" width="76" height="12" rx="2" fill="#f5f5f5"/>
+      <text x="350" y="109" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">CLAIMED FIRST</text>
+      <rect x="342" y="196" width="72" height="12" rx="2" fill="#f5f5f5"/>
+      <text x="378" y="205" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">RECORDING ID</text>
+      <rect x="324" y="292" width="84" height="12" rx="2" fill="#f5f5f5"/>
+      <text x="366" y="301" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SAME SESSIONID</text>
+      <rect x="688" y="244" width="84" height="12" rx="2" fill="#f5f5f5"/>
+      <text x="730" y="253" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">IN [START,END)</text>
+      
+      <!-- Table: experiment.detections -->
+      <rect x="40" y="80" width="240" height="272" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="40" y="80" width="240" height="28" rx="6" fill="rgba(45,49,66,0.04)" stroke="none"/>
+      <rect x="40" y="100" width="240" height="8" fill="rgba(45,49,66,0.04)"/>
+      <line x1="40" y1="108" x2="280" y2="108" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+      <text x="52" y="98" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">experiment.detections</text>
+      <rect x="228" y="88" width="40" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="248" y="97" fill="#2d3142" opacity="0.8" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">TABLE</text>
+      <rect x="40" y="108" width="240" height="24" fill="rgba(45,49,66,0.02)"/>
+      <text x="52" y="124" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">event_id</text>
+      <rect x="160" y="116" width="20" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.35)" stroke-width="0.8"/>
+      <text x="170" y="125" fill="#2d3142" opacity="0.75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">PK</text>
+      <text x="268" y="124" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">uuid</text>
+      <text x="52" y="148" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">session_id</text>
+      <rect x="160" y="140" width="20" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.35)" stroke-width="0.8"/>
+      <text x="170" y="149" fill="#2d3142" opacity="0.75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">FK</text>
+      <text x="268" y="148" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">uuid</text>
+      <rect x="40" y="156" width="240" height="24" fill="rgba(45,49,66,0.02)"/>
+      <text x="52" y="172" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">session</text>
+      <text x="268" y="172" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">text</text>
+      <text x="52" y="196" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">frame_seq</text>
+      <text x="268" y="196" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">—</text>
+      <rect x="40" y="204" width="240" height="24" fill="rgba(45,49,66,0.02)"/>
+      <text x="52" y="220" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">captured_at</text>
+      <rect x="160" y="212" width="20" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.35)" stroke-width="0.8"/>
+      <text x="170" y="221" fill="#2d3142" opacity="0.75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">PK</text>
+      <text x="268" y="220" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">timestamptz</text>
+      <text x="52" y="244" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">route_status</text>
+      <rect x="160" y="236" width="20" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.35)" stroke-width="0.8"/>
+      <text x="170" y="245" fill="#2d3142" opacity="0.75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">NN</text>
+      <text x="268" y="244" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">text</text>
+      <rect x="40" y="252" width="240" height="24" fill="rgba(45,49,66,0.02)"/>
+      <text x="52" y="268" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">route_points</text>
+      <rect x="160" y="260" width="20" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.35)" stroke-width="0.8"/>
+      <text x="170" y="269" fill="#2d3142" opacity="0.75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">NN</text>
+      <text x="268" y="268" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">jsonb</text>
+      <text x="52" y="292" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">+ 4 more columns</text>
+      <line x1="40" y1="300" x2="280" y2="300" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="52" y="314" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">CHECK</text>
+      <text x="52" y="330" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">(route_status = &#x27;READY&#x27;) =</text>
+      <text x="52" y="344" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">(jsonb_array_length(route_points) &gt; 0)</text>
+      
+      <!-- Table: experiment.event_ids -->
+      <rect x="420" y="80" width="240" height="52" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="420" y="80" width="240" height="28" rx="6" fill="rgba(45,49,66,0.04)" stroke="none"/>
+      <rect x="420" y="100" width="240" height="8" fill="rgba(45,49,66,0.04)"/>
+      <line x1="420" y1="108" x2="660" y2="108" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+      <text x="432" y="98" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">experiment.event_ids</text>
+      <rect x="608" y="88" width="40" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="628" y="97" fill="#2d3142" opacity="0.8" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">TABLE</text>
+      <rect x="420" y="108" width="240" height="24" fill="rgba(45,49,66,0.02)"/>
+      <text x="432" y="124" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">event_id</text>
+      <rect x="540" y="116" width="20" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.35)" stroke-width="0.8"/>
+      <text x="550" y="125" fill="#2d3142" opacity="0.75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">PK</text>
+      <text x="648" y="124" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">uuid</text>
+      
+      <!-- Table: experiment.sessions -->
+      <rect x="420" y="176" width="240" height="148" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="420" y="176" width="240" height="28" rx="6" fill="rgba(45,49,66,0.04)" stroke="none"/>
+      <rect x="420" y="196" width="240" height="8" fill="rgba(45,49,66,0.04)"/>
+      <line x1="420" y1="204" x2="660" y2="204" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+      <text x="432" y="194" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">experiment.sessions</text>
+      <rect x="608" y="184" width="40" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="628" y="193" fill="#2d3142" opacity="0.8" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">TABLE</text>
+      <rect x="420" y="204" width="240" height="24" fill="rgba(45,49,66,0.02)"/>
+      <text x="432" y="220" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">id</text>
+      <rect x="540" y="212" width="20" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.35)" stroke-width="0.8"/>
+      <text x="550" y="221" fill="#2d3142" opacity="0.75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">PK</text>
+      <text x="648" y="220" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">uuid</text>
+      <text x="432" y="244" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">name</text>
+      <text x="648" y="244" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">text</text>
+      <rect x="420" y="252" width="240" height="24" fill="rgba(45,49,66,0.02)"/>
+      <text x="432" y="268" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">started_at</text>
+      <text x="648" y="268" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">timestamptz</text>
+      <text x="432" y="292" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">ended_at</text>
+      <text x="648" y="292" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">timestamptz</text>
+      <rect x="420" y="300" width="240" height="24" fill="rgba(45,49,66,0.02)"/>
+      <text x="432" y="316" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">stream_id</text>
+      <text x="648" y="316" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">text · 32 hex</text>
+      
+      <!-- Table: experiment.traffic -->
+      <rect x="800" y="152" width="240" height="220" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="800" y="152" width="240" height="28" rx="6" fill="rgba(45,49,66,0.04)" stroke="none"/>
+      <rect x="800" y="172" width="240" height="8" fill="rgba(45,49,66,0.04)"/>
+      <line x1="800" y1="180" x2="1040" y2="180" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+      <text x="812" y="170" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">experiment.traffic</text>
+      <rect x="988" y="160" width="40" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="1008" y="169" fill="#2d3142" opacity="0.8" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">TABLE</text>
+      <rect x="800" y="180" width="240" height="24" fill="rgba(45,49,66,0.02)"/>
+      <text x="812" y="196" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">node_id</text>
+      <rect x="920" y="188" width="20" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.35)" stroke-width="0.8"/>
+      <text x="930" y="197" fill="#2d3142" opacity="0.75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">PK</text>
+      <text x="1028" y="196" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">text</text>
+      <text x="812" y="220" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">captured_at</text>
+      <rect x="920" y="212" width="20" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.35)" stroke-width="0.8"/>
+      <text x="930" y="221" fill="#2d3142" opacity="0.75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">PK</text>
+      <text x="1028" y="220" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">timestamptz</text>
+      <rect x="800" y="228" width="240" height="24" fill="rgba(45,49,66,0.02)"/>
+      <text x="812" y="244" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">frame_seq</text>
+      <rect x="920" y="236" width="20" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.35)" stroke-width="0.8"/>
+      <text x="930" y="245" fill="#2d3142" opacity="0.75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">PK</text>
+      <text x="1028" y="244" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">—</text>
+      <text x="812" y="268" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">received_at</text>
+      <rect x="920" y="260" width="20" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.35)" stroke-width="0.8"/>
+      <text x="930" y="269" fill="#2d3142" opacity="0.75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">NN</text>
+      <text x="1028" y="268" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">timestamptz</text>
+      <rect x="800" y="276" width="240" height="24" fill="rgba(45,49,66,0.02)"/>
+      <text x="812" y="292" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">signal</text>
+      <text x="1028" y="292" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">text</text>
+      <text x="812" y="316" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">remaining_seconds</text>
+      <text x="1028" y="316" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">smallint</text>
+      <rect x="800" y="324" width="240" height="24" fill="rgba(45,49,66,0.02)"/>
+      <text x="812" y="340" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">confidence</text>
+      <text x="1028" y="340" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="end">real</text>
+      <text x="812" y="364" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">+ 1 more column</text>
+      
+      <!-- Editorial callout: the frame key -->
+      <path d="M44 372 Q30 372 30 358 V196 Q30 180 40 180" fill="none" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+      <circle cx="40" cy="180" r="2" fill="#2d3142"/>
+      <text x="48" y="378" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">(session, frame_seq) is the worker’s FrameKey</text>
+      
+      <!-- Legend -->
+      <line x1="40" y1="420" x2="1040" y2="420" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+      <text x="40" y="436" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+      <rect x="40" y="452" width="20" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="68" y="461" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Table</text>
+      <rect x="120" y="452" width="20" height="12" rx="2" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.35)" stroke-width="0.8" stroke-dasharray="3,3"/>
+      <text x="148" y="461" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Schema group</text>
+      <rect x="248" y="452" width="20" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.35)" stroke-width="0.8"/>
+      <text x="258" y="461" fill="#2d3142" opacity="0.75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">NN</text>
+      <text x="276" y="461" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Constraint chip · NN only where the doc says NOT NULL</text>
+      <line x1="560" y1="458" x2="580" y2="458" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <text x="588" y="461" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Foreign key</text>
+      <line x1="664" y1="458" x2="684" y2="458" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+      <text x="692" y="461" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Match by value or time, no FK</text>
+      <text x="864" y="461" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">—</text>
+      <text x="880" y="461" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">SQL type not set in the doc</text>
+    </svg>
+    </div>
+    <p class="caption">From the design doc: Mac mini › Recorder (Tables, Light rows) and Protobuf plan (Streams and subjects).</p>
+  </div>
+</body>
+</html>

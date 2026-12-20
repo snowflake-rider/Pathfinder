@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>topst-rebuild · Machine map</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    .caption {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--color-muted);
+      margin-top: 1rem;
+    }
+
+    svg { width: 100%; min-width: 1056px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">topst-rebuild</p>
+    <h1>Machine map: Pi160 decides, the Mac shows and records</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1056 616" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
+        <title id="architecture-title">topst-rebuild machine map</title>
+        <desc id="architecture-desc">Architecture of the rebuild: Pi160's navigation worker, the only owner of NavState, exchanges each BEV-CAM JPEG with the AI-G person detector and the D3-G floor detector, publishes the drawn video through moq-relay to the browser, answers the browser's /view and /command through the Mac's Bun server, and sends a recording path that navigation never waits on through NATS JetStream and the recorder into TimescaleDB, where signal-node's readings also land.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-start" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto-start-reverse"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Zones (drawn first) -->
+        <rect x="40" y="152" width="228" height="216" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <rect x="98" y="156" width="112" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="154" y="165" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">BOARDS · DETECT ONLY</text>
+
+        <rect x="608" y="96" width="408" height="328" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <rect x="748" y="100" width="128" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="812" y="109" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">MAC MINI · BASE STATION</text>
+
+        <!-- Arrows (behind nodes) -->
+        <!-- Navigation path: board exchange, both ways -->
+        <path d="M 244,216 H 344" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-start="url(#arrow-start)" marker-end="url(#arrow)"/>
+        <path d="M 244,312 H 344" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-start="url(#arrow-start)" marker-end="url(#arrow)"/>
+        <!-- Navigation path: video -->
+        <path d="M 544,160 H 632" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 792,160 H 848" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Navigation path: HTTP through the Bun proxy -->
+        <path d="M 880,192 V 240 Q 880,248 872,248 H 792" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <path d="M 632,264 H 544" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <!-- Recording path (dashed): navigation never waits on it -->
+        <path d="M 544,368 H 632" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <path d="M 712,336 V 304" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <path d="M 792,280 H 912 Q 920,280 920,288 V 336" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <path d="M 712,464 V 400" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+
+        <!-- Arrow labels -->
+        <rect x="254" y="196" width="80" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="294" y="205" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">JPEG · PERSONS</text>
+
+        <rect x="254" y="292" width="80" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="294" y="301" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">JPEG · REGIONS</text>
+
+        <rect x="556" y="140" width="64" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="588" y="149" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">H.264 · MOQ</text>
+
+        <rect x="802" y="140" width="36" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="820" y="149" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">VIDEO</text>
+
+        <rect x="888" y="210" width="80" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="928" y="219" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">/VIEW /COMMAND</text>
+
+        <rect x="570" y="244" width="36" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="588" y="253" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">PROXY</text>
+
+        <rect x="560" y="348" width="56" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="588" y="357" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">GRIDSTATE</text>
+
+        <rect x="720" y="438" width="64" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="752" y="447" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SIGNALSTATE</text>
+
+        <!-- Node: TOPST AI-G -->
+        <rect x="64" y="184" width="180" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="64" y="184" width="180" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="72" y="192" width="32" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="88" y="201" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">BOARD</text>
+        <text x="154" y="222" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">TOPST AI-G</text>
+        <text x="154" y="238" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">people only · YOLOv8s</text>
+
+        <!-- Node: TOPST D3-G -->
+        <rect x="64" y="280" width="180" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="64" y="280" width="180" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="72" y="288" width="32" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="88" y="297" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">BOARD</text>
+        <text x="154" y="318" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">TOPST D3-G</text>
+        <text x="154" y="334" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">floor obstacles · OpenCV</text>
+
+        <!-- Node: Pi160 navigation worker (focal) -->
+        <rect x="344" y="128" width="200" height="272" rx="6" fill="#f5f5f5"/>
+        <rect x="344" y="128" width="200" height="272" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.2"/>
+        <rect x="352" y="136" width="32" height="12" rx="2" fill="transparent" stroke="rgba(191,69,32,0.50)" stroke-width="0.8"/>
+        <text x="368" y="145" fill="#bf4520" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PI160</text>
+        <text x="444" y="252" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Navigation worker</text>
+        <text x="444" y="270" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">step() owns NavState</text>
+        <text x="444" y="284" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">BEV-CAM in · Ethernet</text>
+
+        <!-- Node: moq-relay -->
+        <rect x="632" y="128" width="160" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="632" y="128" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="640" y="136" width="32" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="656" y="145" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">RELAY</text>
+        <text x="712" y="166" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">moq-relay</text>
+        <text x="712" y="182" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">video · tailscale cert</text>
+
+        <!-- Node: Bun session server (page, session API, recorder: one process) -->
+        <rect x="632" y="224" width="160" height="80" rx="6" fill="#f5f5f5"/>
+        <rect x="632" y="224" width="160" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="640" y="232" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="654" y="241" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">BUN</text>
+        <text x="712" y="262" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Bun session server</text>
+        <text x="712" y="278" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">page · session API</text>
+        <text x="712" y="292" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">recorder · one process</text>
+
+        <!-- Node: NATS JetStream -->
+        <rect x="632" y="336" width="160" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="632" y="336" width="160" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <rect x="640" y="344" width="28" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
+        <text x="654" y="353" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">NATS</text>
+        <text x="712" y="374" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">NATS JetStream</text>
+        <text x="712" y="390" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">stream CROSSWALK</text>
+
+        <!-- Node: Browser -->
+        <rect x="848" y="128" width="144" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="848" y="128" width="144" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+        <rect x="856" y="136" width="20" height="12" rx="2" fill="transparent" stroke="rgba(90,101,128,0.40)" stroke-width="0.8"/>
+        <text x="866" y="145" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">UI</text>
+        <text x="920" y="166" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Browser</text>
+        <text x="920" y="182" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">operator console</text>
+
+        <!-- Node: TimescaleDB -->
+        <rect x="848" y="336" width="144" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="848" y="336" width="144" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <rect x="856" y="344" width="20" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
+        <text x="866" y="353" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">DB</text>
+        <text x="920" y="374" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">TimescaleDB</text>
+        <text x="920" y="390" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">every record</text>
+
+        <!-- Node: signal-node (run as is, off to the side) -->
+        <rect x="632" y="464" width="160" height="64" rx="6" fill="#f5f5f5"/>
+        <rect x="632" y="464" width="160" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <rect x="640" y="472" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+        <text x="654" y="481" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+        <text x="712" y="502" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">signal-node</text>
+        <text x="712" y="518" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Pi 5 + its own AI-G</text>
+
+        <!-- Callout -->
+        <text x="1016" y="488" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', serif" text-anchor="end">no light reading ever</text>
+        <text x="1016" y="506" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', serif" text-anchor="end">affects navigation</text>
+        <path d="M 884,492 Q 840,500 800,496" fill="none" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+        <circle cx="800" cy="496" r="2" fill="#2d3142"/>
+
+        <!-- Legend strip -->
+        <line x1="40" y1="552" x2="1016" y2="552" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <text x="40" y="568" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+
+        <rect x="40" y="580" width="14" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <text x="60" y="588" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Focal · owns NavState</text>
+
+        <rect x="184" y="580" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="204" y="588" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Process</text>
+
+        <rect x="264" y="580" width="14" height="10" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <text x="284" y="588" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Stream / store</text>
+
+        <rect x="376" y="580" width="14" height="10" rx="2" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+        <text x="396" y="588" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Browser</text>
+
+        <rect x="456" y="580" width="14" height="10" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <text x="476" y="588" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">External, run as is</text>
+
+        <line x1="596" y1="585" x2="624" y2="585" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="632" y="588" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Navigation path</text>
+
+        <line x1="728" y1="585" x2="756" y2="585" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <text x="764" y="588" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">HTTP via Bun</text>
+
+        <line x1="844" y1="585" x2="872" y2="585" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <text x="880" y="588" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Recording, never waited on</text>
+      </svg>
+    </div>
+    <p class="caption">From the design doc's Overview (Machines and roles) and Full picture tabs.</p>
+  </div>
+</body>
+</html>
