@@ -4,6 +4,10 @@
 
 A from-scratch rebuild of topst-mini navigation, with the same behavior and stack.
 
+**[Design doc](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) · [Quick start](#quick-start) · [Data flow](#data-flow) · [Repository map](#repository-map) · [Rules](#rules-that-never-relax) · [BUILD_PLAN](BUILD_PLAN.md)**
+
+Check everything in one line: `make verify`
+
 [![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
 [![uv 0.14](https://img.shields.io/badge/uv-0.14-DE5FE9?style=flat-square&logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
 [![Bun 1.4.4](https://img.shields.io/badge/Bun-1.4.4-000000?style=flat-square&logo=bun&logoColor=white)](https://bun.sh)
@@ -75,22 +79,38 @@ flowchart LR
   recorder -->|"proxies /view and /command"| http
 ```
 
+- **[`src/topst_nav/core`](src/topst_nav/core/README.en.md)**: the pure reducer. `NavState` changes only through `step()`.
+- **[`src/topst_nav/io`](src/topst_nav/io/README.en.md)**: the shell that wires up the camera, boards, HTTP and NATS.
+- **[`boards/aig`](boards/aig/README.en.md)**, **[`boards/d3g`](boards/d3g/README.en.md)**: person detection (AI-G) and floor regions (D3-G).
+- **[`nats/`](nats/README.en.md)**: the Pi160 publisher and the Mac consumer.
+- **[`recorder/`](recorder/README.en.md)**, **[`ui/`](ui/README.en.md)**: the Bun server and viewer on the Mac.
+
 ## Quick start
 
-### Toolchain
+```bash
+make verify
+```
+
+<details>
+<summary><b>Toolchain</b></summary>
 
 - Python 3.13 through [uv](https://docs.astral.sh/uv/). Every dev and test command runs through `uv run`.
 - TypeScript through [bun](https://bun.sh). The Makefile expects it at `~/.bun/bin/bun` (override with `BUN=`).
 - NATS clients in C on nats.c, with protobuf-c, `protoc` and `protoc-c`.
 - Docker, for the local NATS JetStream and TimescaleDB that `make services-up` starts from `recorder/compose.yml`.
 
-### Install
+</details>
+
+<details>
+<summary><b>Install</b></summary>
 
 ```bash
 uv venv --python 3.13 .venv
 uv pip install -r requirements-dev.txt
 bun install
 ```
+
+</details>
 
 ### Check and run
 
@@ -103,6 +123,9 @@ bun install
 | `make replay` | Runs the Pi160 worker on this Mac with a fake camera and fake boards. The defaults are `PORT=8766` and `SCENARIO=clear`. |
 | `make services-up` | Starts NATS JetStream and TimescaleDB in Docker. |
 | `make services-down` | Stops them. |
+
+<details>
+<summary><b>Run the replay and the viewer</b></summary>
 
 Run a replay and read its view:
 
@@ -121,6 +144,8 @@ TOPST_PI_URL=http://127.0.0.1:8766 bun recorder/main.ts
 ```
 
 Then open `http://127.0.0.1:8765`.
+
+</details>
 
 ## Repository map
 

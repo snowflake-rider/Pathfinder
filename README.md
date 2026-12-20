@@ -4,6 +4,10 @@
 
 topst-mini 내비게이션을 같은 동작과 같은 스택으로 처음부터 다시 만든 프로젝트입니다.
 
+**[설계 문서](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) · [빠른 시작](#빠른-시작) · [데이터 흐름](#데이터-흐름) · [저장소 구성](#저장소-구성) · [규칙](#절대-완화하지-않는-규칙) · [BUILD_PLAN](BUILD_PLAN.md)**
+
+한 줄로 전부 검사: `make verify`
+
 [![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
 [![uv 0.14](https://img.shields.io/badge/uv-0.14-DE5FE9?style=flat-square&logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
 [![Bun 1.4.4](https://img.shields.io/badge/Bun-1.4.4-000000?style=flat-square&logo=bun&logoColor=white)](https://bun.sh)
@@ -75,22 +79,38 @@ flowchart LR
   recorder -->|"/view와 /command 프록시"| http
 ```
 
+- **[`src/topst_nav/core`](src/topst_nav/core/README.md)**: 순수 reducer. `NavState`는 `step()`으로만 바뀝니다.
+- **[`src/topst_nav/io`](src/topst_nav/io/README.md)**: 카메라, 보드, HTTP, NATS를 잇는 셸.
+- **[`boards/aig`](boards/aig/README.md)**, **[`boards/d3g`](boards/d3g/README.md)**: 사람 감지(AI-G)와 바닥 영역(D3-G).
+- **[`nats/`](nats/README.md)**: Pi160 publisher와 Mac consumer.
+- **[`recorder/`](recorder/README.md)**, **[`ui/`](ui/README.md)**: Mac의 Bun 서버와 뷰어.
+
 ## 빠른 시작
 
-### 도구
+```bash
+make verify
+```
+
+<details>
+<summary><b>도구</b></summary>
 
 - Python 3.13은 [uv](https://docs.astral.sh/uv/)로 씁니다. 모든 개발 및 테스트 명령은 `uv run`으로 실행합니다.
 - TypeScript는 [bun](https://bun.sh)으로 씁니다. Makefile은 bun이 `~/.bun/bin/bun`에 있다고 봅니다(`BUN=`으로 바꿀 수 있습니다).
 - NATS 클라이언트는 nats.c 기반 C이며, protobuf-c, `protoc`, `protoc-c`가 필요합니다.
 - Docker가 필요합니다. `make services-up`이 `recorder/compose.yml`로 로컬 NATS JetStream과 TimescaleDB를 띄웁니다.
 
-### 설치
+</details>
+
+<details>
+<summary><b>설치</b></summary>
 
 ```bash
 uv venv --python 3.13 .venv
 uv pip install -r requirements-dev.txt
 bun install
 ```
+
+</details>
 
 ### 검사와 실행
 
@@ -103,6 +123,9 @@ bun install
 | `make replay` | 가짜 카메라와 가짜 보드로 이 Mac에서 Pi160 worker를 실행합니다. 기본값은 `PORT=8766`, `SCENARIO=clear`입니다. |
 | `make services-up` | Docker에서 NATS JetStream과 TimescaleDB를 띄웁니다. |
 | `make services-down` | 그 서비스를 내립니다. |
+
+<details>
+<summary><b>replay와 뷰어 실행하기</b></summary>
 
 replay를 실행하고 view를 읽습니다.
 
@@ -121,6 +144,8 @@ TOPST_PI_URL=http://127.0.0.1:8766 bun recorder/main.ts
 ```
 
 그다음 `http://127.0.0.1:8765`를 엽니다.
+
+</details>
 
 ## 저장소 구성
 
