@@ -14,7 +14,7 @@ import secrets
 import signal
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 
 from ..core import state as core
@@ -186,17 +186,39 @@ class Runtime:
     # ---- the loop
 
     async def main(self) -> int:
+        """Start, run to the end, drain. Whatever raises after start-up begins drains what was started: EXIT_CRASH."""
         self._loop = asyncio.get_running_loop()
         self._q: asyncio.Queue[Item] = asyncio.Queue()
+        self._started: set[str] = set()  # what _drain closes; a part is added before its start, so a half start closes
+        tasks: list[asyncio.Task[None]] = []
+        status, clean = EXIT_CRASH, False
+        try:
+            status, clean = await self._start_and_loop(tasks)
+        except Exception:
+            log.exception("worker crashed")
+            status, clean = EXIT_CRASH, False
+        finally:
+            self._accepting = False
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+            await self._drain(clean)
+        return status
+
+    async def _start_and_loop(self, tasks: list[asyncio.Task[None]]) -> tuple[int, bool]:
         s = self.reducer.init(self.session)
         self._publish_view(self.reducer.view(s, self.clock(), self.b))
+        self._started.add("boards")
         await self.io.boards.open(self._put, self._crash)  # the listener is open before any board is launched
         if self.io.launcher is not None:
+            self._started.add("launcher")
             await self.io.launcher.start(self._crash)
         if self.io.publisher is not None:
+            self._started.add("publisher")
             await self.io.publisher.start(lambda status: self._put(_Stop(EXIT_CRASH, f"publisher exited {status}")))
         if self.io.video is not None:
             self.io.video.start()
+            self._started.add("video")
         self.io.http.start(self._submit)
         self.io.notify.ready()  # the HTTP and board ports are open
         if self.handle_signals:
@@ -204,24 +226,17 @@ class Runtime:
                 self._loop.add_signal_handler(sig, self._put, _Stop(128 + sig, sig.name))
 
         first_jpeg = asyncio.Event()
-        tasks = [
-            asyncio.create_task(self._capture(first_jpeg)),
-            asyncio.create_task(self._start_capture(first_jpeg)),
-            asyncio.create_task(self._ticks()),
-        ]
+        self._started.add("camera")
+        tasks.append(asyncio.create_task(self._capture(first_jpeg)))
+        tasks.append(asyncio.create_task(self._start_capture(first_jpeg)))
+        tasks.append(asyncio.create_task(self._ticks()))
         if self.io.launcher is not None:
             tasks.append(asyncio.create_task(self._connect_deadline()))
         if self.io.publisher is not None:
             feed = NatsFeed(self.io.publisher, lambda: self.latest)
             tasks.append(asyncio.create_task(feed.run(self.nats_period_s)))
 
-        status, clean = await self._loop_until_end(s)
-        self._accepting = False
-        for task in tasks:
-            task.cancel()
-        await asyncio.gather(*tasks, return_exceptions=True)
-        await self._drain(clean)
-        return status
+        return await self._loop_until_end(s)
 
     async def _loop_until_end(self, s: NavState) -> tuple[int, bool]:
         while True:
@@ -268,26 +283,46 @@ class Runtime:
         return max(0.0, deadline - self._loop.time())
 
     async def _drain(self, clean: bool) -> None:
+        """Close only what was started, in this order; a close that raises is logged and the rest still run."""
         deadline = self._loop.time() + DRAIN_BOUND_S
         for written in self._to_drain:  # the HTTP reply to the Restart that ended the session
             await asyncio.to_thread(written.wait, self._left(deadline))
         for reply in list(self._open_commands):
             reply.cancel()
-        if self.io.publisher is not None:
-            if clean:
-                try:
-                    status = await asyncio.wait_for(self.io.publisher.close(), self._left(deadline))
-                    log.info("publisher exited %s", status)
-                except TimeoutError:
-                    log.warning("publisher did not finish within the drain bound")
-                    self.io.publisher.kill()
-            else:
+        if "publisher" in self._started:
+            await _guarded("publisher", self._close_publisher(clean, deadline))
+        if "video" in self._started:
+            _guarded_sync("video", self.io.video.close)
+        if "boards" in self._started:
+            await _guarded("boards", self.io.boards.close())
+        if "launcher" in self._started:  # after the connections close, so each board sees EOF first
+            await _guarded("launcher", self.io.launcher.close())
+        if "camera" in self._started:
+            await _guarded("camera", self.io.camera.close())
+        await _guarded("http", asyncio.to_thread(self.io.http.close))  # bound at construction: always closed
+        _guarded_sync("notify", self.io.notify.close)
+
+    async def _close_publisher(self, clean: bool, deadline: float) -> None:
+        if clean:
+            try:
+                status = await asyncio.wait_for(self.io.publisher.close(), self._left(deadline))
+                log.info("publisher exited %s", status)
+            except TimeoutError:
+                log.warning("publisher did not finish within the drain bound")
                 self.io.publisher.kill()
-        if self.io.video is not None:
-            self.io.video.close()
-        await self.io.boards.close()
-        if self.io.launcher is not None:  # after the connections close, so each board sees EOF first
-            await self.io.launcher.close()
-        await self.io.camera.close()
-        await asyncio.to_thread(self.io.http.close)
-        self.io.notify.close()
+        else:
+            self.io.publisher.kill()
+
+
+async def _guarded(part: str, close: Awaitable[object]) -> None:
+    try:
+        await close
+    except Exception:
+        log.exception("closing %s failed", part)
+
+
+def _guarded_sync(part: str, close: Callable[[], object]) -> None:
+    try:
+        close()
+    except Exception:
+        log.exception("closing %s failed", part)

@@ -175,5 +175,11 @@ def main(argv: list[str] | None = None) -> int:
 
         return replay(Scenario(args.scenario), args.port, nats=args.nats, video=args.video, broadcast=args.broadcast)
     if args.command == "run":
-        return _live(args)
+        from .io.runtime import EXIT_CRASH
+
+        try:
+            return _live(args)  # io/runtime maps its own crashes to EXIT_CRASH; this catches the ones before it
+        except Exception:
+            logging.getLogger(__name__).exception("worker crashed before the runtime started")
+            return EXIT_CRASH
     return _calibrate(args.out)
