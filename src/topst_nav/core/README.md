@@ -22,7 +22,7 @@
 
 | 파일 | 담당 |
 | --- | --- |
-| [`ids.py`](ids.py), [`budgets.py`](budgets.py), [`protocol.py`](protocol.py) | P0 |
+| [`ids.py`](ids.py), [`budgets.py`](budgets.py), [`protocol.py`](protocol.py), [`rejects.py`](rejects.py) | P0 |
 | [`state.py`](state.py), [`gate.py`](gate.py), [`replies.py`](replies.py), [`frame.py`](frame.py) | P1 |
 | [`plan.py`](plan.py), [`grid.py`](grid.py) | P2 |
 | [`floor.py`](floor.py) | P3 |

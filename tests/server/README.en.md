@@ -22,6 +22,7 @@ Check in one line: `bun test tests/server`
 - [`session.test.ts`](session.test.ts)
 - [`signal.test.ts`](signal.test.ts)
 - [`consumer.test.ts`](consumer.test.ts)
+- [`boundaries.test.ts`](boundaries.test.ts)
 - [`fakes.ts`](fakes.ts)
 - [`fake_consumer.ts`](fake_consumer.ts)
 

@@ -4,9 +4,9 @@ Pi160은 같은 JPEG를 AI-G와 D3-G에 보내고, AI-G는 사람만, D3-G는 �
 
 ## 역할
 
-| 보드 | 실행 | 보고하는 것 |
-| --- | --- | --- |
-| AI-G | C, YOLOv8s (`boards/aig/`) | 사람 박스만. 장애물은 절대 더하지 않는다. |
+| 보드 | 실행                                     | 보고하는 것                                       |
+| ---- | ---------------------------------------- | ------------------------------------------------- |
+| AI-G | C, YOLOv8s (`boards/aig/`)               | 사람 박스만. 장애물은 절대 더하지 않는다.         |
 | D3-G | Python, OpenCV 바닥 검출 (`boards/d3g/`) | 모든 장애물: `frame_regions`, `reference_regions` |
 
 - 보드마다 한 번에 요청 하나만 처리 중이다.
@@ -46,18 +46,25 @@ sequenceDiagram
 
 ### 요청 헤더
 
-| 필드 | 형식 | 뜻 |
-| --- | --- | --- |
-| `seq` | big-endian uint32 | 워커 프로세스 수명 동안 0부터 세는 프레임 번호 |
-| `length` | big-endian uint32 | JPEG 크기, `0 < length <= MAX_JPEG`(1 MiB) |
+| 필드     | 형식              | 뜻                                             |
+| -------- | ----------------- | ---------------------------------------------- |
+| `seq`    | big-endian uint32 | 워커 프로세스 수명 동안 0부터 세는 프레임 번호 |
+| `length` | big-endian uint32 | JPEG 크기, `0 < length <= MAX_JPEG`(1 MiB)     |
 
 헤더는 8바이트(`HEADER_SIZE`)이고, 바로 뒤에 `length` 바이트의 JPEG가 온다.
 
 ### AI-G 답
 
 ```json
-{"seq": 12, "crc": 3735928559, "prep": 1.2000, "npu": 9.8000, "post": 0.7000, "work": 11.7000,
- "boxes": [[1, 0.8700, 120.0, 40.0, 210.0, 300.0]]}
+{
+  "seq": 12,
+  "crc": 3735928559,
+  "prep": 1.2,
+  "npu": 9.8,
+  "post": 0.7,
+  "work": 11.7,
+  "boxes": [[1, 0.87, 120.0, 40.0, 210.0, 300.0]]
+}
 ```
 
 - 필드: `seq`, `crc`, 타이밍 네 개(ms: `prep`, `npu`, `post`, `work`), `boxes`.
@@ -71,8 +78,7 @@ sequenceDiagram
 ### D3-G 답
 
 ```json
-{"seq": 12, "crc": 3735928559, "reject": null,
- "frame_regions": [[300, 200, 360, 280]], "reference_regions": []}
+{ "seq": 12, "crc": 3735928559, "reject": null, "frame_regions": [[300, 200, 360, 280]], "reference_regions": [] }
 ```
 
 - 필드: `seq`, `crc`, `reject`, `frame_regions`, `reference_regions`.
@@ -88,13 +94,13 @@ sequenceDiagram
 
 `RejectReason`(`src/topst_nav/core/rejects.py`)의 값이다.
 
-| 코드 | 뜻 |
-| --- | --- |
-| `TRUNCATED`, `JOINED` | Pi160의 strict 디코드가 JPEG를 거부했다: 잘렸거나, 평범한 640×480 baseline JPEG가 아니거나, 시작 마커가 두 번 있다. |
-| `CRC_MISMATCH`, `SCHEMA`, `WRONG_CLASS` | 답이 검사를 통과하지 못했다. |
-| `WRONG_SEQ` | 보낸 적 없는 프레임에 대한 답이다. |
-| `EMPTY` | D3-G가 frame region을 하나도 찾지 못했다. |
-| `NO_REFERENCE` | D3-G에 R이 로드되어 있지 않다. |
+| 코드                                    | 뜻                                                                                                                  |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `TRUNCATED`, `JOINED`                   | Pi160의 strict 디코드가 JPEG를 거부했다: 잘렸거나, 평범한 640×480 baseline JPEG가 아니거나, 시작 마커가 두 번 있다. |
+| `CRC_MISMATCH`, `SCHEMA`, `WRONG_CLASS` | 답이 검사를 통과하지 못했다.                                                                                        |
+| `WRONG_SEQ`                             | 보낸 적 없는 프레임에 대한 답이다.                                                                                  |
+| `EMPTY`                                 | D3-G가 frame region을 하나도 찾지 못했다.                                                                           |
+| `NO_REFERENCE`                          | D3-G에 R이 로드되어 있지 않다.                                                                                      |
 
 ### 와이어 규칙
 
@@ -132,16 +138,16 @@ D3-G는 JPEG마다 `core.floor.observe_floor`로 검출기 두 개를 돌린다.
 
 전체 목록: `src/topst_nav/core/floor.py`.
 
-| 이름 | 값 | 뜻 |
-| --- | --- | --- |
-| `MIN_HEIGHT` | 34 rows | 남기는 frame region의 최소 높이 |
-| `MIN_WIDTH` | 42 px | 남기는 frame region의 최소 폭 |
-| `MIN_AREA` | 1450 px² | 남기는 frame region의 최소 넓이 |
-| `ROW_CONTRAST` | 24 gray levels | 바닥 추정값과 이만큼 넘게 다르면 장애물 픽셀 |
-| `VERTICAL_SPAN` | 33 rows | 두 마스크에 쓰는 세로 opening. 얇은 그림자를 지운다. |
-| `REF_MIN_AREA` | 200 px² | 남기는 reference region의 최소 넓이 |
-| `T` | 24 gray levels | 기준 차이 임계값이자, 캘리브레이션 중 픽셀이 변해도 되는 최대치. 바꿀 수 있는 기본값. |
-| `CALIBRATION_FRAMES` | 30 | R은 이 프레임들의 픽셀별 중앙값 |
+| 이름                 | 값             | 뜻                                                                                    |
+| -------------------- | -------------- | ------------------------------------------------------------------------------------- |
+| `MIN_HEIGHT`         | 34 rows        | 남기는 frame region의 최소 높이                                                       |
+| `MIN_WIDTH`          | 42 px          | 남기는 frame region의 최소 폭                                                         |
+| `MIN_AREA`           | 1450 px²       | 남기는 frame region의 최소 넓이                                                       |
+| `ROW_CONTRAST`       | 24 gray levels | 바닥 추정값과 이만큼 넘게 다르면 장애물 픽셀                                          |
+| `VERTICAL_SPAN`      | 33 rows        | 두 마스크에 쓰는 세로 opening. 얇은 그림자를 지운다.                                  |
+| `REF_MIN_AREA`       | 200 px²        | 남기는 reference region의 최소 넓이                                                   |
+| `T`                  | 24 gray levels | 기준 차이 임계값이자, 캘리브레이션 중 픽셀이 변해도 되는 최대치. 바꿀 수 있는 기본값. |
+| `CALIBRATION_FRAMES` | 30             | R은 이 프레임들의 픽셀별 중앙값                                                       |
 
 ### 프레임 검출기
 
@@ -174,14 +180,14 @@ R은 Pi160의 파일 `/var/lib/topst-nav/floor-reference.bin`(`FLOOR_REFERENCE_P
 
 거부하면 stderr에 `calibrate refused: <REASON>: <detail>` 한 줄을 찍고 1로 종료하며, 기존 R은 그대로 둔다.
 
-| REASON | 뜻 |
-| --- | --- |
-| `SPREAD` | 어떤 픽셀이 `T`보다 크게 변했다. |
-| `FRAME_REGION` | 어떤 프레임에 이미 frame region이 있었다. |
-| `FRAME_COUNT` | 프레임이 30장보다 적다. |
-| `TIMEOUT` | 제때 프레임이 오지 않았다. |
-| `CAPTURE` | 카메라 경로가 실패했다. |
-| `TRUNCATED`, `JOINED` | strict 디코드가 프레임을 거부했다. |
+| REASON                | 뜻                                        |
+| --------------------- | ----------------------------------------- |
+| `SPREAD`              | 어떤 픽셀이 `T`보다 크게 변했다.          |
+| `FRAME_REGION`        | 어떤 프레임에 이미 frame region이 있었다. |
+| `FRAME_COUNT`         | 프레임이 30장보다 적다.                   |
+| `TIMEOUT`             | 제때 프레임이 오지 않았다.                |
+| `CAPTURE`             | 카메라 경로가 실패했다.                   |
+| `TRUNCATED`, `JOINED` | strict 디코드가 프레임을 거부했다.        |
 
 한계: 비었음을 확인한 바닥에서만 캘리브레이션한다. 프레임 검출기 크기 한도보다 작은 물체가 30장 모두에 있으면, 잘못된 캘리브레이션 한 번이 다음 캘리브레이션까지 그 물체를 가린다.
 
@@ -206,9 +212,9 @@ D3-G는 카메라 원본 MJPEG 바이트를 받는다. Pi160은 바꾸지 않고
 
 보드마다 SSH 세션 하나. batch mode와 strict host-key checking을 쓴다.
 
-| 보드 | 대상 | 실행 |
-| --- | --- | --- |
-| AI-G | `topst@topst-ai-g` | 설치된 C 워커 `./aig_worker` |
+| 보드 | 대상               | 실행                                                       |
+| ---- | ------------------ | ---------------------------------------------------------- |
+| AI-G | `topst@topst-ai-g` | 설치된 C 워커 `./aig_worker`                               |
 | D3-G | `topst@topst-d3-g` | `python3`와 짧은 boot 스크립트. stdin으로 zipapp을 읽는다. |
 
 두 보드는 Pi160 `192.168.0.50`으로 접속한다. 전체 SSH 옵션과 `python -m topst_nav run` 플래그는 `src/topst_nav/io/launch.py`와 `src/topst_nav/cli.py`에 있다.
@@ -216,6 +222,7 @@ D3-G는 카메라 원본 MJPEG 바이트를 받는다. Pi160은 바꾸지 않고
 ### D3-G zipapp
 
 - 워커는 시작할 때마다 `core/`, `boards/d3g/`, R로 zipapp 하나를 만든다(`boards/d3g/build_zipapp.py`). 그래서 Pi160과 D3-G가 같은 그리드·바닥 코드를 돌린다.
+- D3-G에는 Python, OpenCV, NumPy만 있으면 된다. simplejpeg는 Pi160의 strict 디코드(`decode_strict`) 안에서만 import하므로 D3-G에는 필요 없다. `tests/boards/test_d3g_worker.py`가 simplejpeg를 막은 채 빌드한 zipapp을 돌려 이를 확인한다.
 - 워커가 zipapp을 D3-G 세션의 stdin에 쓴다.
 - boot 스크립트가 이를 비공개 임시 `.pyz`로 저장해 실행하고, 워커가 끝나면 지운다.
 - R이 없거나 로드에 실패하면(에러로 기록) R 없이 보낸다. 그러면 D3-G의 모든 답이 `NO_REFERENCE`다.

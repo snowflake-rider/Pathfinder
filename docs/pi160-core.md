@@ -8,12 +8,12 @@ Pi160은 모든 주행 판단을 내리고, 그 판단은 순수한 core의 `ste
 - 워커는 순수한 core 위에서 돌고, 영상 인코더도 직접 돌려요.
 - 두 보드 워커(AI-G, D3-G)와 C NATS publisher를 자식 프로세스로 띄워요.
 
-| 항목 | 값 |
-| --- | --- |
-| OS | Debian 13, 64-bit (`moq-ffi`의 Linux Arm wheel이 aarch64뿐이라 64-bit 필수) |
-| Python | 3.13, uv가 만든 venv, `python -I`로 실행 |
-| 패키지 | `requirements.txt`에 정확히 다섯 개: numpy, opencv-python-headless, protobuf, moq-rs, simplejpeg |
-| JPEG 검사 | simplejpeg가 `decode_strict`에서 엄격한 scan 검사를 해요. cv2와 픽셀 단위로 같아요. |
+| 항목      | 값                                                                                                                                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OS        | Debian 13, 64-bit (`moq-ffi`의 Linux Arm wheel이 aarch64뿐이라 64-bit 필수)                                                                                                                             |
+| Python    | 3.13, uv가 만든 venv, `python -I`로 실행                                                                                                                                                                |
+| 패키지    | `requirements.txt`에 정확히 다섯 개: numpy, opencv-python-headless, protobuf, moq-rs, simplejpeg                                                                                                        |
+| JPEG 검사 | `decode_strict`는 디코더를 돌리기 전에 JPEG 헤더(SOF)의 크기가 640x480인지 봐요. 아니면 디코드하지 않고 `TRUNCATED`로 reject해요. 그다음 simplejpeg가 엄격한 scan 검사를 하고, cv2가 픽셀을 디코드해요. |
 
 ## Core의 기본 규칙
 
@@ -73,17 +73,18 @@ flowchart TD
 
 ## 타입
 
-| 타입 | 뜻 |
-| --- | --- |
-| `FrameKey(session, seq)` | 프레임의 정체. 보드 wire에는 `seq`만 실려요. |
-| `Frame` | key, `captured_ns`(Pi160 monotonic clock), JPEG, 디코드한 픽셀. inflight가 되는 프레임만 디코드해요. |
-| `AigReply` | AI-G가 찾은 사람 박스들. 사람이 아닌 박스는 `Reject(WRONG_CLASS)`예요. |
-| `D3Reply` | 영역 목록 두 개: `frame_regions`(프레임 검출기 목록), `reference_regions`(빈 바닥 기준과의 차이로만 찾은 목록) |
-| `Reject(reason)` | 잘못된 답. `/view`에서 개수를 세요. 조용히 버리지 않아요. |
-| `Gate` | 깨끗한 쌍 카운트와 마지막 쌍의 `captured_ns` |
-| `NavState` | `capture`, `session`, `inflight`, `aig_pending`, `d3_pending`, `shown`, `drawn`, `gate`, `rejects` |
+| 타입                     | 뜻                                                                                                             |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `FrameKey(session, seq)` | 프레임의 정체. 보드 wire에는 `seq`만 실려요.                                                                   |
+| `Frame`                  | key, `captured_ns`(Pi160 monotonic clock), JPEG, 디코드한 픽셀. inflight가 되는 프레임만 디코드해요.           |
+| `AigReply`               | AI-G가 찾은 사람 박스들. 사람이 아닌 박스는 `Reject(WRONG_CLASS)`예요.                                         |
+| `D3Reply`                | 영역 목록 두 개: `frame_regions`(프레임 검출기 목록), `reference_regions`(빈 바닥 기준과의 차이로만 찾은 목록) |
+| `Reject(reason)`         | 잘못된 답. `/view`에서 개수를 세요. 조용히 버리지 않아요.                                                      |
+| `Gate`                   | 깨끗한 쌍 카운트와 마지막 쌍의 `captured_ns`                                                                   |
+| `NavState`               | `capture`, `session`, `inflight`, `aig_pending`, `d3_pending`, `shown`, `drawn`, `gate`, `rejects`             |
 
 - `RejectReason`: `TRUNCATED`, `JOINED`, `CRC_MISMATCH`, `WRONG_SEQ`, `SCHEMA`, `EMPTY`, `NO_REFERENCE`, `WRONG_CLASS`.
+- 답 파싱에서 double에 담기지 않을 만큼 큰 수는 `Reject(SCHEMA)`예요. 세는 hold가 되고, `step()` 밖으로 예외가 나가지 않아요.
 - `aig_pending`, `d3_pending`은 각 보드가 아직 답해야 할 `seq`예요. `None`이면 그 보드는 한가해요.
 - `shown`은 가장 새 계획, `drawn`은 가장 새로 그린 프레임이에요.
 - `step()`이 부르는 순수 helper:
@@ -94,37 +95,37 @@ flowchart TD
 
 ## 이벤트와 effect
 
-| 이벤트 | `step()`이 하는 일 |
-| --- | --- |
-| `FrameCaptured` | LIVE이고 두 보드가 한가하면 그 프레임이 inflight가 되어 두 보드로 가요. |
-| `BoardReplied` | `seq`로 inflight 프레임과 맞춰요. 사람이 있으면 바로 hold해요. 두 답이 다 오면 계획하고 그리거나 hold해요. |
-| `Tick` (`tick_ms`마다) | 촬영 뒤 `board_reply_ms`가 지났으면 inflight 프레임을 시간 초과로 hold해요. |
-| `CommandReceived(Restart)` | 어느 상태에서든 `ReplyCommand(Ok)`, 그다음 `Exit(RESTART)`. |
-| `CaptureStarted` | STARTING을 LIVE로 바꿔요. |
-| `CaptureEnded` | 어느 상태에서든 `Exit(CAPTURE_ENDED)`만 내요. 다른 건 안 바뀌어요. |
-| 지금 상태에 규칙이 없는 이벤트 | 무시해요. 상태는 그대로이고 `PublishView`만 내요. |
+| 이벤트                         | `step()`이 하는 일                                                                                         |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `FrameCaptured`                | LIVE이고 두 보드가 한가하면 그 프레임이 inflight가 되어 두 보드로 가요.                                    |
+| `BoardReplied`                 | `seq`로 inflight 프레임과 맞춰요. 사람이 있으면 바로 hold해요. 두 답이 다 오면 계획하고 그리거나 hold해요. |
+| `Tick` (`tick_ms`마다)         | 촬영 뒤 `board_reply_ms`가 지났으면 inflight 프레임을 시간 초과로 hold해요.                                |
+| `CommandReceived(Restart)`     | 어느 상태에서든 `ReplyCommand(Ok)`, 그다음 `Exit(RESTART)`.                                                |
+| `CaptureStarted`               | STARTING을 LIVE로 바꿔요.                                                                                  |
+| `CaptureEnded`                 | 어느 상태에서든 `Exit(CAPTURE_ENDED)`만 내요. 다른 건 안 바뀌어요.                                         |
+| 지금 상태에 규칙이 없는 이벤트 | 무시해요. 상태는 그대로이고 `PublishView`만 내요.                                                          |
 
-| effect | 뜻 |
-| --- | --- |
-| `SendToBoards` | inflight 프레임을 두 보드로 보내요. |
-| `PublishFrame` | 그린 프레임을 인코더로 보내요. |
-| `PublishView` | 모든 `step()`이 내요. |
-| `ReplyCommand(Ok)` | Restart에 대한 답이에요. |
-| `Exit(RESTART or CAPTURE_ENDED)` | 프로세스를 끝내요. |
-| `Watchdog` | systemd 감시견 신호예요. |
+| effect                           | 뜻                                  |
+| -------------------------------- | ----------------------------------- |
+| `SendToBoards`                   | inflight 프레임을 두 보드로 보내요. |
+| `PublishFrame`                   | 그린 프레임을 인코더로 보내요.      |
+| `PublishView`                    | 모든 `step()`이 내요.               |
+| `ReplyCommand(Ok)`               | Restart에 대한 답이에요.            |
+| `Exit(RESTART or CAPTURE_ENDED)` | 프로세스를 끝내요.                  |
+| `Watchdog`                       | systemd 감시견 신호예요.            |
 
 ## 규칙
 
 ### 시간 예산 (Budgets)
 
-| 값 | 기본값 | 뜻 |
-| --- | --- | --- |
-| `frame_fresh_ms` | 200 | 프레임이 신선한 시간 |
-| `board_reply_ms` | 150 | 두 보드 답을 기다리는 한 마감, `captured_ns`부터 셈 |
-| `plan_ms` | 17 | 계획 시간 한도 |
-| `frame_period_ms` | 33 | BEV-CAM 30 fps |
-| `clean_pairs_to_resume` | 3 | 길을 다시 보이는 데 필요한 연속 깨끗한 쌍 |
-| `tick_ms` | 50 | `Tick` 주기. 마감은 다음 `Tick`에 판정돼요. |
+| 값                      | 기본값 | 뜻                                                  |
+| ----------------------- | ------ | --------------------------------------------------- |
+| `frame_fresh_ms`        | 200    | 프레임이 신선한 시간                                |
+| `board_reply_ms`        | 150    | 두 보드 답을 기다리는 한 마감, `captured_ns`부터 셈 |
+| `plan_ms`               | 17     | 계획 시간 한도                                      |
+| `frame_period_ms`       | 33     | BEV-CAM 30 fps                                      |
+| `clean_pairs_to_resume` | 3      | 길을 다시 보이는 데 필요한 연속 깨끗한 쌍           |
+| `tick_ms`               | 50     | `Tick` 주기. 마감은 다음 `Tick`에 판정돼요.         |
 
 - `Budgets.validate()`는 시작할 때와 테스트에서 돌아요.
   - `frame_period_ms + board_reply_ms + plan_ms`가 `frame_fresh_ms`보다 크면 거부해요 (33 + 150 + 17 = 200).

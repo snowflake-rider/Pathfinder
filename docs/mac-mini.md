@@ -8,13 +8,13 @@ Mac mini는 Pi160의 내비게이션과 신호등 쪽(signal-node)이 보내는 
 
 ## 프로세스
 
-| 프로세스 | 역할 |
-| --- | --- |
-| NATS 서버 (JetStream) | Mac의 Tailscale 주소, 포트 4222에서 Pi160과 signal-node의 메시지를 받는다. 레코더가 저장할 때까지 스트림 `CROSSWALK`에 보관한다. |
+| 프로세스                     | 역할                                                                                                                                                                                                |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NATS 서버 (JetStream)        | Mac의 Tailscale 주소, 포트 4222에서 Pi160과 signal-node의 메시지를 받는다. 레코더가 저장할 때까지 스트림 `CROSSWALK`에 보관한다.                                                                    |
 | Bun 서버, `recorder/main.ts` | `127.0.0.1:8765`의 단일 프로세스. 뷰어 페이지를 제공하고, 세션 API를 실행하고, C 컨슈머를 띄운다. `GET /view`와 `POST /command`는 Pi160으로 넘기고, `GET /signal`과 `GET /recording`은 직접 답한다. |
-| C 컨슈머, `nats/consumer/` | Bun의 자식 프로세스. `CROSSWALK`를 읽어 TimescaleDB에 행을 쓰고, 신호등 판독과 heartbeat를 Bun에 넘긴다. 종료되면 Bun이 다시 띄운다. |
-| TimescaleDB | `experiment` 스키마의 테이블: 기록, 그리드 판독, 신호등 판독. |
-| MoQ relay, `moq-relay` | Pi160의 영상을 Tailscale로 페이지에 전달한다. `tailscale cert` 인증서를 쓰며, 매달 cron 작업이 인증서를 갱신하고 relay를 재시작한다. tailnet에서 HTTPS 인증서가 켜져 있어야 한다. |
+| C 컨슈머, `nats/consumer/`   | Bun의 자식 프로세스. `CROSSWALK`를 읽어 TimescaleDB에 행을 쓰고, 신호등 판독과 heartbeat를 Bun에 넘긴다. 종료되면 Bun이 다시 띄운다.                                                                |
+| TimescaleDB                  | `experiment` 스키마의 테이블: 기록, 그리드 판독, 신호등 판독.                                                                                                                                       |
+| MoQ relay, `moq-relay`       | Pi160의 영상을 Tailscale로 페이지에 전달한다. `tailscale cert` 인증서를 쓰며, 매달 cron 작업이 인증서를 갱신하고 relay를 재시작한다. tailnet에서 HTTPS 인증서가 켜져 있어야 한다.                   |
 
 NATS와 TimescaleDB의 로컬 포트와 로그인은 [`recorder/compose.yml`](../recorder/compose.yml)에 있다.
 
@@ -22,12 +22,12 @@ NATS와 TimescaleDB의 로컬 포트와 로그인은 [`recorder/compose.yml`](..
 
 레코더는 Pi160과 signal-node가 발행한 내용을 TimescaleDB에 저장하고, Pi160의 판독을 기록(recording) 단위로 묶는다. 자세한 코드 안내는 [`recorder/README.md`](../recorder/README.md)에 있다.
 
-| 내용 | 위치 |
-| --- | --- |
-| 테이블 | `recorder/schema.sql` |
-| bind 함수 | `recorder/bind.sql` |
-| 세션 API | `recorder/session.ts` |
-| 컨슈머 | `nats/consumer/` |
+| 내용      | 위치                  |
+| --------- | --------------------- |
+| 테이블    | `recorder/schema.sql` |
+| bind 함수 | `recorder/bind.sql`   |
+| 세션 API  | `recorder/session.ts` |
+| 컨슈머    | `nats/consumer/`      |
 
 - 저장과 Restart는 서로 끼어들지 않는다. 둘 다 `experiment.sessions`에 같은 잠금을 잡는다.
 - 두 프로세스(Bun, 컨슈머) 모두 DB 역할 `recorder`로 로그인한다.
@@ -44,12 +44,14 @@ NATS와 TimescaleDB의 로컬 포트와 로그인은 [`recorder/compose.yml`](..
 
 세션 API는 Mac에서만 실행되고 Pi160에서는 실행되지 않는다. 그래서 내비게이션은 Mac에 의존하지 않는다.
 
-| 동작 | 규칙 |
-| --- | --- |
-| 바인딩 | 새 `SessionId`를 실은 첫 `/view` 응답이나 `GridState`가 `experiment.bind`를 호출한다. Restart로 만든 기록이 세션 없이 기다리고 있으면 새 세션이 그 기록을 가져간다. 아니면 열린 기록을 닫고, 이름 없는 새 기록을 연다. |
-| 늦은 행 | 바인딩 후 모든 그리드 행은 자기 `SessionId`의 기록에 들어간다. Restart 뒤에 도착한 행도 같다. Pi160 시계와 Mac 시계를 비교하지 않는다. |
-| Restart | 뷰어의 Restart는 이름(선택)을 담아 `POST /command`를 보낸다. Bun은 Pi160에 이름 없는 `Restart` 명령을 보내므로 이름은 Mac을 떠나지 않는다. Pi160이 `Ok`로 답하면 열린 기록을 닫고 그 이름으로 새 기록을 연다. Pi160이 답하지 않으면 응답은 `RESTARTING`이고 기록은 바뀌지 않는다. |
-| Origin | 이 Bun 프로세스가 제공하는 페이지 `http://127.0.0.1:8765`의 요청만 받는다. |
+| 동작           | 규칙                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 바인딩         | 모든 `/view` 응답과 모든 `GridState`가 `experiment.bind`를 호출한다. 컨슈머는 메시지의 JetStream 저장 시각(Mac 시계)을 넘기고, `/view` 프록시는 시각 없이 호출하므로 지금 시각이 쓰인다. 이 시각이 새 세션의 `seen_at`이 된다. 이미 기록이 있는 세션은 열렸든 닫혔든 그 기록을 받는다. 새 세션이 열린 기록의 세션보다 먼저 보였거나, 기다리는 Restart 기록이 열린 시각보다 먼저 보였으면 backlog 세션이다. backlog 세션은 자기 `seen_at`에 시작하고 끝나는 닫힌 기록을 받는다. 그 세션의 행은 늦은 행 규칙대로 이 기록에 들어간다. 열린 기록이나 기다리는 기록은 그대로 둔다. 그 밖에는 Restart로 만든 기록이 세션 없이 기다리고 있으면 새 세션이 그 기록을 가져간다. 아니면 열린 기록을 닫고, 이름 없는 새 기록을 연다. |
+| 늦은 행        | 바인딩 후 모든 그리드 행은 자기 `SessionId`의 기록에 들어간다. Restart 뒤에 도착한 행도 같다. Pi160 시계와 Mac 시계를 비교하지 않는다.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Restart        | 뷰어의 Restart는 이름(선택)을 담아 `POST /command`를 보낸다. Bun은 Pi160에 묻기 전에 이름을 검사하고, 어긋나면 `400 BAD_NAME`으로 답하며 Pi160은 재시작하지 않는다. 이름이 없으면 이름 없는 기록을 연다. Bun은 Pi160에 이름 없는 `Restart` 명령을 보내므로 이름은 Mac을 떠나지 않는다. Pi160이 `Ok`로 답하면 열린 기록을 닫고 그 이름으로 새 기록을 연다. Pi160이 답하지 않으면 응답은 `RESTARTING`이고 기록은 바뀌지 않는다.                                                                                                                                                                                                                                                                                            |
+| 이름 규칙      | `recorder/wire.ts`의 `checkName` 하나를 서버와 페이지가 같이 쓴다. 제어 문자(C0, DEL, C1)가 없어야 하고, 앞뒤 공백을 자른 뒤 1–60 UTF-16 코드 단위여야 한다.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Origin         | Restart는 `Origin`이 이 Bun 프로세스의 포트에 있는 `127.0.0.1`, `localhost`, `[::1]` 중 하나일 때만 받는다. 그 밖에는 `403 BAD_ORIGIN`이다.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `/view` 프록시 | Pi160의 응답을 `recorder/wire.ts`의 `isViewState`로 검사한다. 페이지도 같은 함수를 쓴다. 모르는 숨김 사유나 잘못된 `rejects` 같은 유효하지 않은 뷰는 응답이 없을 때와 같이 `502`로 답한다. 유효한 뷰는 먼저 세션을 bind한 뒤 넘긴다. bind가 실패해도 뷰는 넘기고 로그를 남긴다.                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 Bun은 다음 두 경로에 직접 답한다. 응답 형식은 [뷰어 › HTTP 경로](viewer.md#http-경로)에 있다.
 
@@ -61,23 +63,25 @@ Bun은 다음 두 경로에 직접 답한다. 응답 형식은 [뷰어 › HTTP 
 컨슈머는 nats.c, protobuf-c, libpq로 만든 C 프로그램이다.
 
 - 메시지를 읽을 때 Mac 시계로 `received_at`을 찍고, 행에 그 시각을 저장한다.
+- `GridState`의 행과 `experiment.bind` 호출은 한 문장에서 실행된다. bind에는 메시지의 JetStream 저장 시각(Mac 시계)을 넘긴다. 저장 시각 메타데이터가 없는 메시지는 거부하고 센다.
 - 행이 저장된 뒤에만 메시지를 ack한다. 저장에 실패하면 다시 시도한다.
-- 디코드되지 않거나 끝내 저장할 수 없는 메시지는 로그를 남기고 버린다. 0으로 채운 행이 되지 않는다.
+- 디코드되지 않거나 끝내 저장할 수 없는 메시지는 로그를 남기고 세며 버린다. 0으로 채운 행이 되지 않는다.
 - 모르거나 없는 값은 0이 아니라 NULL 또는 `'UNKNOWN'`으로 쓴다.
 - 중복 메시지는 버린다. 그리드 행은 먼저 `experiment.event_ids`에 자기 `event_id`를 등록하고, 신호등 행은 행 키로 확인한다.
 - `SignalState`와 `Heartbeat`는 컨슈머 stdout의 한 줄로 Bun에도 전달된다. Bun은 노드별 최신 값을 보관하고, 2초 동안 새 줄이 없으면 그 노드를 silent로 본다. 이 시간은 Mac 시계로 잰다.
+- 컨슈머가 종료되거나, 띄우지 못하거나(바이너리 없음, spawn 오류), stdout 읽기가 실패하면 Bun은 로그를 남기고 같은 간격(1초) 뒤에 다시 띄운다. 읽기가 실패하면 먼저 그 자식을 멈춘다. 어느 경우에도 서버는 계속 돈다.
 - 재시도 간격과 종료 상태는 `nats/consumer/topst-consumer.c`에 있다.
 
 ### 테이블
 
 `recorder/schema.sql`이 `experiment` 스키마에 테이블을 만든다. 모르는 값은 0이 아니라 NULL이다.
 
-| 테이블 | 한 행의 단위 |
-| --- | --- |
-| `experiment.sessions` | 기록: 이름(선택), Mac 시계 기준 시작·종료 시각, `SessionId` |
-| `experiment.detections` | `GridState`: 사람, 장애물 수, 경로 상태, 그려진 경로 점 |
-| `experiment.traffic` | `SignalState`: 색, 남은 초, 신뢰도 |
-| `experiment.event_ids` | 저장된 `GridState`. 중복을 버리는 데 쓴다 |
+| 테이블                  | 한 행의 단위                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `experiment.sessions`   | 기록: 이름(선택), Mac 시계 기준 시작·종료 시각, `SessionId`, 그 세션의 첫 메시지가 Mac에 닿은 시각 `seen_at` |
+| `experiment.detections` | `GridState`: 사람, 장애물 수, 경로 상태, 그려진 경로 점                                                      |
+| `experiment.traffic`    | `SignalState`: 색, 남은 초, 신뢰도                                                                           |
+| `experiment.event_ids`  | 저장된 `GridState`. 중복을 버리는 데 쓴다                                                                    |
 
 - 한 번에 열린 기록은 최대 하나다.
 - 뷰 `experiment.timeline`은 기록별, 초별로 최신 그리드 판독과 최신 신호등 판독을 남긴다. 둘 다 `received_at`으로 묶으므로 Pi 시계를 Mac 시계와 비교하지 않는다.
@@ -114,19 +118,19 @@ flowchart LR
   C -->|"stdout 한 줄<br/>SignalState, Heartbeat"| B
 ```
 
-| 내용 | 위치 |
-| --- | --- |
-| 스트림과 로그인 | `recorder/compose.yml` |
+| 내용               | 위치                                            |
+| ------------------ | ----------------------------------------------- |
+| 스트림과 로그인    | `recorder/compose.yml`                          |
 | C 클라이언트 두 개 | `nats/` ([`nats/README.md`](../nats/README.md)) |
-| 공용 상수 | `nats/include/topst_nats.h` |
+| 공용 상수          | `nats/include/topst_nats.h`                     |
 
 ### 스트림과 subject
 
-| Subject | 메시지 | 보내는 쪽 | 보관 | 저장 위치 |
-| --- | --- | --- | --- | --- |
-| `crosswalk.bev.<node_id>.state` | `GridState` | Pi160, LIVE일 때 1초마다 | `CROSSWALK` | `experiment.detections` |
-| `crosswalk.hh.<node_id>.state` | `SignalState` | signal-node, 추론한 프레임마다 (기본 최대 10 fps) | `CROSSWALK` | `experiment.traffic` |
-| `hb.<node_id>` | `Heartbeat` | signal-node, 1초마다 | core NATS만 | 저장 안 함. Bun이 배지용으로 노드별 최신 값만 보관 |
+| Subject                         | 메시지        | 보내는 쪽                                         | 보관        | 저장 위치                                          |
+| ------------------------------- | ------------- | ------------------------------------------------- | ----------- | -------------------------------------------------- |
+| `crosswalk.bev.<node_id>.state` | `GridState`   | Pi160, LIVE일 때 1초마다                          | `CROSSWALK` | `experiment.detections`                            |
+| `crosswalk.hh.<node_id>.state`  | `SignalState` | signal-node, 추론한 프레임마다 (기본 최대 10 fps) | `CROSSWALK` | `experiment.traffic`                               |
+| `hb.<node_id>`                  | `Heartbeat`   | signal-node, 1초마다                              | core NATS만 | 저장 안 함. Bun이 배지용으로 노드별 최신 값만 보관 |
 
 - Pi160의 `node_id`는 `bev-01`이므로 subject는 `crosswalk.bev.bev-01.state`다.
 - 모든 메시지는 protobuf다.
@@ -165,11 +169,11 @@ flowchart LR
 
 ### 메시지
 
-| 메시지 | 보내는 쪽 | 내용 |
-| --- | --- | --- |
-| `GridState` | Pi160 | `event_id`, 세션, 프레임 번호, 캡처 시각, 사람, 장애물 수, 경로 상태, 그려진 경로 점 |
-| `SignalState` | signal-node | 신호 색, 남은 초, 신뢰도, 프레임 번호, Pi 5의 캡처 시각 |
-| `Heartbeat` | signal-node | 최근 2초 동안 캡처와 추론이 성공했는지, 프레임 속도 |
+| 메시지        | 보내는 쪽   | 내용                                                                                 |
+| ------------- | ----------- | ------------------------------------------------------------------------------------ |
+| `GridState`   | Pi160       | `event_id`, 세션, 프레임 번호, 캡처 시각, 사람, 장애물 수, 경로 상태, 그려진 경로 점 |
+| `SignalState` | signal-node | 신호 색, 남은 초, 신뢰도, 프레임 번호, Pi 5의 캡처 시각                              |
+| `Heartbeat`   | signal-node | 최근 2초 동안 캡처와 추론이 성공했는지, 프레임 속도                                  |
 
 - `SignalState`와 `Heartbeat`는 `signal-node/proto/crosswalk.proto`(commit f6eebca)에서 복사했다. 이름, 타입, 필드 번호가 같아 wire 바이트가 동일하며, 절대 바꾸지 않는다.
 - `GridState`는 DB 테이블에서 컬럼마다 필드 하나씩으로 만들었다. 경로 점(`route_points`)은 기록일 뿐 이동 명령이 아니다.

@@ -24,7 +24,7 @@
 | --- | --- |
 | [`schema.sql`](schema.sql), [`contracts.ts`](contracts.ts) | P0 |
 | [`bind.sql`](bind.sql), [`compose.yml`](compose.yml) | P5 |
-| [`main.ts`](main.ts), [`http.ts`](http.ts), [`session.ts`](session.ts) | P6 |
+| [`main.ts`](main.ts), [`http.ts`](http.ts), [`session.ts`](session.ts), [`wire.ts`](wire.ts) | P6 |
 
 ## 한눈에 보기
 
