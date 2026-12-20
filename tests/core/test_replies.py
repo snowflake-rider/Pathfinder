@@ -426,6 +426,19 @@ def test_wrong_size_or_undecodable_is_truncated():
         assert reason(decode_strict(bad, KEY, 0)) is RejectReason.TRUNCATED, bad[:12]
 
 
+def test_decode_strict_writes_nothing_to_stderr(golden_request, capfd):
+    # libjpeg prints its warnings straight to fd 2; the worker would log ~60 such lines a second to journald.
+    _, jpeg = golden_request
+    rst = jpeg_of(noisy_image(0), cv2.IMWRITE_JPEG_RST_INTERVAL, 4)
+    capfd.readouterr()
+    assert isinstance(decode_strict(jpeg, KEY, 0), Frame)
+    assert isinstance(decode_strict(without_dht(jpeg), KEY, 0), Frame)
+    assert isinstance(decode_strict(rst, KEY, 0), Frame)
+    assert reason(decode_strict(jpeg[:3000] + jpeg[-2:], KEY, 0)) is RejectReason.TRUNCATED
+    assert reason(decode_strict(rst[: len(rst) // 2] + b"\xff\xd9", KEY, 0)) is RejectReason.TRUNCATED
+    assert capfd.readouterr().err == ""
+
+
 def test_bytes_after_eoi_are_truncated(golden_request):
     _, jpeg = golden_request
     assert reason(decode_strict(jpeg + b"\x00\x00", KEY, 0)) is RejectReason.TRUNCATED

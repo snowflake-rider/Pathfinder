@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import contextlib
 import logging
 import os
 import sys
@@ -81,21 +80,6 @@ class _CalibrateRefused(Exception):
         self.reason, self.detail = reason, detail
 
 
-@contextlib.contextmanager
-def _fd2_to_devnull():
-    """decode_strict's probe decodes make libjpeg print "Corrupt JPEG data" on fd 2 for good frames too, past
-    sys.stderr and OpenCV's log level. Calibrate's stderr is its one refusal line, so fd 2 is shut while it decodes."""
-    sys.stderr.flush()
-    saved, null = os.dup(2), os.open(os.devnull, os.O_WRONLY)
-    try:
-        os.dup2(null, 2)
-        yield
-    finally:
-        os.dup2(saved, 2)
-        os.close(saved)
-        os.close(null)
-
-
 def _calibrate(out: Path) -> int:
     """30 BEV-CAM frames through io/capture and decode_strict into core.floor.calibrate; no AI-G check.
 
@@ -138,8 +122,7 @@ def _calibrate(out: Path) -> int:
     try:
         session, images = new_session(), []
         for seq, (jpeg, captured_ns) in enumerate(asyncio.run(grab())):
-            with _fd2_to_devnull():
-                frame = decode_strict(jpeg, FrameKey(session, seq), captured_ns)
+            frame = decode_strict(jpeg, FrameKey(session, seq), captured_ns)
             if isinstance(frame, Reject):
                 raise _CalibrateRefused(frame.reason.value, f"frame {seq}: {frame.detail}")
             images.append(frame.pixels)

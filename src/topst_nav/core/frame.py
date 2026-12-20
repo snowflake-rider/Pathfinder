@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 
 import cv2
 import numpy as np
+import simplejpeg
 
 from .ids import FrameKey
 from .protocol import DECODE_FLAGS, FRAME_HEIGHT, FRAME_WIDTH, MAX_JPEG
@@ -45,22 +46,21 @@ def decode_strict(jpeg: bytes, key: FrameKey, captured_ns: int) -> Frame | Rejec
     if isinstance(walked, tuple):
         reason, detail = walked
         return Reject(RejectReason[reason], detail)
+    # libjpeg fills a scan cut short before EOI with zeros and returns a full-size image (NAV-03), printing only a
+    # warning to fd 2. simplejpeg's strict decode (libjpeg-turbo's TurboJPEG API) turns that warning into an error
+    # and prints nothing, so it runs first and a bad frame never reaches cv2.
+    try:
+        simplejpeg.decode_jpeg(jpeg, colorspace="BGR", strict=True)
+    except ValueError as e:
+        return Reject(RejectReason.TRUNCATED, f"libjpeg: {e}")
     pixels = _decode(jpeg)
     if pixels is None or pixels.shape != FRAME_SHAPE or pixels.dtype != np.uint8:
         shape = None if pixels is None else pixels.shape
         return Reject(RejectReason.TRUNCATED, f"cv2 decoded {shape}, want {FRAME_SHAPE}")
-    # libjpeg fills a scan cut short before EOI with zeros and returns a full-size image (NAV-03). Bytes put
-    # before EOI are skipped after a complete scan but decoded as data after a cut one, so the pixels change.
-    for probe in _PROBES:
-        if not np.array_equal(_decode(jpeg[:walked] + probe + jpeg[walked:]), pixels):
-            return Reject(RejectReason.TRUNCATED, "scan cut short before EOI")
     pixels.flags.writeable = False
     return Frame(key=key, captured_ns=captured_ns, jpeg=jpeg, crc32=zlib.crc32(jpeg), pixels=pixels)
 
 
-# Bit patterns that are each other's complement: whatever code the zero fill decodes at the cut, at least one
-# probe starts a different code there. Neither holds 0xFF (a marker) or a long run of 1 bits (an invalid code).
-_PROBES = (b"\x55" * 64, b"\xaa" * 64)
 _SOI, _EOI, _SOS, _DRI = 0xD8, 0xD9, 0xDA, 0xDD
 _SOF_SEQUENTIAL = (0xC0, 0xC1)  # baseline and extended sequential Huffman: one scan holds every block
 _RST = range(0xD0, 0xD8)
@@ -73,7 +73,7 @@ def _decode(jpeg: bytes) -> np.ndarray | None:
 def _walk_markers(jpeg: bytes) -> int | tuple[str, str]:
     """The EOI marker's offset, or (RejectReason name, detail) unless this is one whole sequential JPEG.
 
-    Probes catch a scan cut inside a restart interval; the RSTn count catches one cut at an interval's end.
+    The strict decode catches a scan cut inside a restart interval; the RSTn count catches one cut at an interval's end.
     """
     n = len(jpeg)
     if jpeg[:2] != b"\xff\xd8":
