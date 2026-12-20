@@ -47,7 +47,7 @@ Pathfinder is BEV-CAM navigation across four machines: Python on Pi160, C on AI-
    - `viewer.md`, `mac-mini.md` (recorder, NATS path, protobuf), `traffic.md`
    - `verification.md`: what each check proves and how to run it
 2. **History (read only):** the older [Claude Doc](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih), read with the Claude Docs connector, never web-fetched. It keeps the decision history, the Review proofs and the 2026-12-20 build record. Use it only when a task needs that history; `docs/` wins where they differ. Never link it from READMEs or `docs/`.
-3. **The original system (read only):** `/Users/snowflake/Workspace/topst-mini`. Start with its `AGENTS.md`, then `docs/architecture.md` and `issues/`. Never edit it from here.
+3. **The original system (read only):** `~/Workspace/topst-mini`. Start with its `AGENTS.md`, then `docs/architecture.md` and `issues/`. Never edit it from here.
 
 Read only the docs file the task needs.
 

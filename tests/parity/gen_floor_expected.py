@@ -1,7 +1,7 @@
 """Write tests/parity/fixtures/floor/: layout JPEGs and topst-mini's frame-detector regions for each.
 
 Run under topst-mini's own venv, read-only:
-    PYTHONDONTWRITEBYTECODE=1 /Users/snowflake/Workspace/topst-mini/grid-navigation/.venv/bin/python -B \
+    PYTHONDONTWRITEBYTECODE=1 ~/Workspace/topst-mini/grid-navigation/.venv/bin/python -B \
         tests/parity/gen_floor_expected.py
 
 Each layout is drawn on an empty floor, encoded as JPEG, decoded with the shared flags and run through topst-mini's
@@ -17,7 +17,7 @@ from pathlib import Path
 import cv2 as cv
 import numpy as np
 
-TOPST_MINI = Path("/Users/snowflake/Workspace/topst-mini/grid-navigation")
+TOPST_MINI = Path.home() / "Workspace" / "topst-mini" / "grid-navigation"
 sys.path.insert(0, str(TOPST_MINI))
 from live import floor, replay  # noqa: E402  (topst-mini)
 

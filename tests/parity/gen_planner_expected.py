@@ -16,7 +16,7 @@ import random
 import sys
 from pathlib import Path
 
-TOPST_MINI = Path("/Users/snowflake/Workspace/topst-mini/grid-navigation")
+TOPST_MINI = Path.home() / "Workspace" / "topst-mini" / "grid-navigation"
 OUT = Path(__file__).resolve().parent / "fixtures" / "planner" / "layouts.json"
 sys.path.insert(0, str(TOPST_MINI))
 
