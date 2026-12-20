@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pathfinder 시스템 구성 · 연결 탐색</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800;900&family=Geist+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      color-scheme: light;
+      --color-paper: #FBFAF8;
+      --color-paper-2: #F1EFEC;
+      --color-card: #ffffff;
+      --color-ink: #1C1B1A;
+      --color-muted: #4A4A4A;
+      --color-rule-solid: #D9D6D1;
+      --color-accent: #D9480F;
+      --color-link: #1C1B1A;
+      --font-sans: 'Inter Tight', 'Noto Sans KR', system-ui, sans-serif;
+      --font-serif: 'Inter Tight', 'Noto Sans KR', sans-serif;
+      --font-mono: 'Geist Mono', 'Noto Sans KR', ui-monospace, monospace;
+    }
+    @media screen {
+      :root:has(#map-theme option[value="dark"]:checked) {
+        color-scheme: dark;
+        --color-paper: #1C1B1A;
+        --color-paper-2: #262523;
+        --color-card: #2E2D2B;
+        --color-ink: #FBFAF8;
+        --color-muted: #CFCBC5;
+        --color-rule-solid: rgba(251,250,248,0.2);
+        --color-accent: #FF7A45;
+        --color-link: #FBFAF8;
+      }
+    }
+    .page-heading { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:.5rem 1.5rem; }
+    .theme-picker { gap:.5rem; padding-right:0; }
+    select { color:var(--color-ink); background:var(--color-card); border:1px solid var(--color-muted); border-radius:.4rem; padding:.4rem; font:inherit; }
+    body { margin: 0; background: var(--color-paper); color: var(--color-ink); font: 1rem/1.55 var(--font-sans); }
+    main { max-width: 112rem; margin: auto; padding: clamp(1rem, 3.75vw, 4rem); }
+    .eyebrow { margin: 0 0 .5rem; font-size: .9rem; font-weight: 700; color: var(--color-accent); }
+    h1, h2 { margin: 0; line-height: 1.1; }
+    h1 { font-family: var(--font-sans); font-size: clamp(1.6rem, 2.4vw + 0.75rem, 2.4rem); font-weight: 900; letter-spacing: -0.02em; line-height: 1.15; }
+    h2 { margin: 2.5rem 0 .75rem; font-size: 1.35rem; letter-spacing: -.025em; }
+    .intro { max-width: 60ch; margin: .75rem 0 2rem; color: var(--color-muted); }
+    .map { background: var(--color-paper-2); border: 1px solid var(--color-rule-solid); border-radius: 8px; overflow: hidden; }
+    .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; justify-content: space-between; padding: .8rem 1.2rem; border-bottom: 1px solid var(--color-rule-solid); }
+    [hidden] { display: none !important; }
+    fieldset { margin: 0; padding: 0; min-width: 0; border: 0; }
+    legend { color: var(--color-muted); font: 600 .8rem/1.5 var(--font-sans); }
+    label { display: inline-flex; align-items: center; gap: .4rem; padding-right: .8rem; min-height: 2rem; cursor: pointer; font: .9rem var(--font-sans); }
+    label:has([data-filter='frame']), [data-kind="frame"] { --connection: var(--color-ink); }
+    label:has([data-filter='result']), [data-kind="result"] { --connection: var(--color-accent); }
+    label:has([data-filter='record']), [data-kind="record"] { --connection: var(--color-muted); }
+    label:has([data-filter='command']), [data-kind="command"] { --connection: var(--color-ink); }
+    label:has([data-filter])::after { content: ''; width: 1.25rem; border-top: 2px solid var(--connection); }
+    label:has([data-filter='result'])::after { border-top-style: dashed; }
+    label:has([data-filter='record'])::after { border-top-style: dotted; }
+    label:has([data-filter='command'])::after { border-top-style: dashed; border-top-width: 1px; }
+    input { margin: 0; accent-color: var(--connection); }
+    button { padding: .55rem .85rem; border: 1px solid var(--color-muted); border-radius: .4rem; background: var(--color-card); color: var(--color-ink); cursor: pointer; font: .8rem var(--font-sans); }
+    :focus-visible { outline: 2px solid var(--color-link); outline-offset: 3px; }
+    .diagram-container { overflow-x: auto; background-color: var(--color-paper); background-image: radial-gradient(var(--color-rule-solid) .7px, transparent .8px); background-size: 16px 16px; }
+    svg { display: block; width: 100%; min-width: 1664px; }
+    .node-box { fill: var(--color-card); stroke: var(--color-ink); stroke-width: 1.5; }
+    [data-role="camera"], [data-role="viewer"] { --node-color: var(--color-ink); }
+    [data-role="board"] { --node-color: var(--color-muted); }
+    [data-role="core"] { --node-color: var(--color-accent); }
+    [data-role="store"] { --node-color: var(--color-muted); }
+    [data-role="core"] .node-box { stroke: var(--color-accent); stroke-width: 2.5; }
+    .glyph { fill: none; stroke: var(--node-color); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+    .name { fill: var(--color-ink); font: 800 24px var(--font-sans); }
+    .purpose { fill: var(--color-muted); font: 17px var(--font-sans); }
+    .edge-label { font: 700 16px var(--font-sans); }
+    .edge-label { fill: var(--connection); paint-order: stroke; stroke: var(--color-paper); stroke-width: 4px; stroke-linejoin: round; }
+    [data-from] path { fill: none; stroke: var(--connection); stroke-width: 2; }
+    [data-kind="result"] path { stroke-dasharray: 7 3; }
+    [data-kind="record"] path { stroke-dasharray: 2 3; }
+    [data-kind="command"] path { stroke-dasharray: 8 3 2 3; stroke-width: 1.25; }
+    .instructions { color: var(--color-muted); font-size: .9rem; }
+    [data-status] { margin: 0; border-top: 1px solid var(--color-rule-solid); padding: .8rem 1.2rem; color: var(--color-muted); font-size: .85rem; }
+    dl { margin: 0; }
+    [data-detail] { display: grid; grid-template-columns: minmax(6rem, 1fr) 4fr; gap: 1rem; padding: .85rem 1rem; border-top: 1px solid var(--color-rule-solid); }
+    dt { font-weight: 600; }
+    dd { margin: 0; color: var(--color-muted); overflow-wrap: anywhere; }
+    @media screen {
+      [data-node][role="button"] { cursor: pointer; }
+      .is-dimmed { opacity: .3; }
+      .is-filtered { display: none; }
+      [data-node][aria-pressed="true"] .node-box { stroke: var(--node-color); stroke-width: 3; }
+      [data-node]:focus { outline: none; }
+      [data-node]:focus-visible .node-box { stroke: var(--color-ink); stroke-width: 3; stroke-dasharray: 6 3; }
+      [data-node]:focus-visible { opacity: 1; }
+      [data-detail].is-selected { background: var(--color-paper-2); box-shadow: inset 3px 0 var(--color-link); }
+    }
+    @media (max-width: 38rem) {
+      main { padding-inline: 1rem; }
+      .controls { gap: .5rem; padding: .65rem .8rem; }
+      [data-detail] { grid-template-columns: minmax(0, 1fr); gap: .2rem; padding-inline: .5rem; }
+    }
+    @media print {
+      :root { color-scheme: light; --color-paper: #FBFAF8; --color-paper-2: #F1EFEC; --color-card: #ffffff; --color-ink: #1C1B1A; --color-muted: #4A4A4A; --color-rule-solid: #D9D6D1; --color-accent: #D9480F; --color-link: #1C1B1A; }
+      main { padding: 0; width: 100%; }
+      [data-explore-ui], .theme-picker { display: none !important; }
+      .map, .diagram-container { overflow: visible; background: var(--color-paper); }
+      svg { min-width: 0; }
+      [data-detail] { break-inside: avoid; }
+    }
+      main { word-break: keep-all; }
+  </style>
+</head>
+<body>
+  <main data-explore-root>
+    <header class="page-heading">
+      <div>
+        <p class="eyebrow">시스템 구성</p>
+        <h1>보드는 나눠 보고, Pi160이 정한다.</h1>
+      </div>
+      <label class="theme-picker">화면
+        <select id="map-theme">
+          <option value="light" selected>밝게</option>
+          <option value="dark">어둡게</option>
+        </select>
+      </label>
+    </header>
+    <p class="intro">Pi160이 같은 사진을 두 보드에 보내고, 돌아온 결과로 경로를 그립니다. 신호등은 따로 읽어 배지로만 보여 줍니다.</p>
+    <p class="instructions" data-explore-ui hidden>장치에 마우스를 올리면 연결이 보입니다. 누르면 고정되고, Esc를 누르면 처음으로 돌아갑니다.</p>
+    <div class="map">
+      <div class="controls" data-explore-ui hidden>
+        <fieldset>
+          <legend>연결 종류</legend>
+          <label><input type="checkbox" data-filter="frame" checked> 영상</label>
+          <label><input type="checkbox" data-filter="result" checked> 보드 결과</label>
+          <label><input type="checkbox" data-filter="record" checked> 기록</label>
+          <label><input type="checkbox" data-filter="command" checked> 명령</label>
+        </fieldset>
+        <button type="button" data-reset>처음으로</button>
+      </div>
+    <div class="diagram-container">
+      
+        <svg viewBox="0 0 1664 496" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="system-explore-title system-explore-desc">
+        <title id="system-explore-title">Pathfinder 시스템 구성</title>
+        <desc id="system-explore-desc">Pi160이 BEV-CAM의 같은 JPEG를 AI-G와 D3-G에 보내 사람 박스와 장애물 영역을 받아 경로를 그리고, H.264 영상을 뷰어 서버로, 기록을 NATS와 DB로 보내며, Pi173은 신호등 색과 남은 초를 NATS로 보내 뷰어 배지에만 쓰인다.</desc>
+        <defs><marker id="sys-arrow" markerWidth="9" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,9 4,0 8" fill="context-stroke"/></marker></defs>
+        <g data-from="bev" data-to="pi160" data-kind="frame"><path d="M 280 176 H 560" marker-end="url(#sys-arrow)"/><text class="edge-label" x="420" y="164" text-anchor="middle">JPEG</text></g>
+        <g data-from="pi160" data-to="aig" data-kind="frame"><path d="M 680 136 V 80" marker-end="url(#sys-arrow)"/><text class="edge-label" x="668" y="114" text-anchor="end">JPEG</text></g>
+        <g data-from="aig" data-to="pi160" data-kind="result"><path d="M 760 80 V 136" marker-end="url(#sys-arrow)"/><text class="edge-label" x="772" y="114" text-anchor="start">사람 박스</text></g>
+        <g data-from="pi160" data-to="d3g" data-kind="frame"><path d="M 680 216 V 272" marker-end="url(#sys-arrow)"/><text class="edge-label" x="668" y="250" text-anchor="end">같은 JPEG</text></g>
+        <g data-from="d3g" data-to="pi160" data-kind="result"><path d="M 760 272 V 216" marker-end="url(#sys-arrow)"/><text class="edge-label" x="772" y="250" text-anchor="start">장애물 영역</text></g>
+        <g data-from="pi160" data-to="viewer" data-kind="frame"><path d="M 880 156 H 1272" marker-end="url(#sys-arrow)"/><text class="edge-label" x="1076" y="144" text-anchor="middle">H.264, MoQ</text></g>
+        <g data-from="viewer" data-to="pi160" data-kind="command"><path d="M 1272 180 H 880" marker-end="url(#sys-arrow)"/><text class="edge-label" x="1140" y="202" text-anchor="middle">Restart</text></g>
+        <g data-from="pi160" data-to="nats" data-kind="record"><path d="M 880 204 H 1000 Q 1008 204 1008 212 V 304 Q 1008 312 1016 312 H 1272" marker-end="url(#sys-arrow)"/><text class="edge-label" x="1020" y="262" text-anchor="start">프레임, 판정</text></g>
+        <g data-from="sigcam" data-to="pi173" data-kind="frame"><path d="M 280 448 H 560" marker-end="url(#sys-arrow)"/><text class="edge-label" x="420" y="436" text-anchor="middle">USB</text></g>
+        <g data-from="pi173" data-to="nats" data-kind="record"><path d="M 880 448 H 1444 Q 1452 448 1452 440 V 352" marker-end="url(#sys-arrow)"/><text class="edge-label" x="1160" y="436" text-anchor="middle">색, 남은 초</text></g>
+        <g data-from="nats" data-to="viewer" data-kind="record"><path d="M 1452 272 V 216" marker-end="url(#sys-arrow)"/><text class="edge-label" x="1464" y="250" text-anchor="start">신호 배지</text></g>
+        <g data-node="bev" data-role="camera" aria-label="BEV-CAM"><rect class="node-box" x="0" y="136" width="280" height="80" rx="6"/><path class="glyph" transform="translate(16 152) scale(1.2)" d="M2 6 H6 L8 3 H12 L14 6 H18 V16 H2 Z M10 8.5 A3 3 0 1 0 10.01 8.5"/><text class="name" x="52" y="174">BEV-CAM</text><text class="purpose" x="16" y="202">천장 카메라, 640×480</text></g>
+        <g data-node="pi160" data-role="core" aria-label="Pi160"><rect class="node-box" x="560" y="136" width="320" height="80" rx="6"/><path class="glyph" transform="translate(576 152) scale(1.2)" d="M3 17 L8 11 L12 14 L17 4 M14 4 H17 V7"/><text class="name" x="612" y="174">Pi160</text><text class="purpose" x="576" y="202">NavState, A*, 경로를 영상에 그림</text></g>
+        <g data-node="aig" data-role="board" aria-label="AI-G"><rect class="node-box" x="560" y="0" width="320" height="80" rx="6"/><path class="glyph" transform="translate(576 16) scale(1.2)" d="M5 5 H15 V15 H5 Z M8 2 V5 M12 2 V5 M8 15 V18 M12 15 V18 M2 8 H5 M2 12 H5 M15 8 H18 M15 12 H18"/><text class="name" x="612" y="38">AI-G</text><text class="purpose" x="576" y="66">YOLOv8s, 사람만 찾음</text></g>
+        <g data-node="d3g" data-role="board" aria-label="D3-G"><rect class="node-box" x="560" y="272" width="320" height="80" rx="6"/><path class="glyph" transform="translate(576 288) scale(1.2)" d="M5 5 H15 V15 H5 Z M8 2 V5 M12 2 V5 M8 15 V18 M12 15 V18 M2 8 H5 M2 12 H5 M15 8 H18 M15 12 H18"/><text class="name" x="612" y="310">D3-G</text><text class="purpose" x="576" y="338">OpenCV, 바닥 장애물</text></g>
+        <g data-node="viewer" data-role="viewer" aria-label="뷰어 서버"><rect class="node-box" x="1272" y="136" width="360" height="80" rx="6"/><path class="glyph" transform="translate(1288 152) scale(1.2)" d="M2 3 H18 V14 H2 Z M7 18 H13 M10 14 V18"/><text class="name" x="1324" y="174">뷰어 서버</text><text class="purpose" x="1288" y="202">MacBook, /view, Restart 명령</text></g>
+        <g data-node="nats" data-role="store" aria-label="NATS, 기록기, DB"><rect class="node-box" x="1272" y="272" width="360" height="80" rx="6"/><path class="glyph" transform="translate(1288 288) scale(1.2)" d="M2 5 C2 1 18 1 18 5 S2 9 2 5 Z M2 5 V15 C2 19 18 19 18 15 V5"/><text class="name" x="1324" y="310">NATS, 기록기, DB</text><text class="purpose" x="1288" y="338">MacBook, 빠짐없이 기록</text></g>
+        <g data-node="sigcam" data-role="camera" aria-label="신호등 카메라"><rect class="node-box" x="0" y="408" width="280" height="80" rx="6"/><path class="glyph" transform="translate(16 424) scale(1.2)" d="M2 6 H6 L8 3 H12 L14 6 H18 V16 H2 Z M10 8.5 A3 3 0 1 0 10.01 8.5"/><text class="name" x="52" y="446">신호등 카메라</text><text class="purpose" x="16" y="474">USB, 1280×720</text></g>
+        <g data-node="pi173" data-role="board" aria-label="Pi173"><rect class="node-box" x="560" y="408" width="320" height="80" rx="6"/><path class="glyph" transform="translate(576 424) scale(1.2)" d="M5 5 H15 V15 H5 Z M8 2 V5 M12 2 V5 M8 15 V18 M12 15 V18 M2 8 H5 M2 12 H5 M15 8 H18 M15 12 H18"/><text class="name" x="612" y="446">Pi173</text><text class="purpose" x="576" y="474">YOLOv5nu INT8, AI-G 보드</text></g>
+        </svg>
+    </div>
+    <p role="status" data-status data-explore-ui hidden data-overview="모든 연결을 보여 줍니다." data-none="선택한 연결이 없습니다.">모든 연결을 보여 줍니다.</p>
+    </div>
+    <h2>장치 설명</h2>
+    <dl>
+      <div data-detail="bev"><dt>BEV-CAM</dt><dd>천장에서 바닥을 내려다보는 카메라입니다. 640×480 JPEG를 Pi160으로 보냅니다. 로버의 앞 카메라는 쓰지 않습니다.</dd></div>
+      <div data-detail="pi160"><dt>Pi160</dt><dd>라즈베리파이 5입니다. 같은 JPEG를 두 보드에 보내고, 같은 프레임의 결과만 모아 A*로 START(0,0)에서 GOAL(8,10)까지 경로를 계획합니다. 경로와 프레임 번호를 영상에 그려 보냅니다. 모든 상태는 NavState에 있고 step()으로만 바뀝니다.</dd></div>
+      <div data-detail="aig"><dt>AI-G</dt><dd>YOLOv8s로 사람만 찾습니다. 장애물은 추가하지 않습니다. 사람이 보이면 경로를 숨깁니다.</dd></div>
+      <div data-detail="d3g"><dt>D3-G</dt><dd>학습 없이 OpenCV 밝기 규칙으로 바닥 장애물을 찾습니다. 빈 목록이 오면 탐색을 막습니다.</dd></div>
+      <div data-detail="viewer"><dt>뷰어 서버</dt><dd>MacBook에서 뷰어 페이지를 제공하고 /view와 /command를 Pi160에 중계합니다. 명령은 Restart 하나이며, 3초 뒤 새 세션으로 돌아옵니다.</dd></div>
+      <div data-detail="nats"><dt>NATS, 기록기, DB</dt><dd>Pi160과 Pi173이 보낸 protobuf 기록을 NATS로 받아 기록기가 DB에 남깁니다. 신호 색은 뷰어 배지로 보냅니다.</dd></div>
+      <div data-detail="sigcam"><dt>신호등 카메라</dt><dd>USB 카메라로 신호등을 1280×720으로 찍습니다.</dd></div>
+      <div data-detail="pi173"><dt>Pi173</dt><dd>YOLOv5nu INT8 모델로 신호등 색과 남은 초를 읽어 NATS로 보냅니다. 신호는 경로 판단에 쓰지 않습니다.</dd></div>
+    </dl>
+  </main>
+  <script data-diagram-explore>
+    (() => {
+      if (new URLSearchParams(location.search).get('motion') === 'static' || document.documentElement.dataset.motion === 'static') return;
+
+      for (const root of document.querySelectorAll('[data-explore-root]')) {
+        const diagram = root.querySelector('svg');
+        const nodes = [...diagram.querySelectorAll('g[data-node]')];
+        const edges = [...diagram.querySelectorAll('g[data-from][data-to][data-kind]')];
+        const filters = [...root.querySelectorAll('input[data-filter]')];
+        const details = new Map([...root.querySelectorAll('[data-detail]')].map(detail => [detail.dataset.detail, detail]));
+        const status = root.querySelector('[data-status]');
+        let pinned = null;
+        let hovered = null;
+        let focused = null;
+
+        function render() {
+          const active = pinned || hovered || focused;
+          const kindEnabled = new Map(filters.map(filter => [filter.dataset.filter, filter.checked]));
+          const neighbors = new Set([active]);
+          for (const edge of edges) {
+            const { from, to, kind } = edge.dataset;
+            const visible = kindEnabled.get(kind) !== false;
+            const connected = from === active || to === active;
+            edge.classList.toggle('is-filtered', !visible);
+            edge.classList.toggle('is-dimmed', Boolean(active) && !connected);
+            if (visible && connected) {
+              neighbors.add(from);
+              neighbors.add(to);
+            }
+          }
+          for (const node of nodes) {
+            node.classList.toggle('is-dimmed', Boolean(active) && !neighbors.has(node.dataset.node));
+            node.setAttribute('aria-pressed', String(node.dataset.node === pinned));
+          }
+          for (const [id, detail] of details) detail.classList.toggle('is-selected', id === pinned);
+          if (status) {
+            const detail = details.get(pinned);
+            const selected = nodes.find(node => node.dataset.node === pinned);
+            const names = filters.filter(filter => filter.checked).map(filter => filter.labels[0]?.textContent.trim() || filter.dataset.filter);
+            const summary = names.length === filters.length ? status.dataset.overview : names.join(' · ') || status.dataset.none;
+            const message = [selected?.getAttribute('aria-label'), detail?.querySelector('dd')?.textContent, summary].filter(Boolean).join(' · ');
+            if (status.textContent !== message) status.textContent = message;
+          }
+        }
+
+        function reset() {
+          pinned = hovered = focused = null;
+          for (const filter of filters) filter.checked = true;
+          render();
+        }
+
+        diagram.setAttribute('role', 'group');
+        for (const node of nodes) {
+          const id = node.dataset.node;
+          node.setAttribute('role', 'button');
+          node.setAttribute('tabindex', '0');
+          node.addEventListener('pointerenter', event => {
+            if (event.pointerType === 'touch') return;
+            hovered = id;
+            render();
+          });
+          node.addEventListener('pointerleave', () => {
+            hovered = null;
+            render();
+          });
+          node.addEventListener('focus', () => {
+            hovered = null;
+            focused = id;
+            render();
+          });
+          node.addEventListener('blur', () => {
+            focused = null;
+            render();
+          });
+          function pin() {
+            pinned = id;
+            render();
+          }
+          node.addEventListener('click', pin);
+          node.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              pin();
+            }
+          });
+        }
+        diagram.addEventListener('click', event => {
+          if (!event.target.closest('[data-node]')) reset();
+        });
+        root.addEventListener('keydown', event => {
+          if (event.key === 'Escape') reset();
+        });
+        root.querySelector('[data-reset]')?.addEventListener('click', reset);
+        for (const filter of filters) filter.addEventListener('change', render);
+        for (const control of root.querySelectorAll('[data-explore-ui]')) control.hidden = false;
+        render();
+      }
+    })();
+  </script>
+</body>
+</html>
