@@ -93,7 +93,7 @@ Navigation first, the Mac side second. When time runs short, cut from the bottom
 | 1 | P1 core reducer and gate proof | Longest package (4 h) and the critical path; the gate model must pass on the real core | Never cut |
 | 1 | P4 worker shell and replay | Without it nothing runs end to end on this Mac | Cut `io/video` (MoQ) to a stub; replay never imports `moq` |
 | 1 | P2 planner and draw | `step()` plans and draws; no route without it | Keep parity rows for walls and NAV-07/08; drop the rest to named gaps |
-| 1 | P3 boards and floor | Closes Review proofs 1 and 2; D3-G is the only obstacle source | Keep `floor.py` and the AI-G filter; the D3-G zipapp build can slip |
+| 1 | P3 boards and floor | Closes Review proofs 2 and 3; D3-G is the only obstacle source | Keep `floor.py` and the AI-G filter; the D3-G zipapp build can slip |
 | 2 | P7 harness | Proves tiers 0 and 1 together: e2e replay and the verify-topst-nav rewrite | Keep `tests/e2e` for clear, person, no_reference, crc_bad, stall; the skill rewrite can slip |
 | 3 | P5 NATS in C and database | Recording only; navigation never waits on it | Keep the publisher and the consumer's message-to-row; `experiment.bind` race tests can slip |
 | 4 | P6 Bun server and viewer | The page; replay is checkable with `curl /view` without it | Keep `/view` proxy and `POST /command`; badge and mock light slip first |
@@ -132,7 +132,7 @@ Tables assert `shown.route == plan(observe(pair))`, not geometry, so P2's planne
 | Reads | Boards, Boards › Floor detection, Verification › Floor detection, Protocol and schema; topst-mini `live/floor.py`, `live/d3_worker.py`, `topst/phase1_worker.c`, `issues/nav-07-tilt.md`, `live/replay.py` `scene()` |
 | Must not touch | `protocol.py` and `topst_protocol.h` (report a needed change instead), `state.py`, `src/topst_nav/io/` |
 | Verify | `uv run pytest -q tests/core/test_floor_ref.py tests/core/test_floor_props.py tests/parity/test_floor_parity.py tests/boards` (NAV-01/04/05 walls kept; NAV-07 and NAV-08's 12 layouts get no route; frame 3's 36×44 box kept; calibration refusals; `NO_REFERENCE`). Then `make -C boards/aig test`: a mixed-class result gives exactly the class-1 boxes, and the output equals `tests/fixtures/wire/aig_reply_golden.jsonl` with zeroed timings. `detector_npu.c` compiles only on the board |
-| Size | about 600 lines of Python, 300 of C, plus tests; 4 h. Closes Review proofs 1 and 2. If it runs long, hand `boards/aig/` to a second agent |
+| Size | about 600 lines of Python, 300 of C, plus tests; 4 h. Closes Review proofs 2 and 3. If it runs long, hand `boards/aig/` to a second agent |
 
 ### P4: worker shell, replay and service unit
 
@@ -190,11 +190,11 @@ The verify-topst-nav rewrite drops `StartStream`, `StopStream`, STANDBY, STOPPIN
 4. Run the replay end to end with `.claude/skills/verify-topst-nav/verify.sh`. Start with `preflight`, then `launch SCENARIO=clear`, then `await route_visible true 10`, then `command restart`, then await a new `session_id`. Repeat for `person`, `no_reference`, `crc_bad` and `stall`. The evidence goes in `.verify/evidence/`.
 5. Run the gate model: `uv run python -I .claude/skills/prove-nav-gate/model/check.py --impl impl_core --mutants`, then the default `design_core` run.
 6. Test the Mac side end to end. Run `make services-up` and `bun recorder/main.ts`, then `make replay` with `--nats nats://127.0.0.1:4222`. `experiment.detections` must have rows with `session` and `frame_seq`, and each session gets one recording.
-7. Record in the doc: the Gate model result in Verification, Review proofs 1 and 2 closed, and P0's fixed values in Viewer and Boards. Only the coordinator writes the doc.
+7. Record in the doc: the Gate model result in Verification, Review proofs 2 and 3 closed, and P0's fixed values in Viewer and Boards. Only the coordinator writes the doc.
 
 **Out of scope today** (needs hardware, Linux with systemd, or a VM):
 
-- the venv smoke test (Review proof 3: an arm64 VM with a Python 3.13 venv, where `moq-rs==0.22.0` publishes for 10 s)
+- the venv smoke test (Review proof 4: an arm64 VM with a Python 3.13 venv, where `moq-rs==0.22.0` publishes for 10 s)
 - the worker kill tests: the `RestartSec=3` relaunch, `StartLimitIntervalSec=0`, the `WatchdogSec=10` restart, and `systemctl stop` within `TimeoutStopSec=15`
 - build order step 9 on Pi160 (the encoder over QUIC)
 - build order step 10 (moq-relay on the Mac, with the `tailscale cert` certificate and the monthly cron)
@@ -227,5 +227,5 @@ The verify-topst-nav rewrite drops `StartStream`, `StopStream`, STANDBY, STOPPIN
    - Homebrew: `uv`, `cnats`, `protobuf-c`, `libpq`.
    - uv: Python 3.13; numpy, opencv-python-headless, pytest, hypothesis, protobuf and moq-rs 0.22.0 (protoc comes from Homebrew). No nats-py.
    - bun: `typescript`. `@moq/watch` 0.22.0 is in Bun's cache.
-2. **Ship with Review proof 3 (the venv smoke test) still open, or not.** Recommended: ship, and mark it open in Review. The stand-in would pull a Docker arm64 Python 3.13 image and build moq-relay 0.22.0 with cargo, which adds about 45 min.
+2. **Ship with Review proof 4 (the venv smoke test) still open, or not.** Recommended: ship, and mark it open in Review. The stand-in would pull a Docker arm64 Python 3.13 image and build moq-relay 0.22.0 with cargo, which adds about 45 min.
 3. **None of design.** Full picture › Decisions says every design decision is made. P0's fixed values above are picks you can undo. Say so if you want different names before P0 records them in the doc.
