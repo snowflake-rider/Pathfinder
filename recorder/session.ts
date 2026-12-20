@@ -10,6 +10,7 @@ import type {
   SessionCommand,
   SessionOutcome,
 } from "./contracts.ts";
+import { checkName } from "./wire.ts";
 
 /** The SQL half of the session API. */
 export interface RecordingStore {
@@ -69,6 +70,10 @@ const RESTART: Command = { kind: "restart" };
 export function sessionApi(piUrl: string, store: RecordingStore, timeoutMs = 2000): SessionApi {
   return {
     async handle(cmd: SessionCommand): Promise<SessionOutcome> {
+      // Checked before Pi160 is asked, so a name experiment.sessions would refuse never restarts it.
+      const check = cmd.name === undefined ? null : checkName(cmd.name);
+      if (check && !check.ok) throw new Error(`bad recording name (${check.problem}); Pi160 was not restarted`);
+      const name = check?.name ?? null;
       let status: number;
       let reply: CommandReply;
       try {
@@ -86,7 +91,6 @@ export function sessionApi(piUrl: string, store: RecordingStore, timeoutMs = 200
       if (status !== 200 || reply.result !== "ok") {
         throw new Error(`Pi160 refused Restart: HTTP ${status} ${JSON.stringify(reply)}`);
       }
-      const name = cmd.name?.trim() || null;
       return { kind: "ok", session: await store.reopen(name) };
     },
     bind: (session_id) => store.bind(session_id),

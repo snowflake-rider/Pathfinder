@@ -57,16 +57,23 @@ export interface ConsumerOptions {
   env?: Record<string, string | undefined>;
 }
 
-/** Runs the consumer and respawns it whenever it exits. A missing binary is logged and retried; it never stops the server. */
+/** Runs the consumer and respawns it whenever it exits. A binary that is missing or cannot be started, and a read
+ *  that fails, are logged and retried after respawnMs; none of them ever stops the server. */
 export function superviseConsumer(opts: ConsumerOptions): { stop(): void } {
   const respawnMs = opts.respawnMs ?? 1000;
   let stopped = false;
   let child: Bun.Subprocess<"ignore", "pipe", "inherit"> | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
-  let reportedMissing = false;
+  // The last reason the consumer could not start, logged once until it starts or the reason changes.
+  let lastProblem = "";
 
   const later = () => {
     if (!stopped) timer = setTimeout(run, respawnMs);
+  };
+  const cannotStart = (problem: string) => {
+    if (problem !== lastProblem) opts.log(`consumer: ${problem}`);
+    lastProblem = problem;
+    later();
   };
 
   async function read(stdout: ReadableStream<Uint8Array>) {
@@ -92,15 +99,23 @@ export function superviseConsumer(opts: ConsumerOptions): { stop(): void } {
     if (stopped) return;
     const bin = opts.cmd[0]!;
     if (!existsSync(bin)) {
-      if (!reportedMissing) opts.log(`consumer: ${bin} is missing; serving without it, GET /signal stays null until it appears`);
-      reportedMissing = true;
-      return later();
+      return cannotStart(`${bin} is missing; serving without it, GET /signal stays null until it appears`);
     }
-    reportedMissing = false;
-    const proc = Bun.spawn(opts.cmd, { stdin: "ignore", stdout: "pipe", stderr: "inherit", env: opts.env });
+    let proc: Bun.Subprocess<"ignore", "pipe", "inherit">;
+    try {
+      proc = Bun.spawn(opts.cmd, { stdin: "ignore", stdout: "pipe", stderr: "inherit", env: opts.env });
+    } catch (e) {
+      return cannotStart(`could not start ${bin} (${(e as Error).message}); retrying every ${respawnMs} ms`);
+    }
+    lastProblem = "";
     child = proc;
     opts.log(`consumer: started pid ${proc.pid}`);
-    void Promise.all([read(proc.stdout), proc.exited]).then(([, code]) => {
+    // A failed read stops the lines, so the child is stopped too and respawned like any other exit.
+    const reading = read(proc.stdout).catch((e: Error) => {
+      opts.log(`consumer: reading pid ${proc.pid} failed (${e.message}); stopping it`);
+      proc.kill("SIGTERM");
+    });
+    void Promise.all([reading, proc.exited]).then(([, code]) => {
       child = null;
       if (stopped) return;
       opts.log(`consumer: exited with status ${code}; respawning in ${respawnMs} ms`);

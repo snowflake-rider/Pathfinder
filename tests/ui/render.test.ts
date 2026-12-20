@@ -1,7 +1,15 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync } from "node:fs";
 import type { SignalView, ViewState } from "../../recorder/contracts.ts";
-import { mockSignal, outcomeText, render, renderBadge, type SignalPoll } from "../../ui/app.ts";
+import {
+  headerRestart,
+  mockSignal,
+  outcomeText,
+  render,
+  renderBadge,
+  parseView,
+  type SignalPoll,
+} from "../../ui/app.ts";
 
 const fixture = async (name: string): Promise<ViewState> =>
   Bun.file(new URL(`../fixtures/view/${name}.json`, import.meta.url)).json();
@@ -59,6 +67,50 @@ describe("render(view)", () => {
   test("the session shown is the reply's session", async () => {
     const v = await fixture("live_ready");
     expect(render(reply(v)).session).toBe(v.session_id);
+  });
+});
+
+describe("a /view body the page cannot draw is no reply", () => {
+  const broken = async () => {
+    const live = await fixture("live_ready");
+    return [
+      { ...live, route_visible: false, reason: "weird_new_reason" },
+      { ...live, route_visible: false, reason: null },
+      { ...live, rejects: null },
+      { ...live, rejects: [1] },
+      { ...live, rejects: { CRC_MISMATCH: "1" } },
+      { ...live, capture: "PAUSED" },
+      null,
+      "LIVE",
+    ];
+  };
+
+  test("render never throws on it and shows RESTARTING, in both languages", async () => {
+    for (const bad of await broken()) {
+      for (const lang of ["en", "ko"] as const) {
+        const poll = { kind: "reply", view: bad as unknown as ViewState } as const;
+        expect(render(poll, lang)).toEqual(render({ kind: "no_reply" }, lang));
+      }
+    }
+  });
+
+  test("parseView keeps a ViewState as a reply and turns anything else into no reply", async () => {
+    for (const name of ["starting", "live_ready", "person", "recalibrate"]) {
+      const v = await fixture(name);
+      expect(parseView(v)).toEqual({ kind: "reply", view: v });
+    }
+    for (const bad of await broken()) expect(parseView(bad)).toEqual({ kind: "no_reply" });
+  });
+});
+
+describe("the header's Restart name", () => {
+  test("a blank box restarts unnamed; other text is checked by the same rule as the server", () => {
+    expect(headerRestart("")).toEqual({ ok: true, cmd: { kind: "restart" } });
+    expect(headerRestart("   ")).toEqual({ ok: true, cmd: { kind: "restart" } });
+    expect(headerRestart("  lap 1 ")).toEqual({ ok: true, cmd: { kind: "restart", name: "lap 1" } });
+    expect(headerRestart("lap\u00851")).toEqual({ ok: false, problem: "control" });
+    expect(headerRestart("a".repeat(61))).toEqual({ ok: false, problem: "too_long" });
+    expect(headerRestart("\u3000")).toEqual({ ok: true, cmd: { kind: "restart" } });
   });
 });
 
@@ -139,6 +191,12 @@ describe("page wiring", () => {
     expect(outcomeText({ kind: "ok", session: { id: "x", name: "run 1", started_at: 0 } })).toContain("run 1");
     expect(outcomeText({ kind: "rejected", reason: "RESTARTING" })).toContain("restarting");
     expect(outcomeText({ kind: "rejected", reason: "BAD_ORIGIN" })).toContain("Refused");
+    expect(outcomeText({ kind: "rejected", reason: "BAD_NAME", problem: "too_long" })).toBe(
+      "The name can be at most 60 characters.",
+    );
+    expect(outcomeText({ kind: "rejected", reason: "BAD_NAME", problem: "control" }, "ko")).toBe(
+      "이름에 제어 문자를 쓸 수 없어요.",
+    );
   });
 
   test("BEV-CAM only: no page or server code opens a local camera", async () => {

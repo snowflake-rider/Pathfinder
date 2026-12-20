@@ -3,12 +3,15 @@
 import { t, type Lang } from "./i18n.ts";
 import type {
   HiddenReason,
+  NameProblem,
   RecordingView,
+  SessionCommand,
   SessionOutcome,
   SignalColour,
   SignalView,
   ViewState,
 } from "../recorder/contracts.ts";
+import { checkName, isViewState, NAME_LIMIT } from "../recorder/wire.ts";
 
 export const VIEW_POLL_MS = 250;
 export const SIGNAL_POLL_MS = 500;
@@ -17,6 +20,11 @@ export const RECORDING_POLL_MS = 1000;
 /** The newest /view poll, as the tab knows it. A reloaded tab starts at "waiting". */
 export type ViewPoll =
   { readonly kind: "waiting" } | { readonly kind: "reply"; readonly view: ViewState } | { readonly kind: "no_reply" };
+
+/** A /view body as a poll: the same ViewState rule the page host applies, so a body it cannot draw is no reply. */
+export function parseView(body: unknown): ViewPoll {
+  return isViewState(body) ? { kind: "reply", view: body } : { kind: "no_reply" };
+}
 
 export type Label = "CONNECTING" | "STARTING" | "LIVE" | "RESTARTING";
 /** The BEV-CAM status dot beside the camera name. */
@@ -60,9 +68,10 @@ const CAMERA: Record<Label, CameraState> = {
 
 const DASH = "-";
 
-/** The navigation part of the page. It reads the /view poll only: no traffic reading reaches it. */
+/** The navigation part of the page. It reads the /view poll only: no traffic reading reaches it.
+ *  A reply that is not a ViewState (an unknown reason, bad rejects) reads as no reply, never as a throw. */
 export function render(poll: ViewPoll, lang: Lang = "en"): Screen {
-  if (poll.kind !== "reply") {
+  if (poll.kind !== "reply" || !isViewState(poll.view)) {
     const label = poll.kind === "waiting" ? "CONNECTING" : "RESTARTING";
     return {
       label,
@@ -157,5 +166,19 @@ export type RestartResult = SessionOutcome | { readonly kind: "failed"; readonly
 export function outcomeText(outcome: RestartResult, lang: Lang = "en"): string {
   if (outcome.kind === "ok") return t(lang, "restart.ok", outcome.session.name ?? t(lang, "recording.unnamed"));
   if (outcome.kind === "failed") return t(lang, "restart.failed", outcome.error);
+  if (outcome.reason === "BAD_NAME") return nameProblemText(outcome.problem, lang);
   return t(lang, outcome.reason === "RESTARTING" ? "restart.restarting" : "restart.bad_origin");
+}
+
+export function nameProblemText(problem: NameProblem, lang: Lang = "en"): string {
+  return t(lang, `chat.name.${problem}`, NAME_LIMIT);
+}
+
+/** The header's Restart from its name box: blank restarts unnamed; any other text must pass the recorder's rule. */
+export function headerRestart(
+  raw: string,
+): { readonly ok: true; readonly cmd: SessionCommand } | { readonly ok: false; readonly problem: NameProblem } {
+  const check = checkName(raw);
+  if (check.ok) return { ok: true, cmd: { kind: "restart", name: check.name } };
+  return check.problem === "empty" ? { ok: true, cmd: { kind: "restart" } } : check;
 }

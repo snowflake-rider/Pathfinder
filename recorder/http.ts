@@ -3,14 +3,8 @@
 import { join } from "node:path";
 import type { Server } from "bun";
 import { bundleScript, bundleStyle } from "./bundle.ts";
-import type {
-  ConsumerLine,
-  SessionApi,
-  SessionCommand,
-  SignalLine,
-  SignalView,
-  ViewState,
-} from "./contracts.ts";
+import type { ConsumerLine, SessionApi, SessionCommand, SessionOutcome, SignalLine, SignalView } from "./contracts.ts";
+import { checkName, isViewState } from "./wire.ts";
 
 /** A node is offline after this long with no new consumer line from it, on the Mac clock. */
 export const SILENCE_MS = 2000;
@@ -42,30 +36,25 @@ export class SignalBook {
   }
 }
 
-const CAPTURES = new Set(["STARTING", "LIVE"]);
+type BadCommand = { readonly kind: "rejected"; readonly reason: "BAD_COMMAND" };
+type BadName = Extract<SessionOutcome, { reason: "BAD_NAME" }>;
 
-/** The few ViewState facts this server relies on: a session to bind, and no motion fields. */
-function isViewState(v: unknown): v is ViewState {
-  if (typeof v !== "object" || v === null) return false;
-  const o = v as Record<string, unknown>;
-  return (
-    typeof o.session_id === "string" &&
-    /^[0-9a-f]{32}$/.test(o.session_id) &&
-    CAPTURES.has(o.capture as string) &&
-    typeof o.route_visible === "boolean" &&
-    (o.reason === null) === o.route_visible &&
-    Array.isArray(o.path) &&
-    o.path.length === 0 &&
-    o.motion_clearance === null
-  );
+/** A Restart with its name already checked and trimmed, or why it is refused. A refused one never reaches Pi160. */
+function parseSessionCommand(v: unknown): SessionCommand | BadCommand | BadName {
+  const bad: BadCommand = { kind: "rejected", reason: "BAD_COMMAND" };
+  if (typeof v !== "object" || v === null) return bad;
+  const { kind, name, ...rest } = v as Record<string, unknown>;
+  if (kind !== "restart" || Object.keys(rest).length > 0) return bad;
+  if (name === undefined || name === null) return { kind };
+  if (typeof name !== "string") return bad;
+  const check = checkName(name);
+  return check.ok ? { kind, name: check.name } : { kind: "rejected", reason: "BAD_NAME", problem: check.problem };
 }
 
-function parseSessionCommand(v: unknown): SessionCommand | null {
-  if (typeof v !== "object" || v === null) return null;
-  const { kind, name, ...rest } = v as Record<string, unknown>;
-  if (kind !== "restart" || Object.keys(rest).length > 0) return null;
-  if (name === undefined || name === null) return { kind };
-  return typeof name === "string" ? { kind, name } : null;
+/** The viewer's own origin under each loopback name, so a tab opened at localhost or [::1] can Restart too. */
+function loopbackOrigins(url: URL): Set<string> {
+  const port = url.port ? `:${url.port}` : "";
+  return new Set(["127.0.0.1", "localhost", "[::1]"].map((host) => `${url.protocol}//${host}${port}`));
 }
 
 export interface ServerOptions {
@@ -105,7 +94,9 @@ export function startServer(opts: ServerOptions): Server<undefined> {
   /** Built from ui/ on each request (about 20 ms), so the page always matches the source and bun.lock. */
   async function asset(build: (uiDir: string) => Promise<string>, type: string): Promise<Response> {
     try {
-      return new Response(await build(opts.uiDir), { headers: { "content-type": `${type}; charset=utf-8`, ...noStore } });
+      return new Response(await build(opts.uiDir), {
+        headers: { "content-type": `${type}; charset=utf-8`, ...noStore },
+      });
     } catch (e) {
       log(`page build failed: ${(e as Error).message}`);
       return json(500, { error: "page_build_failed" });
@@ -135,10 +126,10 @@ export function startServer(opts: ServerOptions): Server<undefined> {
     return json(200, v);
   }
 
-  async function command(req: Request, origin: string): Promise<Response> {
-    if (req.headers.get("origin") !== origin) return json(403, { kind: "rejected", reason: "BAD_ORIGIN" });
+  async function command(req: Request, origins: Set<string>): Promise<Response> {
+    if (!origins.has(req.headers.get("origin") ?? "")) return json(403, { kind: "rejected", reason: "BAD_ORIGIN" });
     const cmd = parseSessionCommand(await req.json().catch(() => undefined));
-    if (cmd === null) return json(400, { kind: "rejected", reason: "BAD_COMMAND" });
+    if (cmd.kind === "rejected") return json(400, cmd);
     try {
       const outcome = await opts.session.handle(cmd);
       return json(outcome.kind === "ok" ? 200 : 409, outcome);
@@ -173,7 +164,7 @@ export function startServer(opts: ServerOptions): Server<undefined> {
         case "GET /view":
           return view();
         case "POST /command":
-          return command(req, server.url.origin);
+          return command(req, loopbackOrigins(server.url));
         case "GET /signal":
           return json(200, opts.signals.view(now()));
         case "GET /recording":

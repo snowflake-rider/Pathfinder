@@ -146,7 +146,7 @@ describe("POST /command", () => {
 
   for (const [what, origin] of [
     ["a foreign origin", "http://evil.test"],
-    ["localhost instead of 127.0.0.1", "http://localhost:8765"],
+    ["localhost on another port", "http://localhost:8765"],
     ["no origin", null],
   ] as const) {
     test(`from ${what} is BAD_ORIGIN and changes nothing`, async () => {

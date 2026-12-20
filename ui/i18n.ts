@@ -53,6 +53,11 @@ export const STRINGS = {
   "camera.connecting": { en: "Connecting", ko: "연결 중" },
   "camera.offline": { en: "Offline", ko: "오프라인" },
 
+  "page.error": {
+    en: "The page could not draw the last reply; it tries again with the next one",
+    ko: "마지막 응답을 그리지 못했어요. 다음 응답으로 다시 그려요.",
+  },
+
   "stage.label": {
     en: "BEV-CAM overhead view",
     ko: "BEV-CAM 상단 카메라 화면",
@@ -136,5 +141,6 @@ export type Key = keyof typeof STRINGS;
 /** The text for key in lang, with `{0}` filled in. */
 export function t(lang: Lang, key: Key, value?: string | number): string {
   const text: string = STRINGS[key][lang];
-  return value === undefined ? text : text.replace("{0}", String(value));
+  // A function replacement, so `$&`, `$'` and the like in a recording name stay literal text.
+  return value === undefined ? text : text.replace("{0}", () => String(value));
 }

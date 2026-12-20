@@ -53,6 +53,16 @@ describe("every string has both languages", () => {
     }
   });
 
+  test("a filled-in value is literal text, $ patterns included", () => {
+    expect(t("en", "recording.named", "a$'b")).toBe("recording: a$'b");
+    expect(t("en", "recording.named", "Run $& 1")).toBe("recording: Run $& 1");
+    expect(t("en", "recording.named", "a$$b $` $1")).toBe("recording: a$$b $` $1");
+    expect(t("ko", "restart.ok", "Run $& 1")).toBe('다시 시작했어요. 녹화 "Run $& 1"을 열었어요.');
+    expect(outcomeText({ kind: "ok", session: { id: "x", name: "a$'b", started_at: 0 } })).toBe(
+      'Restarted; recording "a$\'b" opened',
+    );
+  });
+
   test("names stay untranslated in Korean", () => {
     expect(t("ko", "stage.label")).toContain("BEV-CAM");
     expect(t("ko", "hidden.recalibrate")).toContain("python -m topst_nav calibrate");

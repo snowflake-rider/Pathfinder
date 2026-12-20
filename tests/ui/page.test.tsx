@@ -5,7 +5,7 @@ import { Theme } from "@astryxdesign/core/theme";
 import { neutralTheme } from "@astryxdesign/theme-neutral/built";
 import type { RecordingView, ViewState } from "../../recorder/contracts.ts";
 import { render, renderBadge, type ViewPoll } from "../../ui/app.ts";
-import { IDS, Page, Stage } from "../../ui/viewer.tsx";
+import { IDS, Page, PageBoundary, Stage } from "../../ui/viewer.tsx";
 
 const fixture = async (name: string): Promise<ViewState> =>
   Bun.file(new URL(`../fixtures/view/${name}.json`, import.meta.url)).json();
@@ -82,6 +82,23 @@ describe("the page draws what /view says", () => {
   test("every element id the page paints is there for a reply", async () => {
     const html = page(await reply("live_ready"));
     for (const id of Object.values(IDS).filter((id) => id !== IDS.noVideo)) expect(html).toContain(`id="${id}"`);
+  });
+});
+
+describe("a render error never stops the polls", () => {
+  const props = (resetKey: unknown) => ({ resetKey, fallback: "fallback", children: "page" });
+
+  test("after an error the boundary paints its fallback until the next poll, then tries the page again", () => {
+    const first = {};
+    const next = {};
+    let state = PageBoundary.getDerivedStateFromProps(props(first), { failed: false, key: undefined })!;
+    expect(state).toEqual({ failed: false, key: first });
+    state = { ...state, ...PageBoundary.getDerivedStateFromError() };
+    expect(PageBoundary.getDerivedStateFromProps(props(first), state)).toBeNull();
+    const boundary = new PageBoundary(props(first));
+    boundary.state = state;
+    expect(boundary.render()).toBe("fallback");
+    expect(PageBoundary.getDerivedStateFromProps(props(next), state)).toEqual({ failed: false, key: next });
   });
 });
 

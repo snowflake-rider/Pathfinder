@@ -47,11 +47,14 @@ describe("session API Restart", () => {
     expect(await api.recording()).toEqual({ name: "run 1", started_at: 1001 });
   });
 
-  test("a blank name opens an unnamed recording", async () => {
+  test("no name opens an unnamed recording; a blank one is refused before Pi160 is asked", async () => {
     const pi = fakePi({ view: null });
     servers.push(pi.server);
     const store = new MemoryStore();
-    const outcome = await sessionApi(pi.url, store).handle({ kind: "restart", name: "   " });
+    const api = sessionApi(pi.url, store);
+    await expect(api.handle({ kind: "restart", name: "   " })).rejects.toThrow("Pi160 was not restarted");
+    expect(pi.commands).toEqual([]);
+    const outcome = await api.handle({ kind: "restart" });
     expect(outcome.kind === "ok" && outcome.session.name).toBeNull();
   });
 

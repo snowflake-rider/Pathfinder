@@ -1,25 +1,10 @@
 // ui/chat.ts: the opening chat that names a recording, ported from topst-mini grid-navigation (live/web.py chat_reply,
 // ui/viewer.jsx Setup). Pure: no DOM, no fetch, no clock; the random source is passed in.
 // The chat only names a recording through the same Restart the header sends. It commands no motion and decides no route.
-import type { SessionCommand } from "../recorder/contracts.ts";
+import type { NameProblem, SessionCommand } from "../recorder/contracts.ts";
+import { checkName } from "../recorder/wire.ts";
 import type { RestartResult, ViewPoll } from "./app.ts";
 import type { Lang } from "./i18n.ts";
-
-/** The recorder's limit, in UTF-16 code units (topst-mini live/web.py). */
-export const NAME_LIMIT = 60;
-
-export type NameProblem = "control" | "empty" | "too_long";
-export type NameCheck =
-  { readonly ok: true; readonly name: string } | { readonly ok: false; readonly problem: NameProblem };
-
-/** topst-mini's rule: no control character anywhere, then trimmed, then 1..60 UTF-16 code units. */
-export function checkName(raw: string): NameCheck {
-  if ([...raw].some((c) => c.codePointAt(0)! < 32)) return { ok: false, problem: "control" };
-  const name = raw.trim();
-  if (!name) return { ok: false, problem: "empty" };
-  if (name.length > NAME_LIMIT) return { ok: false, problem: "too_long" };
-  return { ok: true, name };
-}
 
 /** topst-mini's quick-start words, adjective then noun. */
 export const QUICK_WORDS: Record<Lang, { readonly first: readonly string[]; readonly last: readonly string[] }> = {

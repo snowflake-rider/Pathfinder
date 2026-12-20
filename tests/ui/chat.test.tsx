@@ -4,7 +4,8 @@ import { Theme } from "@astryxdesign/core/theme";
 import { neutralTheme } from "@astryxdesign/theme-neutral/built";
 import type { SessionCommand, ViewState } from "../../recorder/contracts.ts";
 import { render, renderBadge, type ViewPoll } from "../../ui/app.ts";
-import { CHAT_START, chatStep, checkName, quickName, type Chat, type ChatEvent } from "../../ui/chat.ts";
+import { checkName } from "../../recorder/wire.ts";
+import { CHAT_START, chatStep, quickName, type Chat, type ChatEvent } from "../../ui/chat.ts";
 import type { Lang } from "../../ui/i18n.ts";
 import { CHAT_IDS, IDS, Page } from "../../ui/viewer.tsx";
 
@@ -44,9 +45,16 @@ function page(chat: Chat, lang: Lang) {
 
 describe("session names (topst-mini live/web.py chat_reply)", () => {
   test("control characters are refused before trimming", () => {
-    for (const raw of ["lap\u00071", "lap\n1", "\tlap", "lap\u0000"])
+    for (const raw of ["lap\u00071", "lap\n1", "\tlap", "lap\u0000", "lap\u007f1", "lap\u00851", "\u0085", "lap\u009f"])
       expect(checkName(raw)).toEqual({ ok: false, problem: "control" });
-    expect(checkName("lap\u007f1").ok).toBe(true);
+    expect(checkName("lap\u00a01").ok).toBe(true);
+  });
+
+  test("nothing Postgres counts as space alone gets through: Unicode spaces trim to empty", () => {
+    // experiment.sessions.name CHECK (name ~ '[^[:space:]]'); its [:space:] is 9-d, 20, 85, 2000-2006, 2008-200a,
+    // 2028, 2029, 205f, 3000 (measured on the recorder database). 85 is a control; the rest trim.
+    for (const raw of ["\u3000", "\u2028\u2029", "\u2000\u200a\u205f", " \u00a0 "])
+      expect(checkName(raw)).toEqual({ ok: false, problem: "empty" });
   });
 
   test("empty or blank names are refused; others are trimmed", () => {

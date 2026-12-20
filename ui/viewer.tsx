@@ -1,6 +1,6 @@
 // ui/viewer.tsx: the viewer page's look, ported from topst-mini grid-navigation/ui (Astryx, neutral theme, dark).
 // It paints what render() and renderBadge() say and holds no navigation state. recorder/bundle.ts builds it.
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Component, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { Avatar, AvatarStatusDot } from "@astryxdesign/core/Avatar";
 import { Badge as AstryxBadge, type BadgeVariant } from "@astryxdesign/core/Badge";
@@ -14,11 +14,15 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { Timer } from "@astryxdesign/core/Timer";
 import { Theme } from "@astryxdesign/core/theme";
 import { neutralTheme } from "@astryxdesign/theme-neutral/built";
-import type { RecordingView, SessionCommand, SessionOutcome, SignalView, ViewState } from "../recorder/contracts.ts";
-import { CHAT_START, chatStep, NAME_LIMIT, quickName, type Chat, type ChatError, type ChatEvent } from "./chat.ts";
+import type { NameProblem, RecordingView, SessionCommand, SessionOutcome, SignalView } from "../recorder/contracts.ts";
+import { NAME_LIMIT } from "../recorder/wire.ts";
+import { CHAT_START, chatStep, quickName, type Chat, type ChatError, type ChatEvent } from "./chat.ts";
 import { LANG_KEY, parseLang, t, type Lang } from "./i18n.ts";
 import {
+  headerRestart,
+  nameProblemText,
   outcomeText,
+  parseView,
   PHASE_SECONDS,
   RECORDING_POLL_MS,
   render,
@@ -253,13 +257,16 @@ function RestartForm({
   lang,
 }: {
   pending: boolean;
-  onRestart: (name: string) => void;
+  onRestart: (cmd: SessionCommand) => void;
   lang: Lang;
 }) {
   const [name, setName] = useState("");
+  const [problem, setProblem] = useState<NameProblem | null>(null);
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    onRestart(name.trim());
+    const restart = headerRestart(name);
+    setProblem(restart.ok ? null : restart.problem);
+    if (restart.ok) onRestart(restart.cmd);
   };
   return (
     <form id={IDS.restartForm} className="restart" onSubmit={submit}>
@@ -270,7 +277,12 @@ function RestartForm({
         placeholder={t(lang, "restart.placeholder")}
         autoComplete="off"
         value={name}
-        onChange={setName}
+        status={problem === null ? undefined : { type: "error", message: nameProblemText(problem, lang) }}
+        // Astryx TextInput has no maxLength, so the box stops at the limit here, as the chat's does.
+        onChange={(value) => {
+          setName(value.slice(0, NAME_LIMIT));
+          setProblem(null);
+        }}
         width={220}
       />
       <Button
@@ -294,7 +306,7 @@ export interface PageProps {
   readonly outcome: string;
   /** A Restart request is open. */
   readonly pending: boolean;
-  readonly onRestart: (name: string) => void;
+  readonly onRestart: (cmd: SessionCommand) => void;
   /** The words the page shows in; English when left out. It changes text only. */
   readonly lang?: Lang;
   readonly onLang?: (lang: Lang) => void;
@@ -312,8 +324,7 @@ export interface ChatProps {
 }
 
 function chatErrorText(lang: Lang, error: ChatError): string {
-  if (error.kind === "restart") return outcomeText(error.result, lang);
-  return t(lang, `chat.name.${error.problem}`, NAME_LIMIT);
+  return error.kind === "restart" ? outcomeText(error.result, lang) : nameProblemText(error.problem, lang);
 }
 
 const playIcon = (
@@ -533,6 +544,43 @@ export function Page({
   );
 }
 
+interface BoundaryProps {
+  /** A new key (each /view poll) clears a failure, so the next poll draws the page again. */
+  readonly resetKey: unknown;
+  readonly fallback: ReactNode;
+  readonly children: ReactNode;
+}
+interface BoundaryState {
+  readonly failed: boolean;
+  readonly key: unknown;
+}
+
+/** Keeps a render error inside the page: App and its polls stay mounted while the fallback shows. */
+export class PageBoundary extends Component<BoundaryProps, BoundaryState> {
+  state: BoundaryState = { failed: false, key: this.props.resetKey };
+
+  static getDerivedStateFromProps(props: BoundaryProps, state: BoundaryState): BoundaryState | null {
+    return props.resetKey === state.key ? null : { failed: false, key: props.resetKey };
+  }
+
+  static getDerivedStateFromError(): Pick<BoundaryState, "failed"> {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: Error) {
+    console.error("viewer: the page could not draw this poll", error);
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+/** Calls draw while rendering, so whatever it throws lands in the PageBoundary above it. */
+function Draw({ draw }: { draw: () => ReactNode }) {
+  return draw();
+}
+
 /** An integer in [0, n) from the browser's crypto source, as topst-mini used Python's secrets. */
 function randomBelow(n: number): number {
   return crypto.getRandomValues(new Uint32Array(1))[0]! % n;
@@ -582,7 +630,7 @@ function App({ relayUrl, broadcast }: { relayUrl: string; broadcast: string }) {
     const stops = [
       every(VIEW_POLL_MS, async () => {
         try {
-          setViewPoll({ kind: "reply", view: (await getJson("/view", 2000)) as ViewState });
+          setViewPoll(parseView(await getJson("/view", 2000)));
         } catch {
           setViewPoll({ kind: "no_reply" });
         }
@@ -638,25 +686,40 @@ function App({ relayUrl, broadcast }: { relayUrl: string; broadcast: string }) {
 
   return (
     <InternationalizationProvider locale={lang === "ko" ? "ko-KR" : "en"} messages={{ "ko-KR": koKR }}>
-      <Page
-        screen={render(viewPoll, lang)}
-        // The view and signal polls re-render at least every 500 ms, so the mock light keeps counting.
-        badge={renderBadge(signalPoll, recording, Date.now(), lang)}
-        recording={recording}
-        relayUrl={relayUrl}
-        broadcast={broadcast}
-        outcome={result ? outcomeText(result, lang) : ""}
-        pending={pending}
-        onRestart={(name) => void restart(name ? { kind: "restart", name } : { kind: "restart" })}
-        lang={lang}
-        onLang={setLang}
-        chat={{
-          chat,
-          onSubmit: (text) => step({ kind: "submit", text, session }),
-          onQuick: () => step({ kind: "submit", text: quickName(lang, randomBelow), session }),
-          onSkip: () => step({ kind: "skip" }),
-        }}
-      />
+      <PageBoundary
+        resetKey={viewPoll}
+        fallback={
+          <main>
+            <p className="notice" role="alert">
+              {t(lang, "page.error")}
+            </p>
+          </main>
+        }
+      >
+        <Draw
+          draw={() => (
+            <Page
+              screen={render(viewPoll, lang)}
+              // The view and signal polls re-render at least every 500 ms, so the mock light keeps counting.
+              badge={renderBadge(signalPoll, recording, Date.now(), lang)}
+              recording={recording}
+              relayUrl={relayUrl}
+              broadcast={broadcast}
+              outcome={result ? outcomeText(result, lang) : ""}
+              pending={pending}
+              onRestart={(cmd) => void restart(cmd)}
+              lang={lang}
+              onLang={setLang}
+              chat={{
+                chat,
+                onSubmit: (text) => step({ kind: "submit", text, session }),
+                onQuick: () => step({ kind: "submit", text: quickName(lang, randomBelow), session }),
+                onSkip: () => step({ kind: "skip" }),
+              }}
+            />
+          )}
+        />
+      </PageBoundary>
     </InternationalizationProvider>
   );
 }

@@ -7,13 +7,7 @@ export type Capture = "STARTING" | "LIVE";
 export type RouteStatus = "UNKNOWN" | "HIDDEN" | "NO_PATH" | "READY";
 export type PersonState = "UNKNOWN" | "NONE" | "SEEN";
 export type HiddenReason =
-  | "person"
-  | "stale"
-  | "missing_reply"
-  | "rejected"
-  | "gate_closed"
-  | "no_path"
-  | "recalibrate";
+  "person" | "stale" | "missing_reply" | "rejected" | "gate_closed" | "no_path" | "recalibrate";
 
 /** One route point in grid cells: START [0, 0] first, GOAL [8, 10] last. A record, never a motion command. */
 export type RoutePoint = readonly [x: number, y: number];
@@ -48,12 +42,13 @@ export type ViewState = ViewStateFields &
 export type Command = { readonly kind: "restart" };
 
 /** Pi160's reply to POST /command: 200 ok, or 400 for any other body (io/http, never step()). */
-export type CommandReply =
-  | { readonly result: "ok" }
-  | { readonly result: "rejected"; readonly reason: "BAD_COMMAND" };
+export type CommandReply = { readonly result: "ok" } | { readonly result: "rejected"; readonly reason: "BAD_COMMAND" };
 
 /** POST /command body from the viewer page to Bun. name becomes experiment.sessions.name. */
 export type SessionCommand = { readonly kind: "restart"; readonly name?: string };
+
+/** Why recorder/wire.ts checkName refused a recording name. */
+export type NameProblem = "control" | "empty" | "too_long";
 
 // ---- Recordings (experiment.sessions) ----
 
@@ -68,7 +63,9 @@ export interface Session {
 /** Bun's reply to the viewer's POST /command. Decided at once; a rejected command changes nothing. */
 export type SessionOutcome =
   | { readonly kind: "ok"; readonly session: Session }
-  | { readonly kind: "rejected"; readonly reason: "RESTARTING" | "BAD_ORIGIN" };
+  | { readonly kind: "rejected"; readonly reason: "RESTARTING" | "BAD_ORIGIN" }
+  /** 400 from http.ts before Pi160 is asked anything. */
+  | { readonly kind: "rejected"; readonly reason: "BAD_NAME"; readonly problem: NameProblem };
 
 /** GET /recording: the open recording, or null before the first one opens. started_at is epoch ms, Mac clock. */
 export type RecordingView = { readonly name: string | null; readonly started_at: number } | null;
