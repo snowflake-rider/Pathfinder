@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import logging
 import os
 import sys
@@ -69,34 +70,84 @@ def _live(args: argparse.Namespace) -> int:
     return run(io)
 
 
+FIRST_FRAME_TIMEOUT_S = 5.0  # calibrate: FFmpeg start to the first BEV-CAM frame; later frames get frame_fresh_ms
+
+
+class _CalibrateRefused(Exception):
+    """Calibrate stops before core.floor.calibrate; reason is the name stderr shows."""
+
+    def __init__(self, reason: str, detail: str) -> None:
+        super().__init__(f"{reason}: {detail}")
+        self.reason, self.detail = reason, detail
+
+
+@contextlib.contextmanager
+def _fd2_to_devnull():
+    """decode_strict's probe decodes make libjpeg print "Corrupt JPEG data" on fd 2 for good frames too, past
+    sys.stderr and OpenCV's log level. Calibrate's stderr is its one refusal line, so fd 2 is shut while it decodes."""
+    sys.stderr.flush()
+    saved, null = os.dup(2), os.open(os.devnull, os.O_WRONLY)
+    try:
+        os.dup2(null, 2)
+        yield
+    finally:
+        os.dup2(saved, 2)
+        os.close(saved)
+        os.close(null)
+
+
 def _calibrate(out: Path) -> int:
-    """30 BEV-CAM frames through io/capture into core.floor.calibrate; no AI-G check."""
-    import cv2
-    import numpy as np
+    """30 BEV-CAM frames through io/capture and decode_strict into core.floor.calibrate; no AI-G check.
 
+    Every refusal is exit 1 and one stderr line, `calibrate refused: <REASON>: <detail>`, with R left as it was:
+    TIMEOUT (no first frame in FIRST_FRAME_TIMEOUT_S, or no next frame in frame_fresh_ms), CAPTURE (io/capture
+    failed), TRUNCATED or JOINED (decode_strict rejected a frame), or a core.floor CalibrationRefusal.
+    """
+    from .core.budgets import DEFAULT_BUDGETS
     from .core.floor import CALIBRATION_FRAMES, Refused, calibrate
-    from .core.protocol import DECODE_FLAGS
-    from .io.capture import FfmpegCamera
+    from .core.frame import decode_strict
+    from .core.ids import FrameKey
+    from .core.replies import Reject
+    from .io.capture import CaptureError, FfmpegCamera
+    from .io.runtime import new_session
 
-    async def grab() -> list[bytes]:
-        camera, jpegs = FfmpegCamera(), []
+    async def grab() -> list[tuple[bytes, int]]:
+        camera, frames = FfmpegCamera(), []
+        stream = camera.jpegs()
         try:
-            async for jpeg, _ in camera.jpegs():
-                jpegs.append(jpeg)
-                if len(jpegs) == CALIBRATION_FRAMES:
+            while len(frames) < CALIBRATION_FRAMES:
+                fresh_ms = DEFAULT_BUDGETS.frame_fresh_ms
+                if frames:
+                    deadline, missed = fresh_ms / 1000, f"frame within {fresh_ms} ms after frame {len(frames) - 1}"
+                else:
+                    deadline, missed = FIRST_FRAME_TIMEOUT_S, f"first frame within {FIRST_FRAME_TIMEOUT_S:g} s"
+                try:
+                    async with asyncio.timeout(deadline):
+                        frames.append(await anext(stream))
+                except StopAsyncIteration:
                     break
+                except TimeoutError:
+                    raise _CalibrateRefused("TIMEOUT", f"no {missed}") from None
+                except (CaptureError, OSError) as e:
+                    raise _CalibrateRefused("CAPTURE", str(e)) from None
         finally:
+            await stream.aclose()
             await camera.close()
-        return jpegs
+        return frames
 
-    images = []
-    for jpeg in asyncio.run(grab()):
-        image = cv2.imdecode(np.frombuffer(jpeg, np.uint8), DECODE_FLAGS)
-        if image is not None:
-            images.append(image)
-    result = calibrate(tuple(images))
-    if isinstance(result, Refused):
-        print(f"calibrate refused: {result.reason.value}: {result.detail}", file=sys.stderr)
+    try:
+        session, images = new_session(), []
+        for seq, (jpeg, captured_ns) in enumerate(asyncio.run(grab())):
+            with _fd2_to_devnull():
+                frame = decode_strict(jpeg, FrameKey(session, seq), captured_ns)
+            if isinstance(frame, Reject):
+                raise _CalibrateRefused(frame.reason.value, f"frame {seq}: {frame.detail}")
+            images.append(frame.pixels)
+        result = calibrate(tuple(images))
+        if isinstance(result, Refused):
+            raise _CalibrateRefused(result.reason.value, result.detail)
+    except _CalibrateRefused as refused:
+        print(f"calibrate refused: {refused.reason}: {refused.detail}", file=sys.stderr)
         return 1
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(out.suffix + ".tmp")
