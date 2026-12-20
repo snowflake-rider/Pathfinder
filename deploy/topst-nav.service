@@ -1,0 +1,29 @@
+# topst-nav.service: the Pi160 navigation worker (design doc: Pi160 › Service › Unit settings).
+# /etc/topst-nav.env sets TOPST_NAV_ARGS, for example:
+#   TOPST_NAV_ARGS=--aig-addr <AI-G IP> --d3-addr <D3-G IP> --allow <Mac Tailscale IP>
+#                  --nats nats://<user>:<pass>@<Mac>:4222 --video https://<relay> --broadcast bev-01
+# --broadcast (default bev-01) must match the viewer's TOPST_BROADCAST. BEV-CAM only: no flag picks a camera.
+# Checked as text by tests/io; never installed on the Mac.
+
+[Unit]
+Description=topst-rebuild Pi160 navigation worker (BEV-CAM only)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+NotifyAccess=main
+WorkingDirectory=/opt/topst-rebuild
+EnvironmentFile=/etc/topst-nav.env
+ExecStart=/opt/topst-rebuild/.venv/bin/python -I -m topst_nav run $TOPST_NAV_ARGS
+Restart=always
+RestartSec=3
+WatchdogSec=10
+KillMode=control-group
+TimeoutStopSec=15
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
