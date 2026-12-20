@@ -40,13 +40,14 @@ from ..core.state import (
 from .boards import Boards
 from .capture import Camera, capture_events
 from .http import ViewServer
+from .launch import BOARD_CONNECT_DEADLINE_S, SshLauncher
 from .nats import NatsFeed, PublisherProcess
 from .notify import Notifier
 from .video import VideoSink
 
 log = logging.getLogger(__name__)
 
-EXIT_CRASH = 70  # EX_SOFTWARE: a board connection or the publisher ended on its own; systemd relaunches
+EXIT_CRASH = 70  # EX_SOFTWARE: a board connection, a board SSH session or the publisher ended; systemd relaunches
 DRAIN_BOUND_S = 10.0  # WatchdogSec=10 bounds the drain under systemd; the same bound when run by hand
 SUBMIT_WAIT_S = 10.0
 CAPTURED_NS_KEPT = 64
@@ -69,6 +70,7 @@ class Io:
     notify: Notifier = field(default_factory=Notifier)
     video: VideoSink | None = None
     publisher: PublisherProcess | None = None  # io/nats runs only with one
+    launcher: SshLauncher | None = None  # `run` only; replay never starts ssh
 
 
 @dataclass
@@ -109,12 +111,14 @@ class Runtime:
         session: SessionId | None = None,
         nats_period_s: float = 1.0,
         handle_signals: bool = True,
+        board_connect_s: float = BOARD_CONNECT_DEADLINE_S,
     ) -> None:
         budgets.validate()
         self.io, self.b, self.reducer, self.clock = io, budgets, reducer, clock
         self.session = new_session() if session is None else session
         self.nats_period_s = nats_period_s
         self.handle_signals = handle_signals
+        self.board_connect_s = board_connect_s
         self.latest: ViewState | None = None
         self.steps = 0  # events fed to step(); tests read it
         self._captured_ns: dict[int, int] = {}
@@ -126,6 +130,9 @@ class Runtime:
 
     def _put(self, item: Item) -> None:
         self._q.put_nowait(item)
+
+    def _crash(self, why: str) -> None:
+        self._put(_Stop(EXIT_CRASH, why))
 
     async def _capture(self, first_jpeg: asyncio.Event) -> None:
         try:
@@ -142,6 +149,13 @@ class Runtime:
         """CaptureStarted only after the first JPEG and both board connections."""
         await asyncio.gather(first_jpeg.wait(), self.io.boards.connected())
         self._put(CaptureStarted())
+
+    async def _connect_deadline(self) -> None:
+        """The boards dial back once, with no retry: both connect within the deadline or the worker stops."""
+        try:
+            await asyncio.wait_for(self.io.boards.connected(), self.board_connect_s)
+        except TimeoutError:
+            self._crash(f"both boards not connected within {self.board_connect_s:g} s of the SSH launch")
 
     async def _ticks(self) -> None:
         while True:
@@ -176,7 +190,9 @@ class Runtime:
         self._q: asyncio.Queue[Item] = asyncio.Queue()
         s = self.reducer.init(self.session)
         self._publish_view(self.reducer.view(s, self.clock(), self.b))
-        await self.io.boards.open(self._put, lambda why: self._put(_Stop(EXIT_CRASH, why)))
+        await self.io.boards.open(self._put, self._crash)  # the listener is open before any board is launched
+        if self.io.launcher is not None:
+            await self.io.launcher.start(self._crash)
         if self.io.publisher is not None:
             await self.io.publisher.start(lambda status: self._put(_Stop(EXIT_CRASH, f"publisher exited {status}")))
         if self.io.video is not None:
@@ -193,6 +209,8 @@ class Runtime:
             asyncio.create_task(self._start_capture(first_jpeg)),
             asyncio.create_task(self._ticks()),
         ]
+        if self.io.launcher is not None:
+            tasks.append(asyncio.create_task(self._connect_deadline()))
         if self.io.publisher is not None:
             feed = NatsFeed(self.io.publisher, lambda: self.latest)
             tasks.append(asyncio.create_task(feed.run(self.nats_period_s)))
@@ -268,6 +286,8 @@ class Runtime:
         if self.io.video is not None:
             self.io.video.close()
         await self.io.boards.close()
+        if self.io.launcher is not None:  # after the connections close, so each board sees EOF first
+            await self.io.launcher.close()
         await self.io.camera.close()
         await asyncio.to_thread(self.io.http.close)
         self.io.notify.close()

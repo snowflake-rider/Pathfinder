@@ -1,9 +1,0 @@
-{
-  "name": "moq-status-track-spike",
-  "private": true,
-  "type": "module",
-  "dependencies": {
-    "@moq/watch": "0.22.0",
-    "@moq/json": "0.22.0"
-  }
-}

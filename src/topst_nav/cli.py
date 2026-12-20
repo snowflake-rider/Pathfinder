@@ -21,6 +21,31 @@ def _video_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--broadcast", default=DEFAULT_BROADCAST, help="MoQ broadcast name (viewer: TOPST_BROADCAST)")
 
 
+def _launch_args(p: argparse.ArgumentParser) -> None:
+    from .io import launch as L
+
+    g = p.add_argument_group("board launch", "both board workers start over SSH at each start (Boards › Launch)")
+    g.add_argument("--aig-ssh", default=L.AIG_TARGET, metavar="DEST", help="AI-G's SSH destination")
+    g.add_argument("--d3-ssh", default=L.D3_TARGET, metavar="DEST", help="D3-G's SSH destination")
+    g.add_argument("--pi160-addr", default=L.PI160_ADDRESS, help="the IPv4 address both boards dial back to")
+    g.add_argument("--aig-worker", default=L.AIG_WORKER, help="the installed C worker's path on AI-G")
+    g.add_argument("--reference", type=Path, default=Path(FLOOR_REFERENCE_PATH), help="R, bundled into the D3-G zipapp")
+    g.add_argument("--ssh", default=L.SSH, help="the ssh executable")
+
+
+def _launcher(args: argparse.Namespace):
+    """Both SSH sessions; the zipapp is built now, with R as it is at this start."""
+    from .io import launch as L
+
+    return L.SshLauncher(
+        [
+            L.aig_launch(args.aig_ssh, args.pi160_addr, args.board_port, args.aig_worker),
+            L.d3_launch(args.d3_ssh, args.pi160_addr, args.board_port, L.read_reference(args.reference)),
+        ],
+        ssh=args.ssh,
+    )
+
+
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="topst", description="topst-rebuild Pi160 navigation worker")
     sub = p.add_subparsers(dest="command", required=True)
@@ -33,6 +58,7 @@ def _parser() -> argparse.ArgumentParser:
     live.add_argument("--allow", action="append", default=[], help="a non-loopback source HTTP serves (the Mac)")
     live.add_argument("--nats", metavar="URL", help="start nats/publisher/ with this NATS URL")
     _video_args(live)
+    _launch_args(live)
 
     rep = sub.add_parser("replay", help="the worker on this Mac with the fake camera and fake boards")
     rep.add_argument("--port", type=int, default=REPLAY_HTTP_PORT)
@@ -65,6 +91,7 @@ def _live(args: argparse.Namespace) -> int:
         notify=Notifier(),
         video=video,
         publisher=ChildPublisher(args.nats) if args.nats else None,
+        launcher=_launcher(args),
     )
     return run(io)
 

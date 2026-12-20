@@ -1,0 +1,8 @@
+#!/bin/bash
+# A stand-in for ssh in tests/io/test_launch.py. It never opens a network connection: it drops the options and
+# the destination and runs the remote command here with sh, as sshd would on the board, so a board worker dials
+# the worker under test on loopback. Stdin, stdout, stderr and the exit status pass through as ssh passes them.
+while [[ $# -gt 0 && $1 != -- ]]; do shift; done
+[[ $# -ge 3 ]] || { echo "fake ssh: want OPTIONS -- DEST COMMAND" >&2; exit 255; }
+shift 2
+exec /bin/sh -c "$*"

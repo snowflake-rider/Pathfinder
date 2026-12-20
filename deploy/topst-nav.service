@@ -3,6 +3,9 @@
 #   TOPST_NAV_ARGS=--aig-addr <AI-G IP> --d3-addr <D3-G IP> --allow <Mac Tailscale IP>
 #                  --nats nats://<user>:<pass>@<Mac>:4222 --video https://<relay> --broadcast bev-01
 # --broadcast (default bev-01) must match the viewer's TOPST_BROADCAST. BEV-CAM only: no flag picks a camera.
+# The worker starts both boards over SSH at each start; the defaults are --aig-ssh topst@topst-ai-g
+# --d3-ssh topst@topst-d3-g --pi160-addr 192.168.0.50 --aig-worker ./aig_worker
+# --reference /var/lib/topst-nav/floor-reference.bin. Every SSH session is in this unit's control group.
 # Checked as text by tests/io; never installed on the Mac.
 
 [Unit]
