@@ -1,6 +1,26 @@
-# topst-rebuild navigation verification map
+<div align="center">
 
-This folder is the maintained source for verifying the navigation behavior a viewer user sees. Read this index before you drive, then follow the matching feature file as the recipe.
+# `.claude/skills/verify-topst-nav/features`
+
+**topst-rebuild navigation verification map: the maintained source for verifying the navigation behavior a viewer user sees.**
+
+![Markdown](https://img.shields.io/badge/Markdown-000000?style=flat-square&logo=markdown&logoColor=white)
+
+**English** · [한국어](README.ko.md)
+
+</div>
+
+---
+
+Read this index before you drive, then follow the matching feature file as the recipe.
+
+## Features
+
+| Feature | What it proves |
+| --- | --- |
+| [Route visibility](route-visibility.md) | The route hides on a person, stale input, or a missing, invalid or empty reply, and returns only after three fresh, person-free pairs. |
+| [Restart](restart.md) | Restart answers Ok in every state, the worker exits 0, and the relaunched worker is a new session with `seq` from 0. |
+| [Floor detection](floor-detection.md) | With no empty-floor reference every frame is held with `recalibrate`, an empty D3-G list blocks the route, and a wall across the crossing gives `no_path`. |
 
 ## Baseline preconditions
 
@@ -25,8 +45,4 @@ This folder is the maintained source for verifying the navigation behavior a vie
 
 Each feature file starts with an H1 and one paragraph on the user-visible behavior, then exactly four H2s in this order: `Sub-features`, `How to get to it (user POV)`, `Driving it with verify.sh`, and `Gotchas`.
 
-## Features
-
-- [Route visibility](./route-visibility.md): the route hides on a person, stale input, or a missing, invalid or empty reply, and returns only after three fresh, person-free pairs.
-- [Restart](./restart.md): Restart answers Ok in every state, the worker exits 0, and the relaunched worker is a new session with `seq` from 0.
-- [Floor detection](./floor-detection.md): with no empty-floor reference every frame is held with `recalibrate`, an empty D3-G list blocks the route, and a wall across the crossing gives `no_path`.
+<p align="right"><a href="../../../../README.md">↩ Back to top-level README</a></p>

@@ -1,11 +1,23 @@
-# tests/remote
+<div align="center">
 
-Checks that run on a real aarch64 Linux host instead of this Mac. They stand in for the arm64 VM that the design doc asks for. They never run on Pi160, AI-G or D3-G.
+# `tests/remote`
+
+**Checks that run on a real aarch64 Linux host instead of this Mac.**
+
+![Bash](https://img.shields.io/badge/bash-script-4EAA25?style=flat-square&logo=gnubash&logoColor=white) [![spec Review](https://img.shields.io/badge/spec-Review-0a7ea4?style=flat-square)](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) ![check proof3_arm64.sh](https://img.shields.io/badge/check-proof3__arm64.sh-2ea44f?style=flat-square)
+
+**English** · [한국어](README.ko.md)
+
+</div>
+
+---
+
+They stand in for the arm64 VM that the design doc asks for. They never run on Pi160, AI-G or D3-G.
 
 | Script | Proves |
 | --- | --- |
-| `proof3_arm64.sh` | Review › "The venv publish smoke test" (Verification › Venv smoke test). BUILD_PLAN.md calls it proof 3. |
-| `boards_aarch64.sh` | Belongs to another package. This README only lists it. Read the script itself for what it checks. |
+| [`proof3_arm64.sh`](proof3_arm64.sh) | Review › "The venv publish smoke test" (Verification › Venv smoke test). [BUILD_PLAN.md](../../BUILD_PLAN.md) calls it Review proof 4; the script keeps the name proof 3. |
+| [`boards_aarch64.sh`](boards_aarch64.sh) | Belongs to another package. This README only lists it. Read the script itself for what it checks. |
 
 ## proof3_arm64.sh
 
@@ -43,11 +55,21 @@ On exit, even after a failure, the script stops the relay and every process star
 
 ### Needs
 
-- The host: aarch64 Linux with uv at `~/.local/bin/uv` (or on PATH), Python 3.13, gcc and make (for the C board tests), plus curl, lsof and rsync. No sudo, no Docker.
-- The Mac: cargo for the one-time relay build, Tailscale, rsync and git.
+- **The host:** aarch64 Linux with uv at `~/.local/bin/uv` (or on PATH), Python 3.13, gcc and make (for the C board tests), plus curl, lsof and rsync. No sudo, no Docker.
+- **The Mac:** cargo for the one-time relay build, Tailscale, rsync and git.
 
 ### What it does not prove
 
 - **The real Pi160.** pi0805 is a Raspberry Pi 5 running Debian 13 with the system Python 3.13.5. Pi160's own OS and Python patch level are not checked.
 - **Pi160 to the Mac relay over the TLS certificate from `tailscale cert`.** The relay here uses a self-signed certificate, and the client pins it through the `http://` fingerprint URL.
 - **The viewer.** Nothing here plays the video in `<moq-watch>`. The subscriber is a headless moq-rs reader.
+
+## At a glance
+
+| | |
+| --- | --- |
+| 📦 **Owner** | Not named in [BUILD_PLAN.md](../../BUILD_PLAN.md) |
+| 📐 **Spec** | [design doc](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) › Review › "The venv publish smoke test"; Verification › Venv smoke test |
+| ✅ **Check** | `bash tests/remote/proof3_arm64.sh` |
+
+<p align="right"><a href="../../README.md">↩ Back to top-level README</a></p>

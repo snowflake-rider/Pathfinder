@@ -1,7 +1,37 @@
-# aig
+<div align="center">
 
-The AI-G C worker. YOLOv8s behind `detector.h`; it reports people (class 1) only. `detector_stub.c` serves tests on this Mac; `detector_npu.c` runs on the board; in tests it runs against the fake NPU runtime in `fake_npu/` (`make fake-npu-test`).
+# `boards/aig`
 
-- **Owner:** P3 (BUILD_PLAN.md)
-- **Spec:** design doc › Boards › Exchange, Boards › Launch. The doc is the source of truth; this file only points to it.
-- **Check:** `make -C boards/aig test`
+**The AI-G C worker.**
+
+![C board worker](https://img.shields.io/badge/C-board%20worker-A8B9CC?style=flat-square&logo=c&logoColor=white) [![owner P3](https://img.shields.io/badge/owner-P3-6f42c1?style=flat-square)](../../BUILD_PLAN.md) [![spec Boards › Exchange](https://img.shields.io/badge/spec-Boards%20%E2%80%BA%20Exchange-0a7ea4?style=flat-square)](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) ![check make test](https://img.shields.io/badge/check-make%20test-2ea44f?style=flat-square)
+
+**English** · [한국어](README.ko.md)
+
+</div>
+
+---
+
+YOLOv8s sits behind [`detector.h`](detector.h). The worker reports people (class 1) only.
+
+## Files
+
+| Path | Role |
+| --- | --- |
+| [`aig_worker.c`](aig_worker.c) | The worker |
+| [`detector.h`](detector.h) | The detector interface in front of YOLOv8s |
+| [`detector_stub.c`](detector_stub.c) | Serves tests on this Mac |
+| [`detector_npu.c`](detector_npu.c) | Runs on the board; in tests it runs against the fake NPU runtime in [`fake_npu/`](fake_npu/) (`make fake-npu-test`) |
+| [`tests/`](tests/README.md) | C tests |
+
+## At a glance
+
+| | |
+| --- | --- |
+| 📦 **Owner** | P3, see [BUILD_PLAN.md](../../BUILD_PLAN.md) |
+| 📐 **Spec** | [design doc](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) › Boards › Exchange, Boards › Launch |
+| ✅ **Check** | `make -C boards/aig test` |
+
+The doc is the source of truth; this file only points to it.
+
+<p align="right"><a href="../../README.md">↩ Back to top-level README</a></p>

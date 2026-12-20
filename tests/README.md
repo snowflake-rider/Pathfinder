@@ -1,18 +1,39 @@
-# tests
+<div align="center">
 
-Every test outside the C folders. `conftest.py` and `test_contracts.py` are P0's.
+# `tests`
+
+**Every test outside the C folders.**
+
+![pytest](https://img.shields.io/badge/pytest-tests-0A9EDC?style=flat-square&logo=pytest&logoColor=white) ![Python 3.13](https://img.shields.io/badge/python-3.13-3776AB?style=flat-square&logo=python&logoColor=white) ![Bun](https://img.shields.io/badge/bun-test-000000?style=flat-square&logo=bun&logoColor=white) ![owner P0](https://img.shields.io/badge/owner-P0-6f42c1?style=flat-square) [![spec Verification](https://img.shields.io/badge/spec-Verification-0a7ea4?style=flat-square)](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) ![check make verify](https://img.shields.io/badge/check-make%20verify-2ea44f?style=flat-square)
+
+**English** · [한국어](README.ko.md)
+
+</div>
+
+---
+
+[`conftest.py`](conftest.py) and [`test_contracts.py`](test_contracts.py) are P0's.
+
+## Folders
 
 | Folder | Owner | Runs with |
 | --- | --- | --- |
-| `core/` | P1, P2, P3 (per file) | `uv run pytest` |
-| `io/` | P4 | `uv run pytest` |
-| `parity/` | P2, P3 (per file) | `uv run pytest` |
-| `boards/` | P3 | `uv run pytest` |
-| `e2e/`, `traffic/` | P7 | `uv run pytest` |
-| `recorder/` | P5 | `bun test` |
-| `server/`, `ui/` | P6 | `bun test` |
-| `fixtures/` | P0 | — |
+| [`core/`](core/README.md) | P1, P2, P3 (per file) | `uv run pytest` |
+| [`io/`](io/README.md) | P4 | `uv run pytest` |
+| [`parity/`](parity/README.md) | P2, P3 (per file) | `uv run pytest` |
+| [`boards/`](boards/README.md) | P3 | `uv run pytest` |
+| [`e2e/`](e2e/README.md), [`traffic/`](traffic/README.md) | P7 | `uv run pytest` |
+| [`recorder/`](recorder/README.md) | P5 | `bun test` |
+| [`server/`](server/README.md), [`ui/`](ui/README.md) | P6 | `bun test` |
+| [`fixtures/`](fixtures/README.md) | P0 | — |
+| [`remote/`](remote/README.md) | not in BUILD_PLAN.md | `bash tests/remote/proof3_arm64.sh` |
 
-- **Owner:** P0 (shared files), then per folder (BUILD_PLAN.md)
-- **Spec:** design doc › Verification. The doc is the source of truth; this file only points to it.
-- **Check:** `make verify`
+## At a glance
+
+| | |
+| --- | --- |
+| 📦 **Owner** | P0 (shared files), then per folder, see [BUILD_PLAN.md](../BUILD_PLAN.md) |
+| 📐 **Spec** | [design doc](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) › Verification. The doc is the source of truth; this file only points to it. |
+| ✅ **Check** | `make verify` |
+
+<p align="right"><a href="../README.md">↩ Back to top-level README</a></p>
