@@ -6,6 +6,10 @@
 
 ![TypeScript / Bun](https://img.shields.io/badge/TypeScript%20%2F%20Bun-000000?style=flat-square&logo=bun&logoColor=white) ![React](https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black) [![owner: P6](https://img.shields.io/badge/owner-P6-6f42c1?style=flat-square)](../BUILD_PLAN.md) [![spec: Viewer](https://img.shields.io/badge/spec-Viewer-0a7ea4?style=flat-square)](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) ![check: bun test tests/ui](https://img.shields.io/badge/check-bun%20test%20tests%2Fui-2ea44f?style=flat-square)
 
+**[Root README](../README.en.md) · [Design doc](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) · [At a glance](#at-a-glance)**
+
+Check in one line: `bun test tests/ui`
+
 **English** · [한국어](README.md)
 
 </div>
@@ -29,7 +33,7 @@ None on disk. [`recorder/bundle.ts`](../recorder/bundle.ts) builds `/app.js` and
 
 ## At a glance
 
-| | |
+| Item | Details |
 | --- | --- |
 | 📦 **Owner** | P6, see [BUILD_PLAN.md](../BUILD_PLAN.md) |
 | 📐 **Spec** | [design doc](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) › Viewer |

@@ -6,6 +6,8 @@
 
 ![Markdown](https://img.shields.io/badge/Markdown-000000?style=flat-square&logo=markdown&logoColor=white)
 
+**[루트 README](../../../../README.md) · [설계 문서](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih)**
+
 [English](README.en.md) · **한국어**
 
 </div>

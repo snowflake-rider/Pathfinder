@@ -6,6 +6,10 @@
 
 ![C](https://img.shields.io/badge/C-A8B9CC?style=flat-square&logo=c&logoColor=white) ![NATS](https://img.shields.io/badge/NATS-27AAE1?style=flat-square&logo=natsdotio&logoColor=white) [![owner: P5, P0](https://img.shields.io/badge/owner-P5%2C%20P0-6f42c1?style=flat-square)](../BUILD_PLAN.md) [![spec: Mac mini › NATS path](https://img.shields.io/badge/spec-Mac%20mini%20%E2%80%BA%20NATS%20path-0a7ea4?style=flat-square)](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) ![check: make -C nats test](https://img.shields.io/badge/check-make%20--C%20nats%20test-2ea44f?style=flat-square)
 
+**[루트 README](../README.md) · [설계 문서](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) · [한눈에 보기](#한눈에-보기)**
+
+한 줄로 검사: `make -C nats test`
+
 [English](README.en.md) · **한국어**
 
 </div>
@@ -26,7 +30,7 @@
 
 ## 한눈에 보기
 
-| | |
+| 항목 | 내용 |
 | --- | --- |
 | 📦 **담당** | P5. `include/`와 `gen/`은 P0 담당, [BUILD_PLAN.md](../BUILD_PLAN.md) 참고 |
 | 📐 **명세** | [설계 문서](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) › Mac mini › NATS path, Mac mini › Recorder |

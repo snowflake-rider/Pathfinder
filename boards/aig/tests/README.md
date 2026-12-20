@@ -6,6 +6,10 @@
 
 ![C tests](https://img.shields.io/badge/C-tests-A8B9CC?style=flat-square&logo=c&logoColor=white) [![owner P3](https://img.shields.io/badge/owner-P3-6f42c1?style=flat-square)](../../../BUILD_PLAN.md) [![spec Verification › Protocol and schema](https://img.shields.io/badge/spec-Verification%20%E2%80%BA%20Protocol%20and%20schema-0a7ea4?style=flat-square)](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) ![check make test](https://img.shields.io/badge/check-make%20test-2ea44f?style=flat-square)
 
+**[↑ 상위 폴더](../README.md) · [루트 README](../../../README.md) · [설계 문서](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) · [한눈에 보기](#한눈에-보기)**
+
+한 줄로 검사: `make -C boards/aig test`
+
 [English](README.en.md) · **한국어**
 
 </div>
@@ -22,7 +26,7 @@
 
 ## 한눈에 보기
 
-| | |
+| 항목 | 내용 |
 | --- | --- |
 | 📦 **담당** | P3, [BUILD_PLAN.md](../../../BUILD_PLAN.md) 참고 |
 | 📐 **명세** | [설계 문서](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) › Verification › Protocol and schema |

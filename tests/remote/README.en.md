@@ -6,6 +6,10 @@
 
 ![Bash](https://img.shields.io/badge/bash-script-4EAA25?style=flat-square&logo=gnubash&logoColor=white) [![spec Review](https://img.shields.io/badge/spec-Review-0a7ea4?style=flat-square)](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) ![check proof3_arm64.sh](https://img.shields.io/badge/check-proof3__arm64.sh-2ea44f?style=flat-square)
 
+**[↑ Parent folder](../README.en.md) · [Root README](../../README.en.md) · [Design doc](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) · [At a glance](#at-a-glance)**
+
+Check in one line: `bash tests/remote/proof3_arm64.sh`
+
 **English** · [한국어](README.md)
 
 </div>
@@ -30,12 +34,17 @@ PROOF3_HOST=pi@other-host bash tests/remote/proof3_arm64.sh
 
 It exits non-zero at the first failed step:
 
+<details>
+<summary><b>Show every step (6)</b></summary>
+
 1. **Fresh copy.** It runs `rm -rf ~/pathfinder-proof3/repo` on the host, then copies the working tree there. The copy is `git ls-files` (tracked plus untracked, not ignored), so `.venv`, `node_modules`, `.git` and build output stay behind.
 2. **Pi160's venv.** It uses the doc's Toolchain commands: `uv venv --python 3.13 .venv`, then `uv pip install -r requirements.txt -r requirements-dev.txt`. `UV_PYTHON_DOWNLOADS=never` makes uv use the host's own Python 3.13, and the uv cache lives in `~/pathfinder-proof3/uv-cache`. The script lists every installed distribution with its wheel tag. A `manylinux`, `musllinux` or `any` tag is a binary wheel from PyPI. A bare `linux_aarch64` tag means the wheel was built on the host, and the list marks it `SOURCE BUILD`.
 3. **Python suite.** It runs `uv run --locked pytest -q` with one test left out, `test_generated_code_is_fresh`, because the host has no protoc. The suite uses the generated code committed in the repo, and `make verify` on the Mac runs the freshness check.
 4. **Replay end to end.** It runs `verify.sh preflight`, then `verify.sh flow clear person no_reference crc_bad stall`. Then it checks that one evidence view shows a route (`route_visible: true`, `path: []`, `motion_clearance: null`).
 5. **moq-relay 0.22.0 on this Mac.** The script builds it once with `cargo install moq-relay --version =0.22.0 --locked` into `/private/tmp/claude-<uid>/pathfinder-proof3/relay`. `CARGO_HOME` and the target folder live there too, so `~/.cargo` is not touched. Later runs reuse that build. The relay listens only on the Mac's Tailscale IPv4 (QUIC on UDP, plus the HTTP certificate fingerprint on TCP), on port 4443. Its certificate is self-signed and auth is off, as in the removed spike (`git show ab5eeec:spikes/moq-status-track/relay.toml`).
 6. **10 s publish.** On the host, the script starts `python -I -m topst_nav replay --scenario clear --video http://<mac-ip>:4443`. That is the repo's own `io/video.py` encoder, fed by the fake BEV camera, so no camera device is opened. A subscriber on the host follows `bev-01` through the relay and counts the H.264 frames that arrive. After `PROOF3_PUBLISH_S` seconds (default 12) the script sends `POST /command {"kind":"restart"}`, and the worker must exit 0. The step passes when the frames received span at least 10 s of media time at 10 fps or more, with at least one keyframe.
+
+</details>
 
 On exit, even after a failure, the script stops the relay and every process started from `~/pathfinder-proof3/` on the host. Logs stay in `~/pathfinder-proof3/logs/` (install, pytest, replay, publish, subscriber) and `~/pathfinder-proof3/repo/.verify/evidence/`. The relay log is in the scratch folder.
 
@@ -66,7 +75,7 @@ On exit, even after a failure, the script stops the relay and every process star
 
 ## At a glance
 
-| | |
+| Item | Details |
 | --- | --- |
 | 📦 **Owner** | Not named in [BUILD_PLAN.md](../../BUILD_PLAN.md) |
 | 📐 **Spec** | [design doc](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) › Review › "The venv publish smoke test"; Verification › Venv smoke test |

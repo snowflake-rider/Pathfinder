@@ -6,6 +6,8 @@
 
 ![Markdown](https://img.shields.io/badge/Markdown-000000?style=flat-square&logo=markdown&logoColor=white)
 
+**[Root README](../../../../README.en.md) · [Design doc](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih)**
+
 **English** · [한국어](README.md)
 
 </div>

@@ -6,6 +6,10 @@
 
 ![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white) [![owner P0–P3](https://img.shields.io/badge/owner-P0%E2%80%93P3-6f42c1?style=flat-square)](../../../BUILD_PLAN.md) [![spec Pi160 › Core](https://img.shields.io/badge/spec-Pi160%20%E2%80%BA%20Core-0a7ea4?style=flat-square)](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) ![check pytest tests/core](https://img.shields.io/badge/check-pytest%20tests/core-2ea44f?style=flat-square)
 
+**[↑ 상위 폴더](../README.md) · [루트 README](../../../README.md) · [설계 문서](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) · [한눈에 보기](#한눈에-보기)**
+
+한 줄로 검사: `uv run pytest tests/core`
+
 [English](README.en.md) · **한국어**
 
 </div>
@@ -27,7 +31,7 @@ P0가 먼저 모든 파일을 타입이 붙은 스텁으로 씁니다. 스텁마
 
 ## 한눈에 보기
 
-| | |
+| 항목 | 내용 |
 | --- | --- |
 | 📦 **담당** | P0, P1, P2, P3(파일별), [BUILD_PLAN.md](../../../BUILD_PLAN.md) 참고 |
 | 📐 **명세** | [설계 문서](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) › Pi160 › Core, Boards › Floor detection |

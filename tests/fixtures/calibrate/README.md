@@ -6,6 +6,10 @@
 
 ![pytest](https://img.shields.io/badge/pytest-tests-0A9EDC?style=flat-square&logo=pytest&logoColor=white) ![Python 3.13](https://img.shields.io/badge/python-3.13-3776AB?style=flat-square&logo=python&logoColor=white) [![spec Boards › Floor detection](https://img.shields.io/badge/spec-Boards%20%E2%80%BA%20Floor%20detection-0a7ea4?style=flat-square)](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) ![check pytest test_calibrate_fake_cam.py](https://img.shields.io/badge/check-pytest%20test__calibrate__fake__cam.py-2ea44f?style=flat-square)
 
+**[↑ 상위 폴더](../README.md) · [루트 README](../../../README.md) · [설계 문서](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) · [한눈에 보기](#한눈에-보기)**
+
+한 줄로 검사: `uv run pytest -q tests/io/test_calibrate_fake_cam.py`
+
 [English](README.en.md) · **한국어**
 
 </div>
@@ -19,7 +23,7 @@
 
 ## 한눈에 보기
 
-| | |
+| 항목 | 내용 |
 | --- | --- |
 | 📦 **담당** | [BUILD_PLAN.md](../../../BUILD_PLAN.md)에 명시되지 않음 |
 | 📐 **명세** | [설계 문서](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) › Boards › Floor detection › Empty-floor reference; Verification › Floor detection, BEV-CAM only. 설계 문서가 기준이며, 이 파일은 그곳을 가리키기만 합니다. |
