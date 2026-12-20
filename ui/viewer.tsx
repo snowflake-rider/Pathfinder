@@ -1,15 +1,22 @@
 // ui/viewer.tsx: the viewer page's look, ported from topst-mini grid-navigation/ui (Astryx, neutral theme, dark).
 // It paints what render() and renderBadge() say and holds no navigation state. recorder/bundle.ts builds it.
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { Avatar, AvatarStatusDot } from "@astryxdesign/core/Avatar";
 import { Badge as AstryxBadge, type BadgeVariant } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
+import { ChatComposer, ChatLayout, ChatMessage, ChatMessageBubble, ChatMessageList } from "@astryxdesign/core/Chat";
+import { InternationalizationProvider } from "@astryxdesign/core/i18n";
+import koKR from "@astryxdesign/core/locales/ko-KR.generated.js";
+import { ProgressBar } from "@astryxdesign/core/ProgressBar";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { Timer } from "@astryxdesign/core/Timer";
 import { Theme } from "@astryxdesign/core/theme";
 import { neutralTheme } from "@astryxdesign/theme-neutral/built";
-import type { RecordingView, SessionOutcome, SignalView, ViewState } from "../recorder/contracts.ts";
+import type { RecordingView, SessionCommand, SessionOutcome, SignalView, ViewState } from "../recorder/contracts.ts";
+import { CHAT_START, chatStep, NAME_LIMIT, quickName, type Chat, type ChatError, type ChatEvent } from "./chat.ts";
+import { LANG_KEY, parseLang, t, type Lang } from "./i18n.ts";
 import {
   outcomeText,
   PHASE_SECONDS,
@@ -21,6 +28,7 @@ import {
   type Badge,
   type CameraState,
   type Label,
+  type RestartResult,
   type RouteTone,
   type Screen,
   type SignalPoll,
@@ -54,6 +62,16 @@ export const IDS = {
   light: "light",
   lightText: "light-text",
   recording: "recording",
+  lang: "lang",
+} as const;
+
+/** Element ids the opening chat paints. */
+export const CHAT_IDS = {
+  chat: "chat",
+  name: "chat-name",
+  quickStart: "quick-start",
+  skip: "skip",
+  starting: "chat-starting",
 } as const;
 
 const CAPTURE_VARIANT: Record<Label, BadgeVariant> = {
@@ -63,9 +81,13 @@ const CAPTURE_VARIANT: Record<Label, BadgeVariant> = {
   RESTARTING: "warning",
 };
 const ROUTE_VARIANT: Record<RouteTone, BadgeVariant> = { shown: "green", alert: "warning", waiting: "neutral" };
-const CAMERA_TEXT: Record<CameraState, string> = { online: "Online", connecting: "Connecting", offline: "Offline" };
 const CAMERA_DOT = { online: "success", connecting: "neutral", offline: "error" } as const;
-const PERSON_TEXT: Record<string, string> = { SEEN: "Person in view", NONE: "No person", UNKNOWN: "Person unknown" };
+
+function personText(lang: Lang, person: string): string {
+  return person === "SEEN" || person === "NONE" || person === "UNKNOWN"
+    ? t(lang, `person.${person}`)
+    : t(lang, "person.other");
+}
 
 function Logo() {
   return (
@@ -83,8 +105,8 @@ const cameraIcon =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><rect width="36" height="36" fill="#364250"/><g stroke="#d6eaff" fill="none" stroke-width="1.8" stroke-linejoin="round"><rect x="7.5" y="11" width="14" height="14" rx="3"/><path d="M21.5 15l6.5-3v12l-6.5-3Z"/></g></svg>',
   );
 
-function CameraStatus({ state }: { state: CameraState }) {
-  const label = CAMERA_TEXT[state];
+function CameraStatus({ state, lang }: { state: CameraState; lang: Lang }) {
+  const label = t(lang, `camera.${state}`);
   return (
     <div className="feed">
       <div aria-hidden="true">
@@ -108,23 +130,23 @@ function CameraStatus({ state }: { state: CameraState }) {
 }
 
 /** The light badge: display only, below the video and never over it. */
-function TrafficLight({ badge }: { badge: Badge }) {
+function TrafficLight({ badge, lang }: { badge: Badge; lang: Lang }) {
   const tone = badge.grey ? "grey" : badge.colour.toLowerCase();
-  const note = badge.mock ? "Mock, 10 s per phase" : badge.grey ? "No reading" : "Latest reading";
+  const note = t(lang, badge.mock ? "light.mockNote" : badge.grey ? "light.noReading" : "light.latest");
   return (
     <div
       id={IDS.light}
       className={`mockLight ${tone}`}
       data-colour={badge.colour}
       role="group"
-      aria-label="Traffic light"
+      aria-label={t(lang, "light.title")}
     >
       <div className="lights" aria-hidden="true">
         <i />
         <i />
       </div>
       <div className="mockTitle">
-        <b>Traffic light</b>
+        <b>{t(lang, "light.title")}</b>
         <small>{note}</small>
       </div>
       {badge.mock && (
@@ -147,13 +169,13 @@ const square = (
   </svg>
 );
 
-function routeText(screen: Screen): string {
-  if (screen.tone === "shown") return "Route shown";
-  return screen.route === "-" ? "Route unknown" : `Route ${screen.route}`;
+function routeText(screen: Screen, lang: Lang): string {
+  if (screen.tone === "shown") return t(lang, "route.shown");
+  return screen.route === "-" ? t(lang, "route.unknown") : t(lang, "route.hidden", screen.route);
 }
 
 /** The colours Pi160 draws into the frame (src/topst_nav/core/plan.py), named. */
-function Legend({ screen }: { screen: Screen }) {
+function Legend({ screen, lang }: { screen: Screen; lang: Lang }) {
   const line = (
     <svg width="14" height="12" aria-hidden="true">
       <path
@@ -166,25 +188,27 @@ function Legend({ screen }: { screen: Screen }) {
   );
   return (
     <figcaption>
-      <AstryxBadge variant="green" label="Start" icon={square} />
-      <AstryxBadge variant="cyan" label="Goal" icon={square} />
+      <AstryxBadge variant="green" label={t(lang, "legend.start")} icon={square} />
+      <AstryxBadge variant="cyan" label={t(lang, "legend.goal")} icon={square} />
       <AstryxBadge
         id={IDS.obstacles}
         variant="pink"
-        label={screen.obstacles === "-" ? "Obstacles" : `Obstacles · ${screen.obstacles}`}
+        label={
+          screen.obstacles === "-" ? t(lang, "legend.obstacles") : t(lang, "legend.obstacleCount", screen.obstacles)
+        }
         icon={square}
       />
       <AstryxBadge
         id={IDS.person}
         variant={screen.person === "SEEN" ? "red" : "neutral"}
-        label={PERSON_TEXT[screen.person] ?? "Person"}
+        label={personText(lang, screen.person)}
         icon={square}
       />
       <AstryxBadge
         id={IDS.route}
         className="routeBadge"
         variant={ROUTE_VARIANT[screen.tone]}
-        label={routeText(screen)}
+        label={routeText(screen, lang)}
         icon={line}
       />
     </figcaption>
@@ -192,9 +216,19 @@ function Legend({ screen }: { screen: Screen }) {
 }
 
 /** The video box. The browser draws nothing over the frame: Pi160 drew the route into it. */
-export function Stage({ screen, relayUrl, broadcast }: { screen: Screen; relayUrl: string; broadcast: string }) {
+export function Stage({
+  screen,
+  relayUrl,
+  broadcast,
+  lang = "en",
+}: {
+  screen: Screen;
+  relayUrl: string;
+  broadcast: string;
+  lang?: Lang;
+}) {
   return (
-    <div id={IDS.stage} className="image" aria-label="BEV-CAM overhead view">
+    <div id={IDS.stage} className="image" aria-label={t(lang, "stage.label")}>
       {/* Always mounted so <moq-watch> follows the broadcast through a Restart; hidden outside LIVE. */}
       <div id={IDS.video} className="video" hidden={!screen.video}>
         <moq-watch url={relayUrl} name={broadcast}>
@@ -203,15 +237,25 @@ export function Stage({ screen, relayUrl, broadcast }: { screen: Screen; relayUr
       </div>
       {!screen.video && (
         <div id={IDS.noVideo} className="empty">
-          No video
-          <small>{screen.label === "RESTARTING" ? "Pi160 is restarting" : screen.label}</small>
+          {t(lang, "stage.none")}
+          <small>
+            {screen.label === "RESTARTING" ? t(lang, "stage.restarting") : t(lang, `capture.${screen.label}`)}
+          </small>
         </div>
       )}
     </div>
   );
 }
 
-function RestartForm({ pending, onRestart }: { pending: boolean; onRestart: (name: string) => void }) {
+function RestartForm({
+  pending,
+  onRestart,
+  lang,
+}: {
+  pending: boolean;
+  onRestart: (name: string) => void;
+  lang: Lang;
+}) {
   const [name, setName] = useState("");
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -221,15 +265,21 @@ function RestartForm({ pending, onRestart }: { pending: boolean; onRestart: (nam
     <form id={IDS.restartForm} className="restart" onSubmit={submit}>
       <TextInput
         id={IDS.name}
-        label="Recording name"
+        label={t(lang, "restart.name")}
         isLabelHidden
-        placeholder="Recording name (optional)"
+        placeholder={t(lang, "restart.placeholder")}
         autoComplete="off"
         value={name}
         onChange={setName}
         width={220}
       />
-      <Button id={IDS.restart} type="submit" variant="secondary" label="Restart" isDisabled={pending} />
+      <Button
+        id={IDS.restart}
+        type="submit"
+        variant="secondary"
+        label={t(lang, "restart.button")}
+        isDisabled={pending}
+      />
     </form>
   );
 }
@@ -245,10 +295,175 @@ export interface PageProps {
   /** A Restart request is open. */
   readonly pending: boolean;
   readonly onRestart: (name: string) => void;
+  /** The words the page shows in; English when left out. It changes text only. */
+  readonly lang?: Lang;
+  readonly onLang?: (lang: Lang) => void;
+  /** The opening chat; the normal page shows once it is done, or when left out. */
+  readonly chat?: ChatProps;
+}
+
+export interface ChatProps {
+  readonly chat: Chat;
+  /** A typed name. */
+  readonly onSubmit: (text: string) => void;
+  /** A random name from topst-mini's word lists. */
+  readonly onQuick: () => void;
+  readonly onSkip: () => void;
+}
+
+function chatErrorText(lang: Lang, error: ChatError): string {
+  if (error.kind === "restart") return outcomeText(error.result, lang);
+  return t(lang, `chat.name.${error.problem}`, NAME_LIMIT);
+}
+
+const playIcon = (
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M4 2.5v11L13 8Z" fill="currentColor" />
+  </svg>
+);
+
+/** topst-mini's setup chat: greeting, a name or a quick name, then "Starting stream" until the new session is LIVE. */
+export function SessionChat({ chat, onSubmit, onQuick, onSkip, lang }: ChatProps & { lang: Lang }) {
+  const [name, setName] = useState("");
+  const naming = chat.phase === "naming";
+  const sent = chat.phase === "sending" || chat.phase === "starting" ? chat.name : null;
+  const composer = naming && (
+    <ChatComposer
+      value={name}
+      onSubmit={onSubmit}
+      input={
+        <input
+          id={CHAT_IDS.name}
+          className="sessionName"
+          autoFocus
+          type="text"
+          aria-label={t(lang, "chat.nameLabel")}
+          placeholder={t(lang, "chat.placeholder")}
+          value={name}
+          maxLength={NAME_LIMIT}
+          onChange={(e) => setName(e.target.value.slice(0, NAME_LIMIT))}
+          onKeyDown={(e) => {
+            // Enter that ends a Korean IME composition is not a send.
+            if (e.key !== "Enter" || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
+            e.preventDefault();
+            onSubmit(e.currentTarget.value);
+          }}
+        />
+      }
+    />
+  );
+  return (
+    <ChatLayout id={CHAT_IDS.chat} className="setupChat" composer={composer}>
+      <ChatMessageList align="top" aria-label={t(lang, "chat.list")}>
+        <ChatMessage sender="assistant">
+          <ChatMessageBubble group="first">{t(lang, "chat.welcome")}</ChatMessageBubble>
+          <ChatMessageBubble group="last">{t(lang, "chat.prompt")}</ChatMessageBubble>
+          {naming && (
+            <>
+              <div className="quickStart">
+                <Button
+                  id={CHAT_IDS.quickStart}
+                  variant="primary"
+                  icon={playIcon}
+                  label={t(lang, "chat.quick")}
+                  aria-describedby="quickStartHint"
+                  onClick={onQuick}
+                />
+                <small id="quickStartHint">{t(lang, "chat.quickHint")}</small>
+              </div>
+              <small>{t(lang, "chat.note")}</small>
+            </>
+          )}
+        </ChatMessage>
+        {naming && chat.error && (
+          <ChatMessage sender="assistant">
+            <p role="alert">{chatErrorText(lang, chat.error)}</p>
+          </ChatMessage>
+        )}
+        {sent !== null && (
+          <ChatMessage sender="user">
+            <ChatMessageBubble>
+              <span className="draft">{sent}</span>
+            </ChatMessageBubble>
+          </ChatMessage>
+        )}
+        {sent !== null && (
+          <ChatMessage sender="assistant">
+            <ChatMessageBubble width="min(100%, 420px)">
+              <ProgressBar id={CHAT_IDS.starting} label={t(lang, "chat.starting")} isIndeterminate />
+            </ChatMessageBubble>
+          </ChatMessage>
+        )}
+        {chat.phase !== "sending" && (
+          <ChatMessage sender="assistant">
+            <div className="quickStart">
+              <Button id={CHAT_IDS.skip} variant="secondary" label={t(lang, "chat.skip")} onClick={onSkip} />
+              <small>{t(lang, "chat.skipHint")}</small>
+            </div>
+          </ChatMessage>
+        )}
+      </ChatMessageList>
+    </ChatLayout>
+  );
+}
+
+/** The KOR/ENG switch, as in topst-mini's header. */
+function LanguageToggle({ lang, onLang }: { lang: Lang; onLang: (lang: Lang) => void }) {
+  return (
+    <SegmentedControl id={IDS.lang} label={t(lang, "lang.label")} value={lang} onChange={(v) => onLang(parseLang(v))}>
+      <SegmentedControlItem
+        value="en"
+        label="English"
+        icon={
+          <span className="languageFlag" aria-hidden="true">
+            🇺🇸
+          </span>
+        }
+      />
+      <SegmentedControlItem
+        value="ko"
+        label="한국어"
+        icon={
+          <span className="languageFlag" aria-hidden="true">
+            🇰🇷
+          </span>
+        }
+      />
+    </SegmentedControl>
+  );
 }
 
 /** The whole page from its props: no fetch, no timers but the Astryx Timer's own text. */
-export function Page({ screen, badge, recording, relayUrl, broadcast, outcome, pending, onRestart }: PageProps) {
+export function Page({
+  screen,
+  badge,
+  recording,
+  relayUrl,
+  broadcast,
+  outcome,
+  pending,
+  onRestart,
+  lang = "en",
+  onLang = () => {},
+  chat,
+}: PageProps) {
+  const setup = chat !== undefined && chat.chat.phase !== "done";
+  if (setup) {
+    return (
+      <main className="setupPage">
+        <header>
+          <div className="brand">
+            <Logo />
+            <h1>Pathfinder</h1>
+          </div>
+          <div className="actions">
+            <LanguageToggle lang={lang} onLang={onLang} />
+          </div>
+        </header>
+        <SessionChat {...chat} lang={lang} />
+      </main>
+    );
+  }
   return (
     <main>
       <header>
@@ -258,49 +473,54 @@ export function Page({ screen, badge, recording, relayUrl, broadcast, outcome, p
         </div>
         <div className="sessionSummary">
           <span id={IDS.recording} title={recording?.name ?? undefined}>
-            {recording ? `recording: ${recording.name ?? "unnamed"}` : "no recording"}
+            {recording
+              ? t(lang, "recording.named", recording.name ?? t(lang, "recording.unnamed"))
+              : t(lang, "recording.none")}
           </span>
           {recording && (
             <Timer
               key={recording.started_at}
               startTime={recording.started_at}
               format="clock"
-              aria-label="Recording time"
+              aria-label={t(lang, "recording.time")}
               color="primary"
               weight="semibold"
               size="sm"
             />
           )}
         </div>
-        <div className="actions">{screen.restart && <RestartForm pending={pending} onRestart={onRestart} />}</div>
+        <div className="actions">
+          <LanguageToggle lang={lang} onLang={onLang} />
+          {screen.restart && <RestartForm pending={pending} onRestart={onRestart} lang={lang} />}
+        </div>
       </header>
       <section className="preview">
         <figure>
           <div className="bar camBar">
-            <CameraStatus state={screen.camera} />
+            <CameraStatus state={screen.camera} lang={lang} />
             <AstryxBadge
               id={IDS.capture}
               data-state={screen.label}
               variant={CAPTURE_VARIANT[screen.label]}
-              label={screen.label}
+              label={t(lang, `capture.${screen.label}`)}
             />
           </div>
-          <Stage screen={screen} relayUrl={relayUrl} broadcast={broadcast} />
-          <TrafficLight badge={badge} />
-          <Legend screen={screen} />
+          <Stage screen={screen} relayUrl={relayUrl} broadcast={broadcast} lang={lang} />
+          <TrafficLight badge={badge} lang={lang} />
+          <Legend screen={screen} lang={lang} />
           <dl className="facts">
             <div>
-              <dt>Frame</dt>
+              <dt>{t(lang, "facts.frame")}</dt>
               <dd id={IDS.seq}>{screen.seq}</dd>
             </div>
             <div>
-              <dt>Session</dt>
+              <dt>{t(lang, "facts.session")}</dt>
               <dd id={IDS.session} className="mono">
                 {screen.session}
               </dd>
             </div>
             <div>
-              <dt>Rejects</dt>
+              <dt>{t(lang, "facts.rejects")}</dt>
               <dd id={IDS.rejects}>{screen.rejects}</dd>
             </div>
           </dl>
@@ -311,6 +531,11 @@ export function Page({ screen, badge, recording, relayUrl, broadcast, outcome, p
       </section>
     </main>
   );
+}
+
+/** An integer in [0, n) from the browser's crypto source, as topst-mini used Python's secrets. */
+function randomBelow(n: number): number {
+  return crypto.getRandomValues(new Uint32Array(1))[0]! % n;
 }
 
 async function getJson(path: string, timeoutMs: number): Promise<unknown> {
@@ -339,8 +564,19 @@ function App({ relayUrl, broadcast }: { relayUrl: string; broadcast: string }) {
   const [viewPoll, setViewPoll] = useState<ViewPoll>({ kind: "waiting" });
   const [signalPoll, setSignalPoll] = useState<SignalPoll>({ kind: "no_reply" });
   const [recording, setRecording] = useState<RecordingView>(null);
-  const [outcome, setOutcome] = useState("");
+  const [result, setResult] = useState<RestartResult | null>(null);
   const [pending, setPending] = useState(false);
+  // Shown first on every page load, as topst-mini did; Skip or a LIVE new session ends it.
+  const [chat, setChat] = useState<Chat>(CHAT_START);
+  const chatNow = useRef(chat);
+  // Remembered in this tab's localStorage, never in a cookie, so no request carries it.
+  const [lang, setLang] = useState<Lang>(() => parseLang(localStorage.getItem(LANG_KEY)));
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = t(lang, "page.title");
+    localStorage.setItem(LANG_KEY, lang);
+  }, [lang]);
 
   useEffect(() => {
     const stops = [
@@ -369,35 +605,59 @@ function App({ relayUrl, broadcast }: { relayUrl: string; broadcast: string }) {
     return () => stops.forEach((stop) => stop());
   }, []);
 
-  async function restart(name: string) {
+  /** The one Restart request, from the header form and from the chat alike. */
+  async function restart(cmd: SessionCommand): Promise<RestartResult> {
     setPending(true);
+    let outcome: RestartResult;
     try {
       const res = await fetch("/command", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(name ? { kind: "restart", name } : { kind: "restart" }),
+        body: JSON.stringify(cmd),
       });
       const body = (await res.json()) as SessionOutcome | { error: string };
-      setOutcome("kind" in body ? outcomeText(body) : `Restart failed: ${body.error}`);
+      outcome = "kind" in body ? body : { kind: "failed", error: body.error };
     } catch (e) {
-      setOutcome(`Restart failed: ${(e as Error).message}`);
+      outcome = { kind: "failed", error: (e as Error).message };
     } finally {
       setPending(false);
     }
+    setResult(outcome);
+    return outcome;
   }
 
+  function step(event: ChatEvent) {
+    const next = chatStep(chatNow.current, event);
+    chatNow.current = next.chat;
+    setChat(next.chat);
+    if (next.send) void restart(next.send).then((result) => step({ kind: "restarted", result }));
+  }
+
+  useEffect(() => step({ kind: "view", poll: viewPoll }), [viewPoll]);
+  const session = viewPoll.kind === "reply" ? viewPoll.view.session_id : null;
+
   return (
-    <Page
-      screen={render(viewPoll)}
-      // The view and signal polls re-render at least every 500 ms, so the mock light keeps counting.
-      badge={renderBadge(signalPoll, recording, Date.now())}
-      recording={recording}
-      relayUrl={relayUrl}
-      broadcast={broadcast}
-      outcome={outcome}
-      pending={pending}
-      onRestart={(name) => void restart(name)}
-    />
+    <InternationalizationProvider locale={lang === "ko" ? "ko-KR" : "en"} messages={{ "ko-KR": koKR }}>
+      <Page
+        screen={render(viewPoll, lang)}
+        // The view and signal polls re-render at least every 500 ms, so the mock light keeps counting.
+        badge={renderBadge(signalPoll, recording, Date.now(), lang)}
+        recording={recording}
+        relayUrl={relayUrl}
+        broadcast={broadcast}
+        outcome={result ? outcomeText(result, lang) : ""}
+        pending={pending}
+        onRestart={(name) => void restart(name ? { kind: "restart", name } : { kind: "restart" })}
+        lang={lang}
+        onLang={setLang}
+        chat={{
+          chat,
+          onSubmit: (text) => step({ kind: "submit", text, session }),
+          onQuick: () => step({ kind: "submit", text: quickName(lang, randomBelow), session }),
+          onSkip: () => step({ kind: "skip" }),
+        }}
+      />
+    </InternationalizationProvider>
   );
 }
 

@@ -1,5 +1,6 @@
 // ui/app.ts: the viewer page's logic (design doc › Viewer › Page). All decision logic is render(); ui/viewer.tsx paints.
-// Pure: no DOM, no fetch, no clock reads. Type imports only.
+// Pure: no DOM, no fetch, no clock reads. The words come from ./i18n.ts; lang changes text only, never a decision.
+import { t, type Lang } from "./i18n.ts";
 import type {
   HiddenReason,
   RecordingView,
@@ -40,16 +41,6 @@ export interface Screen {
   readonly rejects: string;
 }
 
-const HIDDEN_TEXT: Record<HiddenReason, string> = {
-  person: "hidden: person in view",
-  stale: "hidden: stale input",
-  missing_reply: "hidden: a board did not reply",
-  rejected: "hidden: a board reply was rejected",
-  gate_closed: "hidden: waiting for three clean pairs",
-  no_path: "hidden: no path",
-  recalibrate: "hidden: no floor reference, run python -m topst_nav calibrate",
-};
-
 const HIDDEN_TONE: Record<HiddenReason, RouteTone> = {
   person: "alert",
   stale: "alert",
@@ -70,7 +61,7 @@ const CAMERA: Record<Label, CameraState> = {
 const DASH = "-";
 
 /** The navigation part of the page. It reads the /view poll only: no traffic reading reaches it. */
-export function render(poll: ViewPoll): Screen {
+export function render(poll: ViewPoll, lang: Lang = "en"): Screen {
   if (poll.kind !== "reply") {
     const label = poll.kind === "waiting" ? "CONNECTING" : "RESTARTING";
     return {
@@ -97,13 +88,13 @@ export function render(poll: ViewPoll): Screen {
     camera: CAMERA[v.capture],
     video: v.capture === "LIVE",
     restart: true,
-    route: v.route_visible ? "shown" : HIDDEN_TEXT[v.reason],
+    route: v.route_visible ? "shown" : t(lang, `hidden.${v.reason}`),
     tone: v.route_visible ? "shown" : HIDDEN_TONE[v.reason],
     person: v.person,
     obstacles: v.obstacle_count === null ? DASH : String(v.obstacle_count),
     seq: v.seq === null ? DASH : String(v.seq),
     session: v.session_id,
-    rejects: rejects || "none",
+    rejects: rejects || t(lang, "facts.none"),
   };
 }
 
@@ -132,13 +123,13 @@ export interface Badge {
 }
 
 /** The light badge beside the video. It never feeds render(). */
-export function renderBadge(signal: SignalPoll, recording: RecordingView, nowMs: number): Badge {
+export function renderBadge(signal: SignalPoll, recording: RecordingView, nowMs: number, lang: Lang = "en"): Badge {
   if (recording?.name?.startsWith(MOCK_PREFIX)) {
     const m = mockSignal(recording.started_at, nowMs);
     const lit = m.signal === "RED" ? PHASE_SECONDS + 1 - m.seconds : m.seconds;
     return {
       colour: m.signal,
-      text: `mock ${m.signal} ${m.seconds} s`,
+      text: t(lang, "light.mock", `${t(lang, `light.${m.signal}`)} ${t(lang, "light.seconds", m.seconds)}`),
       seconds: m.seconds,
       lit,
       grey: false,
@@ -146,13 +137,13 @@ export function renderBadge(signal: SignalPoll, recording: RecordingView, nowMs:
     };
   }
   if (signal.kind === "no_reply" || signal.signal === null || !signal.signal.online) {
-    return { colour: "UNKNOWN", text: "no signal", seconds: null, lit: 0, grey: true, mock: false };
+    return { colour: "UNKNOWN", text: t(lang, "light.none"), seconds: null, lit: 0, grey: true, mock: false };
   }
   const s = signal.signal;
-  const secs = s.remaining_seconds === null ? "" : ` ${s.remaining_seconds} s`;
+  const secs = s.remaining_seconds === null ? "" : ` ${t(lang, "light.seconds", s.remaining_seconds)}`;
   return {
     colour: s.signal,
-    text: `${s.signal}${secs}`,
+    text: `${t(lang, `light.${s.signal}`)}${secs}`,
     seconds: s.remaining_seconds,
     lit: 0,
     grey: false,
@@ -160,12 +151,11 @@ export function renderBadge(signal: SignalPoll, recording: RecordingView, nowMs:
   };
 }
 
-export function outcomeText(outcome: SessionOutcome): string {
-  if (outcome.kind === "ok") {
-    const name = outcome.session.name ?? "unnamed";
-    return `Restarted; recording "${name}" opened`;
-  }
-  return outcome.reason === "RESTARTING"
-    ? "Pi160 is restarting and did not answer; nothing changed"
-    : "Refused: this page is not the viewer's origin";
+/** What the last Restart came to: Pi160's answer, or the error that kept one from arriving. */
+export type RestartResult = SessionOutcome | { readonly kind: "failed"; readonly error: string };
+
+export function outcomeText(outcome: RestartResult, lang: Lang = "en"): string {
+  if (outcome.kind === "ok") return t(lang, "restart.ok", outcome.session.name ?? t(lang, "recording.unnamed"));
+  if (outcome.kind === "failed") return t(lang, "restart.failed", outcome.error);
+  return t(lang, outcome.reason === "RESTARTING" ? "restart.restarting" : "restart.bad_origin");
 }

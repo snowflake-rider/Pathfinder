@@ -86,6 +86,55 @@ small {
 .restart {
   gap: 8px;
 }
+.setupPage {
+  --inset: 24px;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-width: none;
+  padding: var(--inset);
+}
+.setupPage header {
+  flex-shrink: 0;
+  margin-bottom: var(--inset);
+}
+.setupChat {
+  flex: 1;
+  min-height: 0;
+  background: var(--surface);
+  border-radius: 18px;
+  padding: calc(var(--inset) - 12px);
+}
+.quickStart {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-block: 12px 4px;
+  gap: 12px;
+}
+.sessionName {
+  min-width: 0;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  outline: none;
+}
+.sessionName::placeholder {
+  color: var(--muted);
+}
+.draft {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.languageFlag {
+  margin-inline-end: 2px;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 18px;
+  line-height: 1;
+}
 .preview {
   width: min(100%, clamp(560px, 88dvh - 264px, 760px));
   margin-inline: auto;
@@ -279,6 +328,9 @@ moq-watch canvas {
 @media (max-width: 760px) {
   main {
     padding: 15px;
+  }
+  .setupPage {
+    --inset: 15px;
   }
   header {
     margin-bottom: 14px;
