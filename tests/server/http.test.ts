@@ -51,15 +51,29 @@ const post = (body: unknown, origin: string | null = base) =>
 describe("page host", () => {
   test("serves the page, its script and its style on its own origin", async () => {
     const html = await (await fetch(`${base}/`)).text();
-    expect(html).toContain('<script type="module" src="/app.js">');
-    expect(html).toContain('<moq-watch url="https://relay.test/anon" name="topst/bev">');
+    expect(html).toContain('<script defer src="/app.js">');
+    expect(html).toContain('data-relay-url="https://relay.test/anon" data-broadcast="topst/bev"');
     const js = await fetch(`${base}/app.js`);
     expect(js.headers.get("content-type")).toContain("javascript");
     const code = await js.text();
-    expect(code).toContain("function render(");
+    expect(code).toContain("hidden: person in view");
     expect(code).not.toMatch(/^\s*import\s/m);
-    expect((await fetch(`${base}/style.css`)).status).toBe(200);
+    expect(code).not.toContain("process.env.NODE_ENV");
+    const style = await fetch(`${base}/style.css`);
+    expect(style.headers.get("content-type")).toContain("text/css");
+    const css = await style.text();
+    expect(css).toContain("@layer");
+    expect(css).toContain(".mockLight");
     expect((await fetch(`${base}/nope`)).status).toBe(404);
+  });
+
+  test("the script carries a licence notice for every package it bundles", async () => {
+    const code = await (await fetch(`${base}/app.js`)).text();
+    const notices = code.slice(code.indexOf("/*! Third-party notices"));
+    for (const pkg of ["@astryxdesign/core", "@stylexjs/stylex", "react", "react-dom", "scheduler"]) {
+      expect(notices).toContain(`\n${pkg}\n`);
+    }
+    expect(notices).toContain("MIT License");
   });
 
   test("is bound to loopback on the port it was given", () => {

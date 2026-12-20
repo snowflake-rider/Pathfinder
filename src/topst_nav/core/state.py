@@ -179,7 +179,7 @@ class HiddenReason(Enum):
     REJECTED = "rejected"
     GATE_CLOSED = "gate_closed"
     NO_PATH = "no_path"
-    RECALIBRATE = "recalibrate"  # D3-G rejected the frame with NO_REFERENCE: run `topst calibrate`
+    RECALIBRATE = "recalibrate"  # D3-G rejected the frame with NO_REFERENCE: run `python -m topst_nav calibrate`
 
 
 @dataclass(frozen=True)

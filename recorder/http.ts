@@ -1,7 +1,8 @@
 // recorder/http.ts: the Bun page host (design doc › Viewer › Routes, Page host).
-// Serves ui/, proxies GET /view and POST /command to Pi160, answers GET /signal and GET /recording.
+// Serves ui/ (built by bundle.ts), proxies GET /view and POST /command to Pi160, answers GET /signal and GET /recording.
 import { join } from "node:path";
 import type { Server } from "bun";
+import { bundleScript, bundleStyle } from "./bundle.ts";
 import type {
   ConsumerLine,
   SessionApi,
@@ -72,7 +73,7 @@ export interface ServerOptions {
   piUrl: string;
   session: SessionApi;
   signals: SignalBook;
-  /** The folder holding index.html, app.ts and style.css. */
+  /** The folder holding index.html, viewer.tsx, app.ts and style.css. */
   uiDir: string;
   hostname?: string;
   port?: number;
@@ -92,7 +93,6 @@ export function startServer(opts: ServerOptions): Server<undefined> {
   const now = opts.now ?? Date.now;
   const log = opts.log ?? ((m: string) => console.error(m));
   const viewTimeoutMs = opts.viewTimeoutMs ?? 1000;
-  const transpiler = new Bun.Transpiler({ loader: "ts" });
   let lastBindError = "";
 
   async function page(): Promise<Response> {
@@ -102,9 +102,14 @@ export function startServer(opts: ServerOptions): Server<undefined> {
     return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", ...noStore } });
   }
 
-  async function script(): Promise<Response> {
-    const js = transpiler.transformSync(await Bun.file(join(opts.uiDir, "app.ts")).text());
-    return new Response(js, { headers: { "content-type": "text/javascript; charset=utf-8", ...noStore } });
+  /** Built from ui/ on each request (about 20 ms), so the page always matches the source and bun.lock. */
+  async function asset(build: (uiDir: string) => Promise<string>, type: string): Promise<Response> {
+    try {
+      return new Response(await build(opts.uiDir), { headers: { "content-type": `${type}; charset=utf-8`, ...noStore } });
+    } catch (e) {
+      log(`page build failed: ${(e as Error).message}`);
+      return json(500, { error: "page_build_failed" });
+    }
   }
 
   /** Any reply but a valid ViewState is no reply: the page shows RESTARTING. Binding comes first, so a
@@ -162,9 +167,9 @@ export function startServer(opts: ServerOptions): Server<undefined> {
         case "GET /":
           return page();
         case "GET /app.js":
-          return script();
+          return asset(bundleScript, "text/javascript");
         case "GET /style.css":
-          return new Response(Bun.file(join(opts.uiDir, "style.css")), { headers: noStore });
+          return asset(bundleStyle, "text/css");
         case "GET /view":
           return view();
         case "POST /command":

@@ -1,138 +1,315 @@
+/* ui/style.css: the page layer on top of Astryx's reset, components and neutral theme (recorder/bundle.ts
+   serves them first). Ported from topst-mini grid-navigation/ui/viewer.css. */
 :root {
-  color-scheme: light dark;
-  --bg: #f6f6f4;
-  --fg: #1c1c1a;
-  --muted: #6b6b66;
-  --line: #d8d8d2;
-  --red: #c8322b;
-  --green: #2f8a3c;
-  --grey: #9a9a94;
-  font: 15px/1.4 system-ui, sans-serif;
+  color-scheme: dark;
+  --ink: var(--color-text-primary);
+  --muted: var(--color-text-secondary);
+  --line: var(--color-border);
+  --surface: var(--color-background-surface);
+  --sky: var(--color-text-blue);
+  --gold: var(--color-text-warning);
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #161615;
-    --fg: #ececea;
-    --muted: #9a9a94;
-    --line: #34342f;
-  }
+* {
+  box-sizing: border-box;
 }
-
+[hidden] {
+  display: none !important;
+}
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--fg);
+  background: var(--color-background-body);
+  color: var(--ink);
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
 }
-
+main {
+  max-width: 1150px;
+  margin: auto;
+  padding: 22px 24px 36px;
+}
 header {
   display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+  padding-bottom: 18px;
   border-bottom: 1px solid var(--line);
 }
-
-h1 {
+.brand,
+.bar,
+.actions,
+.sessionSummary,
+.restart,
+.feed {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand svg {
+  width: 36px;
+  color: var(--sky);
+}
+h1,
+p,
+figure,
+dl,
+dd {
   margin: 0;
-  font-size: 1.1rem;
-  font-weight: 500;
 }
-
-.capture {
-  font-weight: 500;
-  letter-spacing: 0.04em;
+h1 {
+  letter-spacing: -0.045em;
+  font-size: 23px;
 }
-.capture[data-state="LIVE"] { color: var(--green); }
-.capture[data-state="RESTARTING"] { color: var(--red); }
-.capture[data-state="STARTING"],
-.capture[data-state="CONNECTING"] { color: var(--muted); }
-
-/* The light badge sits beside the video, never over it. */
-main {
+small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.sessionSummary {
+  min-width: 0;
+  flex: 1 1 115px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.sessionSummary > span {
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sessionSummary time {
+  flex: none;
+}
+.restart {
+  gap: 8px;
+}
+.preview {
+  width: min(100%, clamp(560px, 88dvh - 264px, 760px));
+  margin-inline: auto;
   display: grid;
-  grid-template-columns: minmax(0, 640px) minmax(16rem, 1fr);
-  gap: 1rem;
-  padding: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
 }
-
-@media (max-width: 900px) {
-  main { grid-template-columns: 1fr; }
+figure {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface);
 }
-
-.stage {
-  aspect-ratio: 4 / 3;
-  background: #000;
+.bar {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.camBar,
+figcaption {
+  gap: 12px;
+  padding: 12px 16px;
+  flex-wrap: wrap;
+}
+figcaption {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--line);
+}
+.routeBadge {
+  margin-inline-start: auto;
+}
+.image {
+  position: relative;
+  aspect-ratio: 4/3;
   display: grid;
   place-items: center;
+  background: #101419;
 }
-
-.stage > div, moq-watch, moq-watch canvas {
+.video,
+moq-watch,
+moq-watch canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
 }
-
-[hidden] { display: none !important; }
-
-.no-video {
-  color: #8a8a84;
-  margin: 0;
-}
-
-.light {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-}
-.light .dot {
-  width: 0.8rem;
-  height: 0.8rem;
-  border-radius: 50%;
-  background: var(--grey);
-}
-.light[data-colour="RED"] .dot { background: var(--red); }
-.light[data-colour="GREEN"] .dot { background: var(--green); }
-.light.grey { color: var(--muted); }
-.light.grey .dot { background: var(--grey); }
-
-.facts {
+.empty {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.25rem 1rem;
-  margin: 1rem 0;
-}
-.facts dt { color: var(--muted); }
-.facts dd { margin: 0; overflow-wrap: anywhere; }
-.mono { font-family: ui-monospace, monospace; font-size: 0.85rem; }
-
-.restart {
-  display: flex;
-  gap: 0.5rem;
-}
-.restart input {
-  flex: 1;
-  min-width: 0;
-  padding: 0.4rem 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: transparent;
-  color: inherit;
-}
-.restart button {
-  padding: 0.4rem 1rem;
-  border: 1px solid var(--fg);
-  border-radius: 4px;
-  background: var(--fg);
-  color: var(--bg);
-  cursor: pointer;
-}
-.restart button:disabled { opacity: 0.5; cursor: default; }
-
-.outcome, .recording {
+  gap: 2px;
   color: var(--muted);
-  font-size: 0.9rem;
+  text-align: center;
+}
+.feed {
+  gap: 10px;
+}
+.feedLabel {
+  display: grid;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.feedLabel span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.mockLight {
+  --lit: #abb3bf;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.mockLight.red {
+  --lit: #ff777b;
+}
+.mockLight.green {
+  --lit: #70edac;
+}
+.mockLight.grey {
+  --lit: var(--muted);
+}
+.mockTitle {
+  display: grid;
+  white-space: nowrap;
+  line-height: 1.4;
+  font-size: 14px;
+  margin-right: auto;
+}
+.mockLight strong {
+  text-align: right;
+  white-space: nowrap;
+  color: var(--lit);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  min-width: 100px;
+}
+.lights {
+  display: flex;
+  padding: 7px;
+  gap: 7px;
+  border: 1px solid #414959;
+  border-radius: 32px;
+  background: #11151a;
+}
+.lights i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #323943;
+}
+.mockLight.red .lights i:first-child,
+.mockLight.green .lights i:last-child {
+  background: var(--lit);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--lit) 50%, transparent);
+}
+.countdown {
+  display: flex;
+  align-items: center;
+  color: var(--lit);
+  gap: 5px;
+}
+.countdown i {
+  display: block;
+  border-radius: 50%;
+  width: 12px;
+  height: 12px;
+  background: #535355;
+}
+.countdown i:nth-child(6) {
+  margin-left: 5px;
+}
+.countdown .lit {
+  background: currentColor;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.facts > div {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.facts dt {
+  color: var(--muted);
+}
+.facts dd {
+  overflow-wrap: anywhere;
+}
+.mono {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+.notice {
+  min-height: 1.5em;
+  padding: 0 4px;
+  color: var(--gold);
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  header {
+    gap: 12px;
+  }
+  .sessionSummary {
+    justify-content: flex-end;
+  }
+  .actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .preview {
+    gap: 12px;
+  }
+  figcaption {
+    padding: 10px 12px;
+  }
+  .camBar {
+    padding: 10px 14px;
+  }
+}
+@media (max-width: 760px) {
+  main {
+    padding: 15px;
+  }
+  header {
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: 20px;
+  }
+  .brand svg {
+    width: 30px;
+  }
+}
+@media (max-width: 560px) {
+  figcaption {
+    gap: 6px;
+  }
+  .routeBadge {
+    margin-inline-start: 0;
+  }
+  .mockLight {
+    gap: 8px;
+    padding: 10px;
+  }
+  .countdown {
+    display: none;
+  }
+  .mockLight strong {
+    min-width: auto;
+    font-size: 14px;
+  }
+  .feedLabel,
+  .feedLabel span {
+    font-size: 12px;
+  }
 }

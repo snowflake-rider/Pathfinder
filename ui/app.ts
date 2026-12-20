@@ -1,5 +1,5 @@
-// ui/app.ts: the viewer page (design doc › Viewer › Page). All decision logic is render(); the rest paints.
-// Type imports only: Bun transpiles this file for the browser and erases them.
+// ui/app.ts: the viewer page's logic (design doc › Viewer › Page). All decision logic is render(); ui/viewer.tsx paints.
+// Pure: no DOM, no fetch, no clock reads. Type imports only.
 import type {
   HiddenReason,
   RecordingView,
@@ -15,18 +15,24 @@ export const RECORDING_POLL_MS = 1000;
 
 /** The newest /view poll, as the tab knows it. A reloaded tab starts at "waiting". */
 export type ViewPoll =
-  | { readonly kind: "waiting" }
-  | { readonly kind: "reply"; readonly view: ViewState }
-  | { readonly kind: "no_reply" };
+  { readonly kind: "waiting" } | { readonly kind: "reply"; readonly view: ViewState } | { readonly kind: "no_reply" };
+
+export type Label = "CONNECTING" | "STARTING" | "LIVE" | "RESTARTING";
+/** The BEV-CAM status dot beside the camera name. */
+export type CameraState = "online" | "connecting" | "offline";
+/** How the route badge reads: green while the route shows, amber when a person or a fault hides it, plain while it waits. */
+export type RouteTone = "shown" | "alert" | "waiting";
 
 export interface Screen {
   /** STARTING or LIVE from the reply; RESTARTING (the page's own label) while polls get no reply. */
-  readonly label: "CONNECTING" | "STARTING" | "LIVE" | "RESTARTING";
+  readonly label: Label;
+  readonly camera: CameraState;
   /** The video shows only when the newest poll got a reply that says LIVE. */
   readonly video: boolean;
   /** Restart is offered whenever the tab has a reply, in every capture state. */
   readonly restart: boolean;
   readonly route: string;
+  readonly tone: RouteTone;
   readonly person: string;
   readonly obstacles: string;
   readonly seq: string;
@@ -41,7 +47,24 @@ const HIDDEN_TEXT: Record<HiddenReason, string> = {
   rejected: "hidden: a board reply was rejected",
   gate_closed: "hidden: waiting for three clean pairs",
   no_path: "hidden: no path",
-  recalibrate: "hidden: no floor reference, run topst calibrate",
+  recalibrate: "hidden: no floor reference, run python -m topst_nav calibrate",
+};
+
+const HIDDEN_TONE: Record<HiddenReason, RouteTone> = {
+  person: "alert",
+  stale: "alert",
+  missing_reply: "alert",
+  rejected: "alert",
+  recalibrate: "alert",
+  gate_closed: "waiting",
+  no_path: "waiting",
+};
+
+const CAMERA: Record<Label, CameraState> = {
+  CONNECTING: "connecting",
+  STARTING: "connecting",
+  LIVE: "online",
+  RESTARTING: "offline",
 };
 
 const DASH = "-";
@@ -49,11 +72,14 @@ const DASH = "-";
 /** The navigation part of the page. It reads the /view poll only: no traffic reading reaches it. */
 export function render(poll: ViewPoll): Screen {
   if (poll.kind !== "reply") {
+    const label = poll.kind === "waiting" ? "CONNECTING" : "RESTARTING";
     return {
-      label: poll.kind === "waiting" ? "CONNECTING" : "RESTARTING",
+      label,
+      camera: CAMERA[label],
       video: false,
       restart: false,
       route: DASH,
+      tone: "waiting",
       person: DASH,
       obstacles: DASH,
       seq: DASH,
@@ -68,9 +94,11 @@ export function render(poll: ViewPoll): Screen {
     .join(", ");
   return {
     label: v.capture,
+    camera: CAMERA[v.capture],
     video: v.capture === "LIVE",
     restart: true,
     route: v.route_visible ? "shown" : HIDDEN_TEXT[v.reason],
+    tone: v.route_visible ? "shown" : HIDDEN_TONE[v.reason],
     person: v.person,
     obstacles: v.obstacle_count === null ? DASH : String(v.obstacle_count),
     seq: v.seq === null ? DASH : String(v.seq),
@@ -94,6 +122,10 @@ export type SignalPoll = { readonly kind: "reply"; readonly signal: SignalView }
 export interface Badge {
   readonly colour: SignalColour;
   readonly text: string;
+  /** Seconds left in the phase, when the reading or the mock cycle has them. */
+  readonly seconds: number | null;
+  /** Countdown dots lit out of PHASE_SECONDS: the mock cycle only, 0 otherwise (topst-mini ui/traffic.js litDots). */
+  readonly lit: number;
   /** Greyed ("no signal") while the light is offline or unknown to Bun. */
   readonly grey: boolean;
   readonly mock: boolean;
@@ -103,14 +135,29 @@ export interface Badge {
 export function renderBadge(signal: SignalPoll, recording: RecordingView, nowMs: number): Badge {
   if (recording?.name?.startsWith(MOCK_PREFIX)) {
     const m = mockSignal(recording.started_at, nowMs);
-    return { colour: m.signal, text: `mock ${m.signal} ${m.seconds} s`, grey: false, mock: true };
+    const lit = m.signal === "RED" ? PHASE_SECONDS + 1 - m.seconds : m.seconds;
+    return {
+      colour: m.signal,
+      text: `mock ${m.signal} ${m.seconds} s`,
+      seconds: m.seconds,
+      lit,
+      grey: false,
+      mock: true,
+    };
   }
   if (signal.kind === "no_reply" || signal.signal === null || !signal.signal.online) {
-    return { colour: "UNKNOWN", text: "no signal", grey: true, mock: false };
+    return { colour: "UNKNOWN", text: "no signal", seconds: null, lit: 0, grey: true, mock: false };
   }
   const s = signal.signal;
   const secs = s.remaining_seconds === null ? "" : ` ${s.remaining_seconds} s`;
-  return { colour: s.signal, text: `${s.signal}${secs}`, grey: false, mock: false };
+  return {
+    colour: s.signal,
+    text: `${s.signal}${secs}`,
+    seconds: s.remaining_seconds,
+    lit: 0,
+    grey: false,
+    mock: false,
+  };
 }
 
 export function outcomeText(outcome: SessionOutcome): string {
@@ -122,115 +169,3 @@ export function outcomeText(outcome: SessionOutcome): string {
     ? "Pi160 is restarting and did not answer; nothing changed"
     : "Refused: this page is not the viewer's origin";
 }
-
-/** Element ids this page paints; tests/ui checks that index.html has each one. */
-export const IDS = {
-  capture: "capture",
-  video: "video",
-  noVideo: "no-video",
-  route: "route",
-  person: "person",
-  obstacles: "obstacles",
-  seq: "seq",
-  session: "session",
-  rejects: "rejects",
-  restartForm: "restart-form",
-  name: "name",
-  restart: "restart",
-  outcome: "outcome",
-  light: "light",
-  lightText: "light-text",
-  recording: "recording",
-} as const;
-
-async function getJson(path: string, timeoutMs: number): Promise<unknown> {
-  const res = await fetch(path, { cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
-  if (res.status !== 200) throw new Error(`${path}: HTTP ${res.status}`);
-  return res.json();
-}
-
-/** Runs a poll with one request open at a time, starting every periodMs at most. */
-function every(periodMs: number, poll: () => Promise<void>) {
-  const tick = async () => {
-    const started = Date.now();
-    await poll();
-    setTimeout(tick, Math.max(0, periodMs - (Date.now() - started)));
-  };
-  void tick();
-}
-
-function boot(doc: Document) {
-  const el = <T extends HTMLElement = HTMLElement>(id: string) => doc.getElementById(id) as T;
-  let viewPoll: ViewPoll = { kind: "waiting" };
-  let signalPoll: SignalPoll = { kind: "no_reply" };
-  let recording: RecordingView = null;
-
-  const paint = () => {
-    const s = render(viewPoll);
-    el(IDS.capture).textContent = s.label;
-    el(IDS.capture).dataset.state = s.label;
-    el(IDS.video).hidden = !s.video;
-    el(IDS.noVideo).hidden = s.video;
-    el(IDS.restartForm).hidden = !s.restart;
-    el(IDS.route).textContent = s.route;
-    el(IDS.person).textContent = s.person;
-    el(IDS.obstacles).textContent = s.obstacles;
-    el(IDS.seq).textContent = s.seq;
-    el(IDS.session).textContent = s.session;
-    el(IDS.rejects).textContent = s.rejects;
-
-    const b = renderBadge(signalPoll, recording, Date.now());
-    el(IDS.light).dataset.colour = b.colour;
-    el(IDS.light).classList.toggle("grey", b.grey);
-    el(IDS.lightText).textContent = b.text;
-    el(IDS.recording).textContent = recording ? `recording: ${recording.name ?? "unnamed"}` : "no recording";
-  };
-
-  every(VIEW_POLL_MS, async () => {
-    try {
-      viewPoll = { kind: "reply", view: (await getJson("/view", 2000)) as ViewState };
-    } catch {
-      viewPoll = { kind: "no_reply" };
-    }
-    paint();
-  });
-  every(SIGNAL_POLL_MS, async () => {
-    try {
-      signalPoll = { kind: "reply", signal: (await getJson("/signal", 2000)) as SignalView };
-    } catch {
-      signalPoll = { kind: "no_reply" };
-    }
-    paint();
-  });
-  every(RECORDING_POLL_MS, async () => {
-    try {
-      recording = (await getJson("/recording", 2000)) as RecordingView;
-    } catch {
-      // keep the last known recording; the badge still counts from it
-    }
-    paint();
-  });
-
-  el<HTMLFormElement>(IDS.restartForm).addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const button = el<HTMLButtonElement>(IDS.restart);
-    const name = el<HTMLInputElement>(IDS.name).value.trim();
-    button.disabled = true;
-    try {
-      const res = await fetch("/command", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(name ? { kind: "restart", name } : { kind: "restart" }),
-      });
-      const body = (await res.json()) as SessionOutcome | { error: string };
-      el(IDS.outcome).textContent = "kind" in body ? outcomeText(body) : `Restart failed: ${body.error}`;
-    } catch (e) {
-      el(IDS.outcome).textContent = `Restart failed: ${(e as Error).message}`;
-    } finally {
-      button.disabled = false;
-    }
-  });
-  paint();
-}
-
-if (typeof document !== "undefined") boot(document);

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync } from "node:fs";
 import type { SignalView, ViewState } from "../../recorder/contracts.ts";
-import { IDS, mockSignal, outcomeText, render, renderBadge, type SignalPoll } from "../../ui/app.ts";
+import { mockSignal, outcomeText, render, renderBadge, type SignalPoll } from "../../ui/app.ts";
 
 const fixture = async (name: string): Promise<ViewState> =>
   Bun.file(new URL(`../fixtures/view/${name}.json`, import.meta.url)).json();
@@ -37,8 +37,23 @@ describe("render(view)", () => {
     const live = render(reply(await fixture("live_ready")));
     expect(live).toMatchObject({ route: "shown", obstacles: "2", seq: "42", rejects: "CRC_MISMATCH 1" });
     expect(render(reply(await fixture("person"))).route).toContain("person");
-    expect(render(reply(await fixture("recalibrate"))).route).toContain("topst calibrate");
+    expect(render(reply(await fixture("recalibrate"))).route).toContain("python -m topst_nav calibrate");
     expect(render(reply(await fixture("starting")))).toMatchObject({ seq: "-", obstacles: "-", rejects: "none" });
+  });
+
+  test("the route badge tone: shown, an alert for a person or a fault, plain while the gate waits", async () => {
+    expect(render(reply(await fixture("live_ready"))).tone).toBe("shown");
+    expect(render(reply(await fixture("person"))).tone).toBe("alert");
+    expect(render(reply(await fixture("recalibrate"))).tone).toBe("alert");
+    expect(render(reply(await fixture("starting"))).tone).toBe("waiting");
+    expect(render({ kind: "no_reply" }).tone).toBe("waiting");
+  });
+
+  test("the BEV-CAM dot is online only for LIVE and offline while polls get no reply", async () => {
+    expect(render(reply(await fixture("live_ready"))).camera).toBe("online");
+    expect(render(reply(await fixture("starting"))).camera).toBe("connecting");
+    expect(render({ kind: "waiting" }).camera).toBe("connecting");
+    expect(render({ kind: "no_reply" }).camera).toBe("offline");
   });
 
   test("the session shown is the reply's session", async () => {
@@ -50,16 +65,35 @@ describe("render(view)", () => {
 describe("light badge", () => {
   const signal = (s: Partial<NonNullable<SignalView>>): SignalPoll => ({
     kind: "reply",
-    signal: { node_id: "hh-01", signal: "RED", remaining_seconds: 4, confidence: 0.9, received_at_ms: 0, online: true, ...s },
+    signal: {
+      node_id: "hh-01",
+      signal: "RED",
+      remaining_seconds: 4,
+      confidence: 0.9,
+      received_at_ms: 0,
+      online: true,
+      ...s,
+    },
   });
 
   test("shows the colour and remaining seconds of the latest reading", () => {
-    expect(renderBadge(signal({}), null, 0)).toEqual({ colour: "RED", text: "RED 4 s", grey: false, mock: false });
+    expect(renderBadge(signal({}), null, 0)).toEqual({
+      colour: "RED",
+      text: "RED 4 s",
+      seconds: 4,
+      lit: 0,
+      grey: false,
+      mock: false,
+    });
     expect(renderBadge(signal({ signal: "GREEN", remaining_seconds: null }), null, 0).text).toBe("GREEN");
   });
 
   test("greys out while offline (2 s of silence), before the first reading, and when /signal does not answer", () => {
-    for (const poll of [signal({ online: false }), { kind: "reply", signal: null } as const, { kind: "no_reply" } as const]) {
+    for (const poll of [
+      signal({ online: false }),
+      { kind: "reply", signal: null } as const,
+      { kind: "no_reply" } as const,
+    ]) {
       expect(renderBadge(poll, null, 0)).toMatchObject({ grey: true, text: "no signal" });
     }
   });
@@ -69,6 +103,8 @@ describe("light badge", () => {
     expect(renderBadge(signal({ online: false }), rec, 1_000_000)).toEqual({
       colour: "RED",
       text: "mock RED 10 s",
+      seconds: 10,
+      lit: 1,
       grey: false,
       mock: true,
     });
@@ -77,6 +113,13 @@ describe("light badge", () => {
     expect(mockSignal(rec.started_at, rec.started_at + 19_000)).toEqual({ signal: "GREEN", seconds: 1 });
     expect(mockSignal(rec.started_at, rec.started_at + 20_000)).toEqual({ signal: "RED", seconds: 10 });
     expect(mockSignal(rec.started_at, rec.started_at - 5_000)).toEqual({ signal: "RED", seconds: 10 });
+  });
+
+  test("the mock countdown lights one more dot each red second and one fewer each green second", () => {
+    const rec = { name: "MOCK · lap 1", started_at: 0 };
+    const lit = (ms: number) => renderBadge({ kind: "no_reply" }, rec, ms).lit;
+    expect([0, 1_000, 9_000].map(lit)).toEqual([1, 2, 10]);
+    expect([10_000, 11_000, 19_000].map(lit)).toEqual([10, 9, 1]);
   });
 
   test("a recording that is not MOCK · uses /signal", () => {
@@ -89,21 +132,9 @@ describe("traffic light never affects the navigation display", () => {
   test("render takes the /view poll alone", () => {
     expect(render.length).toBe(1);
   });
-
-  test("the badge sits beside the video, never inside it", async () => {
-    const html = await Bun.file(new URL("../../ui/index.html", import.meta.url)).text();
-    const video = html.slice(html.indexOf('id="video"'), html.indexOf("</section>"));
-    expect(video).not.toContain('id="light"');
-    expect(html).toContain('id="light"');
-  });
 });
 
 describe("page wiring", () => {
-  test("index.html has every element app.ts paints", async () => {
-    const html = await Bun.file(new URL("../../ui/index.html", import.meta.url)).text();
-    for (const id of Object.values(IDS)) expect(html).toContain(`id="${id}"`);
-  });
-
   test("outcomes read as text", () => {
     expect(outcomeText({ kind: "ok", session: { id: "x", name: "run 1", started_at: 0 } })).toContain("run 1");
     expect(outcomeText({ kind: "rejected", reason: "RESTARTING" })).toContain("restarting");
@@ -113,7 +144,7 @@ describe("page wiring", () => {
   test("BEV-CAM only: no page or server code opens a local camera", async () => {
     const files = [
       ...readdirSync(new URL("../../ui", import.meta.url)).map((f) => new URL(`../../ui/${f}`, import.meta.url)),
-      ...["session.ts", "http.ts", "main.ts"].map((f) => new URL(`../../recorder/${f}`, import.meta.url)),
+      ...["session.ts", "http.ts", "main.ts", "bundle.ts"].map((f) => new URL(`../../recorder/${f}`, import.meta.url)),
     ];
     for (const f of files) {
       const text = await Bun.file(f).text();
