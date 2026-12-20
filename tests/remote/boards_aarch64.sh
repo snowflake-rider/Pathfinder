@@ -140,7 +140,8 @@ make -C repo/boards/aig CC=gcc JPEG_PREFIX="$JPEG_PREFIX" test 2>&1 | grep -E '^
 echo "== python venv"
 UV=~/.local/bin/uv
 [ -x .venv/bin/python ] || "$UV" venv -q --python /usr/bin/python3 .venv
-PINS=$(grep -hE '^(numpy|opencv-python-headless|pytest|hypothesis)==' repo/requirements.txt repo/requirements-dev.txt)
+# requirements-dev.txt is uv export of the whole lock, so it holds every pin once.
+PINS=$(grep -hE '^(numpy|opencv-python-headless|pytest|hypothesis)==' repo/requirements-dev.txt)
 # shellcheck disable=SC2086
 "$UV" pip install -q --python .venv/bin/python --offline $PINS 2>/dev/null ||
     "$UV" pip install -q --python .venv/bin/python $PINS

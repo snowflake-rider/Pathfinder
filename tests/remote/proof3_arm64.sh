@@ -3,9 +3,10 @@
 # Run from the Mac at the repo root: bash tests/remote/proof3_arm64.sh. Exits non-zero on the first failure.
 #
 # 1. Copies the working tree (git ls-files, so no .venv, node_modules, .git or build output) to a fresh
-#    $PROOF3_REMOTE_DIR/repo on $PROOF3_HOST, builds Pi160's venv the way the doc says
-#    (uv venv --python 3.13 .venv; uv pip install -r requirements.txt -r requirements-dev.txt),
-#    reports wheel vs source builds, runs uv run --locked pytest -q, and runs the replay flows end to end.
+#    $PROOF3_REMOTE_DIR/repo on $PROOF3_HOST, builds Pi160's venv the way docs/pi160-service.md › 설치 says
+#    (uv sync --locked --no-dev --python 3.13: exactly uv.lock, plus topst_nav itself), reports wheel vs source
+#    builds, checks the unit's own command runs from that venv before any uv run, runs uv run --locked pytest -q,
+#    and runs the replay flows end to end.
 # 2. Runs moq-relay 0.22.0 on this Mac's Tailscale address (built once with cargo into $PROOF3_SCRATCH),
 #    publishes from the remote with the repo's own io/video.py (replay --video), and has a subscriber on the
 #    remote count the frames that came back through the relay for at least $PROOF3_PUBLISH_S seconds.
@@ -63,9 +64,9 @@ echo "copied $(wc -l < "$FILES" | tr -d ' ') files"; rm -f "$FILES"
 # failing pytest or verify.sh through tee): uv on PATH, a cache inside the proof folder, and never a downloaded Python.
 PRELUDE="set -euo pipefail; export PATH=\"\$HOME/.local/bin:\$PATH\" UV_CACHE_DIR=\"\$HOME/$REMOTE_DIR/uv-cache\" UV_PYTHON_DOWNLOADS=never; cd \"\$HOME/$REMOTE_DIR/repo\""
 
-# ---- 1b. Pi160's venv, as the doc's Toolchain row gives it
-say "venv: uv venv --python 3.13 .venv; uv pip install -r requirements.txt -r requirements-dev.txt"
-"${SSH[@]}" "$PRELUDE; uv venv --python 3.13 .venv 2>&1; uv pip install -r requirements.txt -r requirements-dev.txt 2>&1 | tee ../logs/install.log" \
+# ---- 1b. Pi160's venv, as docs/pi160-service.md › 설치 gives it
+say "venv: uv sync --locked --no-dev --python 3.13"
+"${SSH[@]}" "$PRELUDE; uv sync --locked --no-dev --python 3.13 2>&1 | tee ../logs/install.log" \
   || die "venv install failed"
 
 say "installed distributions (wheel tag: manylinux/musllinux/any = binary wheel from PyPI, linux_aarch64 = built here)"
@@ -82,9 +83,12 @@ for d in sorted(md.distributions(), key=lambda d: d.metadata['Name'].lower()):
         built.append(d.metadata['Name'])
     print(f\"  {d.metadata['Name']:<24} {d.version:<12} {'SOURCE BUILD' if local else 'wheel':<12} {','.join(tags)}  [{gen}]\")
 print('built from source:', ', '.join(built) or 'none')
-import numpy, cv2, google.protobuf, moq
-print(f'imports ok: numpy {numpy.__version__}, cv2 {cv2.__version__}, protobuf {google.protobuf.__version__}, moq-rs {md.version(\"moq-rs\")}, moq-ffi {md.version(\"moq-ffi\")}')
+import numpy, cv2, google.protobuf, moq, topst_nav
+print(f'imports ok: numpy {numpy.__version__}, cv2 {cv2.__version__}, protobuf {google.protobuf.__version__}, moq-rs {md.version(\"moq-rs\")}, moq-ffi {md.version(\"moq-ffi\")}, topst_nav from {topst_nav.__file__}')
 PY" || die "venv inspection failed"
+# The unit's ExecStart form, straight from the venv: no uv run, so nothing re-syncs before it.
+"${SSH[@]}" "$PRELUDE; .venv/bin/python -I -m topst_nav --help >/dev/null && echo 'python -I -m topst_nav: ok from .venv'" \
+  || die "topst_nav is not installed in .venv"
 "${SSH[@]}" "grep -E '^ *Built ' \"\$HOME/$REMOTE_DIR/logs/install.log\" || echo 'uv log: no Built lines (nothing built from an sdist)'"
 
 # ---- 1c. full Python suite on aarch64

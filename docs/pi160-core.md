@@ -12,7 +12,7 @@ Pi160은 모든 주행 판단을 내리고, 그 판단은 순수한 core의 `ste
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | OS        | Debian 13, 64-bit (`moq-ffi`의 Linux Arm wheel이 aarch64뿐이라 64-bit 필수)                                                                                                                             |
 | Python    | 3.13, uv가 만든 venv, `python -I`로 실행                                                                                                                                                                |
-| 패키지    | `requirements.txt`에 정확히 다섯 개: numpy, opencv-python-headless, protobuf, moq-rs, simplejpeg                                                                                                        |
+| 패키지    | 직접 의존은 다섯 개: numpy, opencv-python-headless, protobuf, moq-rs, simplejpeg. `requirements.txt`는 `uv.lock`을 내보낸 것이라 `moq-ffi`까지 고정한다                                                 |
 | JPEG 검사 | `decode_strict`는 디코더를 돌리기 전에 JPEG 헤더(SOF)의 크기가 640x480인지 본다. 아니면 디코드하지 않고 `TRUNCATED`로 reject한다. 그다음 simplejpeg가 엄격한 scan 검사를 하고, cv2가 픽셀을 디코드한다. |
 
 ## Core의 기본 규칙
@@ -77,7 +77,7 @@ flowchart TD
 | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
 | `FrameKey(session, seq)` | 프레임의 정체. 보드 wire에는 `seq`만 실린다.                                                                   |
 | `Frame`                  | key, `captured_ns`(Pi160 monotonic clock), JPEG, 디코드한 픽셀. inflight가 되는 프레임만 디코드한다.           |
-| `AigReply`               | AI-G가 찾은 사람 박스들. 사람이 아닌 박스는 `Reject(WRONG_CLASS)`다.                                         |
+| `AigReply`               | AI-G가 찾은 사람 박스들. 사람이 아닌 박스는 `Reject(WRONG_CLASS)`다.                                           |
 | `D3Reply`                | 영역 목록 두 개: `frame_regions`(프레임 검출기 목록), `reference_regions`(빈 바닥 기준과의 차이로만 찾은 목록) |
 | `Reject(reason)`         | 잘못된 답. `/view`에서 개수를 센다. 조용히 버리지 않는다.                                                      |
 | `Gate`                   | 깨끗한 쌍 카운트와 마지막 쌍의 `captured_ns`                                                                   |
@@ -102,7 +102,7 @@ flowchart TD
 | `Tick` (`tick_ms`마다)         | 촬영 뒤 `board_reply_ms`가 지났으면 inflight 프레임을 시간 초과로 hold한다.                                |
 | `CommandReceived(Restart)`     | 어느 상태에서든 `ReplyCommand(Ok)`, 그다음 `Exit(RESTART)`.                                                |
 | `CaptureStarted`               | STARTING을 LIVE로 바꾼다.                                                                                  |
-| `CaptureEnded`                 | 어느 상태에서든 `Exit(CAPTURE_ENDED)`만 낸다. 다른 건 안 바뀐다.                                         |
+| `CaptureEnded`                 | 어느 상태에서든 `Exit(CAPTURE_ENDED)`만 낸다. 다른 건 안 바뀐다.                                           |
 | 지금 상태에 규칙이 없는 이벤트 | 무시한다. 상태는 그대로이고 `PublishView`만 낸다.                                                          |
 
 | effect                           | 뜻                                  |
@@ -110,9 +110,9 @@ flowchart TD
 | `SendToBoards`                   | inflight 프레임을 두 보드로 보낸다. |
 | `PublishFrame`                   | 그린 프레임을 인코더로 보낸다.      |
 | `PublishView`                    | 모든 `step()`이 낸다.               |
-| `ReplyCommand(Ok)`               | Restart에 대한 답이다.            |
+| `ReplyCommand(Ok)`               | Restart에 대한 답이다.              |
 | `Exit(RESTART or CAPTURE_ENDED)` | 프로세스를 끝낸다.                  |
-| `Watchdog`                       | systemd 감시견 신호다.            |
+| `Watchdog`                       | systemd 감시견 신호다.              |
 
 ## 규칙
 

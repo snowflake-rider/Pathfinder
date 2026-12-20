@@ -1,7 +1,9 @@
-"""deploy/topst-nav.service as text (Service › Unit settings), the CLI, and the replay scenario scripts."""
+"""deploy/ as text (docs/pi160-service.md), requirements*.txt against uv.lock, the CLI, and the replay scenario scripts."""
 
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 import zlib
@@ -11,7 +13,8 @@ import pytest
 
 from topst_nav import cli
 from topst_nav.core.budgets import DEFAULT_BUDGETS
-from topst_nav.core.protocol import AIG_REPLY_KEYS, D3_REPLY_KEYS, PERSON_CLASS, REPLAY_HTTP_PORT
+from topst_nav.core.protocol import AIG_REPLY_KEYS, D3_REPLY_KEYS, FLOOR_REFERENCE_PATH, PERSON_CLASS, REPLAY_HTTP_PORT
+from topst_nav.io.nats import ENV_URL
 from topst_nav.io.runtime import DRAIN_BOUND_S
 from topst_nav.replay import boards as RB
 from topst_nav.replay.camera import CAPTURE_END_FRAMES, FakeCamera
@@ -19,6 +22,7 @@ from topst_nav.replay.scenarios import Scenario
 
 REPO = Path(__file__).resolve().parents[2]
 UNIT = REPO / "deploy/topst-nav.service"
+BEV_CAM_RULES = REPO / "deploy/99-bev-cam.rules"
 
 
 def settings() -> dict[str, str]:
@@ -36,15 +40,53 @@ def test_unit_settings():
     assert s["Restart"] == "always"
     assert s["RestartSec"] == "3"
     assert s["StartLimitIntervalSec"] == "0"
-    assert s["WatchdogSec"] == "10" and float(s["WatchdogSec"]) == DRAIN_BOUND_S
-    assert s["KillMode"] == "control-group"
+    assert s["WatchdogSec"] == "10"
+    # SIGTERM reaches the worker alone; it drains its children and exits 143 before the group gets SIGKILL.
+    assert s["KillMode"] == "mixed"
     assert s["TimeoutStopSec"] == "15"
+    assert DRAIN_BOUND_S < float(s["WatchdogSec"]) and DRAIN_BOUND_S < float(s["TimeoutStopSec"])
     assert s["SuccessExitStatus"] == "143"  # SIGTERM from systemctl stop is a clean stop
     assert re.fullmatch(r"\S+/\.venv/bin/python -I -m topst_nav run \$TOPST_NAV_ARGS", s["ExecStart"])
 
 
+def test_unit_runs_as_topst_with_its_state_directory():
+    s = settings()
+    assert (s["User"], s["Group"], s["SupplementaryGroups"]) == ("topst", "topst", "video")
+    assert f"/var/lib/{s['StateDirectory']}/" in FLOOR_REFERENCE_PATH
+    assert (s["NoNewPrivileges"], s["UMask"]) == ("yes", "0077")
+
+
+def test_nats_url_comes_from_the_environment_not_the_arguments():
+    text = UNIT.read_text()
+    assert "--nats" not in text and f"{ENV_URL}=nats://" in text
+
+
 def test_unit_names_no_camera_device():
     assert "/dev/video" not in UNIT.read_text()
+
+
+def test_bev_cam_rule_links_one_camera_by_its_ids():
+    rules = [line for line in BEV_CAM_RULES.read_text().splitlines() if line and not line.startswith("#")]
+    assert len(rules) == 1
+    keys = dict(re.findall(r'(\S+?)[=+!]=?"([^"]*)"', rules[0]))
+    assert keys["SUBSYSTEM"] == "video4linux" and keys["ATTR{index}"] == "0"
+    assert keys["SYMLINK"] == "bev-cam"
+    for key in ("ATTRS{idVendor}", "ATTRS{idProduct}", "ATTRS{serial}"):  # filled in at install, never a glob
+        assert keys[key] and not set(keys[key]) & set("*?[|")
+
+
+UV = os.environ.get("UV") or shutil.which("uv")
+
+
+@pytest.mark.skipif(UV is None, reason="no uv binary")
+@pytest.mark.parametrize("name", ["requirements.txt", "requirements-dev.txt"])
+def test_requirements_are_uv_export_of_the_lock(name):
+    """Each file names its own command in its header; rerunning it on uv.lock gives the file back."""
+    text = (REPO / name).read_text()
+    command = text.splitlines()[1].removeprefix("#    ").split()
+    assert command[:3] == ["uv", "export", "--frozen"] and "-o" not in command and "--output-file" not in command
+    out = subprocess.run([UV, *command[1:]], cwd=REPO, capture_output=True, text=True, check=True)
+    assert out.stdout == text
 
 
 def test_replay_defaults_and_scenarios():

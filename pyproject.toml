@@ -7,7 +7,7 @@ name = "topst-nav"
 version = "0.1.0"
 description = "topst-rebuild Pi160 navigation (core reducer, I/O shell, replay)"
 requires-python = ">=3.13"
-# Keep in step with requirements.txt / requirements-dev.txt (uv run syncs from these).
+# uv.lock pins every package from these; requirements*.txt are `uv export` of the lock (see their headers).
 dependencies = [
     "numpy==2.5.5",
     "opencv-python-headless==5.1.0.95",

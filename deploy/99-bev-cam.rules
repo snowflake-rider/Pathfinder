@@ -1,0 +1,7 @@
+# /etc/udev/rules.d/99-bev-cam.rules: /dev/bev-cam, the one device io/capture opens (docs/pi160-service.md › BEV-CAM 링크).
+# Fill in the BEV-CAM's own values at install (udevadm info --attribute-walk --name=/dev/videoN, the first parent
+# with idVendor). The rule must match the BEV-CAM alone, never the rover's front camera: if both share a vendor
+# and product, the serial is what tells them apart. Left as XXXX the rule matches nothing, so there is no link
+# and the worker does not start capture. There is no fallback to /dev/video*.
+# ATTR{index}=="0" picks the capture node, not the UVC metadata node beside it.
+SUBSYSTEM=="video4linux", KERNEL=="video*", ATTR{index}=="0", ATTRS{idVendor}=="XXXX", ATTRS{idProduct}=="XXXX", ATTRS{serial}=="XXXXXXXX", SYMLINK+="bev-cam", GROUP="video", MODE="0660"

@@ -1,11 +1,16 @@
-# topst-nav.service: the Pi160 navigation worker (design doc: Pi160 › Service › Unit settings).
-# /etc/topst-nav.env sets TOPST_NAV_ARGS, for example:
+# topst-nav.service: the Pi160 navigation worker (docs/pi160-service.md › 유닛 설정, 설치).
+# /etc/topst-nav.env (root, mode 0600; systemd reads it before dropping to User=) sets, for example:
+#   TOPST_NATS_URL=nats://<user>:<pass>@<Mac>:4222
 #   TOPST_NAV_ARGS=--aig-addr <AI-G IP> --d3-addr <D3-G IP> --allow <Mac Tailscale IP>
-#                  --nats nats://<user>:<pass>@<Mac>:4222 --video https://<relay> --broadcast bev-01
-# --broadcast (default bev-01) must match the viewer's TOPST_BROADCAST. BEV-CAM only: no flag picks a camera.
-# The worker starts both boards over SSH at each start; the defaults are --aig-ssh topst@topst-ai-g
-# --d3-ssh topst@topst-d3-g --pi160-addr 192.168.0.50 --aig-worker ./aig_worker
-# --reference /var/lib/topst-nav/floor-reference.bin. Every SSH session is in this unit's control group.
+#                  --video https://<relay> --broadcast bev-01
+# The NATS URL carries the password, so it is an environment variable (TOPST_NATS_URL, read by the worker and
+# by nats/publisher), never an argument that ps shows: TOPST_NAV_ARGS never carries it.
+# --broadcast (default bev-01) must match the viewer's TOPST_BROADCAST. BEV-CAM only: capture opens /dev/bev-cam,
+# the link deploy/99-bev-cam.rules makes for the BEV-CAM alone; no flag picks a camera.
+# The worker starts both boards over SSH at each start, with topst's key and known_hosts in /home/topst/.ssh;
+# the defaults are --aig-ssh topst@topst-ai-g --d3-ssh topst@topst-d3-g --pi160-addr 192.168.0.50
+# --aig-worker ./aig_worker --reference /var/lib/topst-nav/floor-reference.bin (StateDirectory below).
+# Every SSH session is in this unit's control group.
 # Checked as text by tests/io; never installed on the Mac.
 
 [Unit]
@@ -17,13 +22,20 @@ StartLimitIntervalSec=0
 [Service]
 Type=notify
 NotifyAccess=main
+User=topst
+Group=topst
+SupplementaryGroups=video
+StateDirectory=topst-nav
 WorkingDirectory=/opt/topst-rebuild
 EnvironmentFile=/etc/topst-nav.env
 ExecStart=/opt/topst-rebuild/.venv/bin/python -I -m topst_nav run $TOPST_NAV_ARGS
 Restart=always
 RestartSec=3
 WatchdogSec=10
-KillMode=control-group
+# SIGTERM to the worker alone, so it drains its children (the publisher sends its queue) and exits 143;
+# whatever is still in the control group when the worker exits, or at TimeoutStopSec, gets SIGKILL.
+# TimeoutStopSec stays above the worker's drain bound (io/runtime DRAIN_BOUND_S).
+KillMode=mixed
 TimeoutStopSec=15
 # The worker ends with 143 (128 + SIGTERM) on systemctl stop; count it as a clean stop, not a failure.
 SuccessExitStatus=143
