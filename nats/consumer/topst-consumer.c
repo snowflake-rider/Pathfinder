@@ -2,8 +2,9 @@
  *
  * Reads stream CROSSWALK through the durable pull consumer "recorder" and core hb.>, as NATS user
  * recorder. Each stored message is saved in one statement (bind and row in one transaction), then
- * acked. A save that can never succeed (SQLSTATE class 22 or 23) and a message that does not decode
- * are terminated, logged and counted. Any other failed save is redelivered. Each saved SignalState
+ * acked. A save a retry cannot fix (classify_sqlstate in decode.c), a save still failing on its
+ * SAVE_MAX_DELIVERIES-th delivery, and a message that does not decode are terminated, logged and
+ * counted. Any other failed save is redelivered; a lost database exits. Each saved SignalState
  * and each Heartbeat becomes one ConsumerLine on stdout, with the received_at stamp of its row.
  *
  * Environment: TOPST_NATS_URL, TOPST_PG_URL. Exit statuses: nats/include/topst_nats.h. */
@@ -56,7 +57,8 @@ static void count_reject(const char *subject, const char *reason) {
 
 typedef enum { SAVED, DUPLICATE, REJECTED, RETRY, DB_LOST } Outcome;
 
-static Outcome save(PGconn *pg, const char *sql, const Row *row, const char *subject) {
+/* delivered: this message's JetStream delivery count, 1 the first time. */
+static Outcome save(PGconn *pg, const char *sql, const Row *row, const char *subject, uint64_t delivered) {
   PGresult *res = PQexecParams(pg, sql, row->n, NULL, (const char *const *)row->v, NULL, NULL, 0);
   Outcome out;
   if (PQresultStatus(res) == PGRES_COMMAND_OK) {
@@ -67,14 +69,16 @@ static Outcome save(PGconn *pg, const char *sql, const Row *row, const char *sub
   } else {
     const char *state = PQresultErrorField(res, PG_DIAG_SQLSTATE);
     const char *text = PQresultErrorMessage(res);
-    if (classify_sqlstate(state) == SAVE_REJECT) {
+    if (classify_sqlstate(state, delivered) == SAVE_REJECT) {
       char reason[512];
-      snprintf(reason, sizeof reason, "SQLSTATE %s: %.400s", state, text);
+      snprintf(reason, sizeof reason, "SQLSTATE %s, delivery %llu: %.400s", state ? state : "?",
+               (unsigned long long)delivered, text);
       reason[strcspn(reason, "\n")] = '\0';
       count_reject(subject, reason);
       out = REJECTED;
     } else {
-      fprintf(stderr, "topst-consumer: save failed, redelivering: SQLSTATE %s: %s", state ? state : "?", text);
+      fprintf(stderr, "topst-consumer: save failed, redelivering: SQLSTATE %s, delivery %llu: %s", state ? state : "?",
+              (unsigned long long)delivered, text);
       out = RETRY;
     }
   }
@@ -89,20 +93,20 @@ static void handle(PGconn *pg, natsMsg *msg) {
   Decoded d = decode(subject, (const uint8_t *)natsMsg_GetData(msg), (size_t)natsMsg_GetDataLength(msg));
   Outcome out = REJECTED;
   Row row = {0};
+  jsMsgMetaData *meta = NULL;
+  if (natsMsg_GetMetaData(&meta, msg) != NATS_OK) meta = NULL;
+  uint64_t delivered = meta ? meta->NumDelivered : 1;
 
   if (d.kind == DECODED_GRID) {
     const char *event_id = NULL;
-    jsMsgMetaData *meta = NULL;
     natsMsgHeader_Get(msg, TOPST_NATS_MSG_ID_HEADER, &event_id);
-    const char *why = natsMsg_GetMetaData(&meta, msg) != NATS_OK
-                          ? "no JetStream metadata"
-                          : grid_row(d.grid, event_id, received, meta->Timestamp / 1000, &row);
-    if (meta) jsMsgMetaData_Destroy(meta);
+    const char *why =
+        meta ? grid_row(d.grid, event_id, received, meta->Timestamp / 1000, &row) : "no JetStream metadata";
     if (why) count_reject(subject, why);
-    else out = save(pg, GRID_SQL, &row, subject);
+    else out = save(pg, GRID_SQL, &row, subject, delivered);
   } else if (d.kind == DECODED_SIGNAL) {
     signal_row(d.signal, received, &row);
-    out = save(pg, SIGNAL_SQL, &row, subject);
+    out = save(pg, SIGNAL_SQL, &row, subject, delivered);
     if (out == SAVED) put_line(signal_line(d.signal, received));
   } else {
     count_reject(subject, d.kind == DECODED_REJECT ? d.reason : "not a stored message");
@@ -115,6 +119,7 @@ static void handle(PGconn *pg, natsMsg *msg) {
   case RETRY: natsMsg_NakWithDelay(msg, RETRY_DELAY_MS, NULL); break;
   case DB_LOST: natsMsg_Nak(msg, NULL); break;
   }
+  if (meta) jsMsgMetaData_Destroy(meta);
   row_free(&row);
   decoded_free(&d);
   if (out == DB_LOST) {

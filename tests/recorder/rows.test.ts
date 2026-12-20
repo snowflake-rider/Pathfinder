@@ -243,19 +243,21 @@ describe("rejects and redelivery", () => {
     expect(durable()).toMatchObject({ redelivered: 0, ack_pending: 0 });
   });
 
-  test("a save that fails outside class 22 and 23 is redelivered until it is stored", async () => {
+  test("a save that can never succeed by retrying (SQLSTATE 42501) is terminated, counted and never redelivered", async () => {
     await admin`REVOKE INSERT ON experiment.traffic FROM recorder`;
     try {
       sendSignal({ remaining_s: 8 });
-      await waitFor("a redelivery", () => (durable()?.redelivered ?? 0) >= 1);
-      expect(await traffic()).toEqual([]);
+      await waitFor("the reject", () => consumer.rejects >= 1);
       expect(consumer.stderr).toContain("SQLSTATE 42501");
     } finally {
       await admin`GRANT INSERT ON experiment.traffic TO recorder`;
     }
+    sendSignal({ remaining_s: 3 });
     await waitFor("the row after the grant", async () => (await traffic()).length === 1);
     await settled();
-    expect(consumer.rejects).toBe(0);
+    expect((await traffic()).map((r) => r.remaining_seconds)).toEqual([3]);
+    expect(consumer.rejects).toBe(1);
+    expect(durable()).toMatchObject({ redelivered: 0 });
   });
 
   test("a stored message is acked and never redelivered", async () => {

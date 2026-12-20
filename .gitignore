@@ -28,6 +28,7 @@ nats/publisher/topst-publisher
 nats/consumer/topst-consumer
 nats/tests/test_queue
 nats/tests/test_publisher
+nats/tests/test_publish_error
 boards/aig/build/
 nats/consumer/test-pub
 nats/consumer/test_decode

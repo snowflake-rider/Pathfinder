@@ -215,18 +215,41 @@ static void test_routing(void) {
   decoded_free(&d);
 }
 
-static void test_uuid_and_sqlstate(void) {
+static void test_uuid(void) {
   CHECK(is_uuid(EVENT));
   CHECK(is_uuid("3B241101-E2BB-4255-8CAF-4136C566A962"));
   CHECK(!is_uuid("3b241101e2bb42558caf4136c566a962"));
   CHECK(!is_uuid("3b241101-e2bb-4255-8caf-4136c566a96g"));
   CHECK(!is_uuid(""));
-  CHECK(classify_sqlstate("23505") == SAVE_REJECT); /* unique */
-  CHECK(classify_sqlstate("23514") == SAVE_REJECT); /* check */
-  CHECK(classify_sqlstate("22003") == SAVE_REJECT); /* numeric out of range */
-  CHECK(classify_sqlstate("40P01") == SAVE_RETRY);  /* deadlock */
-  CHECK(classify_sqlstate("42501") == SAVE_RETRY);  /* privilege */
-  CHECK(classify_sqlstate(NULL) == SAVE_RETRY);
+}
+
+static void test_save_failures(void) {
+  /* Terminated at once: retrying gets the same error. */
+  CHECK(classify_sqlstate("23505", 1) == SAVE_REJECT); /* unique */
+  CHECK(classify_sqlstate("23514", 1) == SAVE_REJECT); /* check */
+  CHECK(classify_sqlstate("22003", 1) == SAVE_REJECT); /* numeric out of range */
+  CHECK(classify_sqlstate("42883", 1) == SAVE_REJECT); /* experiment.bind missing: bind.sql not applied */
+  CHECK(classify_sqlstate("42P01", 1) == SAVE_REJECT); /* table missing */
+  CHECK(classify_sqlstate("42703", 1) == SAVE_REJECT); /* column missing */
+  CHECK(classify_sqlstate("42501", 1) == SAVE_REJECT); /* privilege */
+  CHECK(classify_sqlstate("3F000", 1) == SAVE_REJECT); /* schema missing */
+  CHECK(classify_sqlstate("0A000", 1) == SAVE_REJECT); /* feature not supported */
+  CHECK(classify_sqlstate("P0001", 1) == SAVE_REJECT); /* raised by a function */
+  /* Redelivered: the same statement can succeed later. */
+  CHECK(classify_sqlstate("40P01", 1) == SAVE_RETRY); /* deadlock */
+  CHECK(classify_sqlstate("40001", 1) == SAVE_RETRY); /* serialization */
+  CHECK(classify_sqlstate("53300", 1) == SAVE_RETRY); /* too many connections */
+  CHECK(classify_sqlstate("55P03", 1) == SAVE_RETRY); /* lock not available */
+  CHECK(classify_sqlstate("57014", 1) == SAVE_RETRY); /* query canceled */
+  CHECK(classify_sqlstate("58030", 1) == SAVE_RETRY); /* I/O error */
+  CHECK(classify_sqlstate("25006", 1) == SAVE_RETRY); /* read-only transaction */
+  CHECK(classify_sqlstate("08006", 1) == SAVE_RETRY); /* connection failure */
+  CHECK(classify_sqlstate("XX000", 1) == SAVE_RETRY); /* internal error */
+  CHECK(classify_sqlstate(NULL, 1) == SAVE_RETRY);
+  /* ...but never forever: the last delivery is terminated. */
+  CHECK(classify_sqlstate("40P01", SAVE_MAX_DELIVERIES - 1) == SAVE_RETRY);
+  CHECK(classify_sqlstate("40P01", SAVE_MAX_DELIVERIES) == SAVE_REJECT);
+  CHECK(classify_sqlstate(NULL, SAVE_MAX_DELIVERIES + 1) == SAVE_REJECT);
 }
 
 int main(void) {
@@ -236,7 +259,8 @@ int main(void) {
   test_signal_rules();
   test_heartbeat_line();
   test_routing();
-  test_uuid_and_sqlstate();
+  test_uuid();
+  test_save_failures();
   if (failures) {
     fprintf(stderr, "test_decode: %d failed\n", failures);
     return 1;

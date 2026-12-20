@@ -21,6 +21,7 @@ The publisher:
 - reads length-prefixed GridState from stdin;
 - keeps a 3600-message queue;
 - publishes to JetStream with `Nats-Msg-Id` = event_id;
+- resends a message until it is acked, no responders after a server restart included, and exits 69 only when JetStream refuses it;
 - flushes and exits on stdin EOF.
 
 ## At a glance

@@ -18,6 +18,7 @@ Check in one line: `make -C nats test`
 
 | File | Kind |
 | --- | --- |
+| [`test_publish_error.c`](test_publish_error.c) | C test source |
 | [`test_publisher.c`](test_publisher.c) | C test source |
 | [`test_queue.c`](test_queue.c) | C test source |
 

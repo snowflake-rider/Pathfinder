@@ -12,8 +12,8 @@ export PREFIX LIBPQ
 
 PUB = publisher/topst-publisher
 PUB_SRC = publisher/topst-publisher.c publisher/queue.c gen/crosswalk.pb-c.c
-PUB_HDR = publisher/queue.h include/topst_nats.h gen/crosswalk.pb-c.h
-TESTS = tests/test_queue tests/test_publisher
+PUB_HDR = publisher/queue.h publisher/publish_error.h include/topst_nats.h gen/crosswalk.pb-c.h
+TESTS = tests/test_queue tests/test_publish_error tests/test_publisher
 
 HAVE_CONSUMER := $(wildcard consumer/Makefile)
 
@@ -30,11 +30,15 @@ $(PUB): $(PUB_SRC) $(PUB_HDR)
 tests/test_queue: tests/test_queue.c publisher/queue.c publisher/queue.h include/topst_nats.h
 	$(CC) $(CFLAGS) -Ipublisher -o $@ tests/test_queue.c publisher/queue.c
 
+tests/test_publish_error: tests/test_publish_error.c publisher/publish_error.h
+	$(CC) $(CFLAGS) -Ipublisher -o $@ tests/test_publish_error.c
+
 tests/test_publisher: tests/test_publisher.c gen/crosswalk.pb-c.c gen/crosswalk.pb-c.h include/topst_nats.h
 	$(CC) $(CFLAGS) -o $@ tests/test_publisher.c gen/crosswalk.pb-c.c $(LDLIBS)
 
 test: all $(TESTS)
 	./tests/test_queue
+	./tests/test_publish_error
 	./tests/test_publisher $(PUB)
 ifneq ($(HAVE_CONSUMER),)
 	$(MAKE) -C consumer test

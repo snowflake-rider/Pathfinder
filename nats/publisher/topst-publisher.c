@@ -16,6 +16,7 @@
 #include <nats/nats.h>
 
 #include "crosswalk.pb-c.h"
+#include "publish_error.h"
 #include "queue.h"
 #include "topst_nats.h"
 
@@ -128,7 +129,8 @@ static frame_result read_frame(pub_item *out) {
 }
 
 /* Publishes one item, retrying until JetStream acks it. A retry after a lost ack is safe:
- * JetStream drops the repeat by its Nats-Msg-Id. Exits TOPST_PUB_EXIT_NATS if the stream refuses. */
+ * JetStream drops the repeat by its Nats-Msg-Id. Exits TOPST_PUB_EXIT_NATS only on a refusal that
+ * publish_failure_is_fatal names; no responders after a server restart is retried. */
 static void publish_until_acked(const pub_item *it) {
     jsPubOptions po;
     jsPubOptions_Init(&po);
@@ -145,7 +147,7 @@ static void publish_until_acked(const pub_item *it) {
             jsPubAck_Destroy(ack);
             return;
         }
-        if (s == NATS_NO_RESPONDERS || jerr != 0) {
+        if (publish_failure_is_fatal(s, jerr)) {
             logf_("JetStream refused %s on %s: %s (err_code %d)", it->msg_id, subject,
                   natsStatus_GetText(s), (int)jerr);
             exit(TOPST_PUB_EXIT_NATS);

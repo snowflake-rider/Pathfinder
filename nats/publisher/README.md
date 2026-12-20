@@ -21,6 +21,7 @@
 - stdin에서 길이 접두사가 붙은 GridState를 읽습니다.
 - 3600개 메시지 큐를 유지합니다.
 - `Nats-Msg-Id` = event_id로 JetStream에 발행합니다.
+- ack가 올 때까지 같은 메시지를 다시 보냅니다. 서버 재시작 직후의 no responders도 재시도하고, JetStream이 거부할 때만 69로 종료합니다.
 - stdin EOF에서 flush하고 종료합니다.
 
 ## 한눈에 보기

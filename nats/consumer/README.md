@@ -22,7 +22,7 @@
 - `received_at`을 찍습니다.
 - libpq로 행을 씁니다.
 - 저장한 뒤에 ack합니다.
-- SQLSTATE class 23은 terminate합니다.
+- 재시도로 고칠 수 없는 저장 실패(SQLSTATE 22, 23, 42 등)는 곧바로, 재시도할 실패는 60번째 전달에서 terminate합니다.
 - SignalState와 Heartbeat마다 `ConsumerLine` JSON을 한 줄씩 출력합니다.
 
 ## 한눈에 보기

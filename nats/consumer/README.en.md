@@ -22,7 +22,7 @@ The consumer:
 - stamps `received_at`;
 - writes rows through libpq;
 - acks after save;
-- terminates SQLSTATE class 23;
+- terminates a save a retry cannot fix (SQLSTATE 22, 23, 42 and others) at once, and a retried one on its 60th delivery;
 - prints a `ConsumerLine` JSON per SignalState and Heartbeat.
 
 ## At a glance

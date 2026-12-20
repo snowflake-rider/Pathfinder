@@ -53,9 +53,13 @@ char *heartbeat_line(const Crosswalk__Heartbeat *h, int64_t received_ms);
 /* 1 for a canonical lowercase or uppercase 8-4-4-4-12 uuid. */
 int is_uuid(const char *s);
 
-/* What a failed save does: a data exception (class 22) or a constraint violation (class 23)
- * can never succeed, so it is terminated; anything else is redelivered. */
+/* What a failed save does. An error a retry cannot fix (data 22, constraint 23, undefined function,
+ * table or column and privilege 42, a missing schema 3F, a function's own error P0, and every other
+ * class not listed in decode.c) is terminated at once. The rest is redelivered, but a message on its
+ * SAVE_MAX_DELIVERIES-th delivery is terminated too, so no message is retried forever. delivered is
+ * the JetStream delivery count, 1 the first time. */
+#define SAVE_MAX_DELIVERIES 60 /* about a minute of redeliveries at the consumer's 1 s delay */
 typedef enum { SAVE_RETRY, SAVE_REJECT } SaveFailure;
-SaveFailure classify_sqlstate(const char *sqlstate);
+SaveFailure classify_sqlstate(const char *sqlstate, uint64_t delivered);
 
 #endif

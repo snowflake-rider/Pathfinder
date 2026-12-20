@@ -18,6 +18,7 @@
 
 | 파일 | 종류 |
 | --- | --- |
+| [`test_publish_error.c`](test_publish_error.c) | C 테스트 소스 |
 | [`test_publisher.c`](test_publisher.c) | C 테스트 소스 |
 | [`test_queue.c`](test_queue.c) | C 테스트 소스 |
 

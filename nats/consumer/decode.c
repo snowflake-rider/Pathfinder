@@ -239,7 +239,14 @@ char *heartbeat_line(const Crosswalk__Heartbeat *h, int64_t received_ms) {
   return line;
 }
 
-SaveFailure classify_sqlstate(const char *sqlstate) {
-  if (sqlstate && (strncmp(sqlstate, "22", 2) == 0 || strncmp(sqlstate, "23", 2) == 0)) return SAVE_REJECT;
-  return SAVE_RETRY;
+SaveFailure classify_sqlstate(const char *sqlstate, uint64_t delivered) {
+  /* Classes where the same statement can succeed later: connection (08), transaction state (25),
+   * rollback (40: deadlock, serialization), resources (53), object state (55: lock not available),
+   * operator intervention (57), system (58), internal (XX). Unknown (NULL) counts as one of them. */
+  static const char retry[][3] = {"08", "25", "40", "53", "55", "57", "58", "XX"};
+  if (delivered >= SAVE_MAX_DELIVERIES) return SAVE_REJECT;
+  if (sqlstate == NULL) return SAVE_RETRY;
+  for (size_t i = 0; i < sizeof retry / sizeof retry[0]; i++)
+    if (strncmp(sqlstate, retry[i], 2) == 0) return SAVE_RETRY;
+  return SAVE_REJECT;
 }
