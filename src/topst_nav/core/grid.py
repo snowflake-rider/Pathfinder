@@ -24,4 +24,7 @@ GOAL_POINT = GridPoint(8.0, 10.0)  # 9 columns, 11 rows between START and GOAL
 
 def to_points(route: Route) -> tuple[GridPoint, ...]:
     """(0, 0) first, GOAL_POINT last; topst-mini's START (0.5, 12.5) and GOAL (8.5, 2.5), y down, map here."""
-    raise NotImplementedError
+    return tuple(GridPoint(x - _START_CELL[0], _START_CELL[1] - y) for x, y in route.cells)
+
+
+_START_CELL = (0.5, 12.5)  # planning/crossing.py START: column 0's centre, row 12's centre, y down
