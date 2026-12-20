@@ -66,7 +66,8 @@ def test_capture_events_number_from_zero():
 def test_capture_opens_bev_cam_only():
     cmd = capture_command()
     assert cmd[0] == "ffmpeg"
-    assert cmd[cmd.index("-i") + 1] == BEV_CAM_DEVICE == "/dev/video0"
+    assert cmd[cmd.index("-i") + 1] == BEV_CAM_DEVICE == "/dev/bev-cam"  # the udev link, never a /dev/videoN
+    assert not [a for a in cmd if a.startswith("/dev/video")]
     assert cmd[cmd.index("-input_format") + 1] == "mjpeg" and "640x480" in cmd
 
 
@@ -83,3 +84,47 @@ def test_no_flag_or_variable_picks_another_camera():
     assert "environ" not in text
     cli = (SRC / "cli.py").read_text()
     assert not re.search(r"--(device|camera|video-device)", cli)
+
+
+class SpawnSpy:
+    def __init__(self) -> None:
+        self.argvs: list[tuple[str, ...]] = []
+
+    async def __call__(self, *argv, **kw):
+        self.argvs.append(argv)
+        raise AssertionError("nothing may start without the BEV-CAM link")
+
+
+def test_without_the_link_capture_does_not_start_and_opens_no_video_device(tmp_path, monkeypatch):
+    spy = SpawnSpy()
+    monkeypatch.setattr(capture.asyncio, "create_subprocess_exec", spy)
+    monkeypatch.setattr(capture, "BEV_CAM_DEVICE", str(tmp_path / "bev-cam"))  # absent, whatever this machine has
+
+    async def first():
+        return await anext(capture.FfmpegCamera().jpegs())
+
+    with pytest.raises(CaptureError, match="BEV-CAM link .* is missing"):
+        asyncio.run(first())
+    assert spy.argvs == []
+
+
+def test_without_the_link_the_worker_ends_capture_and_logs_why(tmp_path, monkeypatch, caplog):
+    from tests.io.helpers import CountingNotifier, FakeCore
+    from topst_nav.core.state import CaptureEnded, CaptureStarted
+    from topst_nav.io.http import ViewServer
+    from topst_nav.io.runtime import Io, Runtime
+    from topst_nav.replay.boards import FakeBoards
+    from topst_nav.replay.scenarios import Scenario
+
+    spy = SpawnSpy()
+    monkeypatch.setattr(capture.asyncio, "create_subprocess_exec", spy)
+    monkeypatch.setattr(capture, "BEV_CAM_DEVICE", str(tmp_path / "bev-cam"))
+    core = FakeCore()
+    io = Io(camera=capture.FfmpegCamera(), boards=FakeBoards(Scenario.CLEAR), http=ViewServer("127.0.0.1", 0),
+            notify=CountingNotifier())
+    status = asyncio.run(Runtime(io, reducer=core.reducer(), handle_signals=False).main())
+    assert status == 1  # CaptureEnded, the exit of a camera that cannot capture
+    assert core.of_type(CaptureEnded) and not core.of_type(CaptureStarted)
+    assert spy.argvs == []
+    assert any("BEV-CAM link" in r.getMessage() or (r.exc_info and "BEV-CAM link" in str(r.exc_info[1]))
+               for r in caplog.records)

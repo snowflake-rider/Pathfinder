@@ -114,8 +114,12 @@ class FakeCam:
 
 
 @pytest.fixture
-def cam(monkeypatch) -> FakeCam:
+def cam(monkeypatch, tmp_path) -> FakeCam:
     fake = FakeCam()
+    # The BEV-CAM link as udev makes it, so capture starts; the fake below stands in for what it points at.
+    (tmp_path / "bev-video").touch()
+    (tmp_path / "bev-cam").symlink_to(tmp_path / "bev-video")
+    monkeypatch.setattr(capture, "BEV_CAM_DEVICE", str(tmp_path / "bev-cam"))
     # io/capture's only way to a camera. With this in place nothing can start FFmpeg or open /dev/video*.
     monkeypatch.setattr(capture.asyncio, "create_subprocess_exec", fake.exec)
     return fake
@@ -380,8 +384,18 @@ def test_calibrate_opens_bev_cam_only(cam, tmp_path, capfd, monkeypatch):
     assert len(cam.spawned) == 1
     argv = list(cam.spawned[0].argv)
     assert argv == capture_command()
-    assert argv[argv.index("-i") + 1] == BEV_CAM_DEVICE == "/dev/video0"
-    assert [a for a in argv if a.startswith("/dev/")] == ["/dev/video0"]
+    assert argv[argv.index("-i") + 1] == capture.BEV_CAM_DEVICE  # the link; BEV_CAM_DEVICE is "/dev/bev-cam"
+    assert BEV_CAM_DEVICE == "/dev/bev-cam"
+    assert not [a for a in argv if "/dev/video" in a]
+
+
+def test_calibrate_without_the_link_refuses_and_starts_nothing(cam, tmp_path, capfd, monkeypatch):
+    monkeypatch.setattr(capture, "BEV_CAM_DEVICE", str(tmp_path / "no-bev-cam"))
+    got = calibrate(cam, F.run(CALIBRATION_FRAMES), tmp_path / "r.bin", capfd)
+    assert got.code == 1
+    assert got.err.startswith("calibrate refused: CAPTURE: the BEV-CAM link") and "missing" in got.err
+    assert cam.spawned == []
+    assert not (tmp_path / "r.bin").exists()
 
 
 def test_calibrate_takes_no_camera_choice():

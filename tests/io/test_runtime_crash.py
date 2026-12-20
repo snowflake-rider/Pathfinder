@@ -10,6 +10,8 @@ import os
 import socket
 from pathlib import Path
 
+import pytest
+
 from tests.io.helpers import CountingNotifier, FakeCore
 from topst_nav import cli
 from topst_nav.core.state import CaptureStarted
@@ -18,10 +20,11 @@ from topst_nav.io import runtime as runtime_mod
 from topst_nav.io.boards import TcpBoards
 from topst_nav.io.http import ViewServer
 from topst_nav.io.launch import BoardLaunch, SshLauncher
-from topst_nav.io.nats import ChildPublisher
+from topst_nav.io.nats import ChildPublisher, NatsFeed
 from topst_nav.io.runtime import EXIT_CRASH, Io, Reducer, Runtime
 from topst_nav.replay.boards import FakeBoards
 from topst_nav.replay.camera import FakeCamera
+from topst_nav.replay.nats import RecordingPublisher
 from topst_nav.replay.scenarios import Scenario
 
 FAKE_SSH = str(Path(__file__).resolve().parent / "fakes" / "ssh")
@@ -176,3 +179,33 @@ def test_cli_run_maps_a_start_up_failure_before_the_runtime_to_70(monkeypatch):
     monkeypatch.setattr(runtime_mod, "run", never)
     argv = ["run", "--port", "0", "--aig-addr", "127.0.0.1", "--d3-addr", "::1", "--ssh", FAKE_SSH]
     assert cli.main(argv) == EXIT_CRASH
+
+
+async def _raises(*a, **kw) -> None:
+    await asyncio.sleep(0.05)
+    raise RuntimeError("bug in a background task")
+
+
+@pytest.mark.parametrize(
+    "owner, name",
+    [(NatsFeed, "run"), (Runtime, "_ticks"), (Runtime, "_start_capture"), (Runtime, "_connect_deadline")],
+    ids=["nats-feed", "ticks", "capture-start", "connect-deadline"],
+)
+def test_a_crash_in_a_background_task_exits_70_and_stops_every_child(owner, name, monkeypatch, caplog):
+    monkeypatch.setattr(owner, name, _raises)
+    publisher = RecordingPublisher()
+    io, rt, launcher, camera = make(publisher=publisher)
+    try:
+        with caplog.at_level(logging.ERROR, logger=runtime_mod.__name__):
+            status = asyncio.run(asyncio.wait_for(rt.main(), 10))  # a swallowed crash runs forever: fail, not hang
+    finally:
+        pids = children_pids(launcher, camera)
+        for pid in pids:
+            if alive(pid):
+                os.kill(pid, 9)
+    assert status == EXIT_CRASH
+    assert camera.proc is not None and len(pids) == 2
+    assert not any(alive(p) for p in pids)
+    assert publisher.killed and not publisher.closed  # the crash path: no clean publisher close
+    crashes = [r for r in caplog.records if r.exc_info and r.exc_info[0] is RuntimeError]
+    assert len(crashes) == 1  # the exception, with its traceback, logged once

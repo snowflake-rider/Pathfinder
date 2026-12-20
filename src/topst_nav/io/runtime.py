@@ -48,7 +48,12 @@ from .video import VideoSink
 log = logging.getLogger(__name__)
 
 EXIT_CRASH = 70  # EX_SOFTWARE: a board connection, a board SSH session or the publisher ended; systemd relaunches
-DRAIN_BOUND_S = 10.0  # WatchdogSec=10 bounds the drain under systemd; the same bound when run by hand
+# The whole drain ends within DRAIN_BOUND_S, under WatchdogSec=10. Nothing pings the watchdog during it, so a stuck
+# drain is still caught. Each part has its own cap, and the caps sum to DRAIN_BOUND_S or less (tests/io/test_drain.py).
+DRAIN_BOUND_S = 8.0
+REPLY_WRITTEN_S = 0.5  # the HTTP reply to the Restart that ended the session
+PUBLISHER_CLOSE_S = 1.5  # stdin closed, then SIGKILL; plus procs.KILL_REAP_S
+HTTP_CLOSE_S = 0.5  # ThreadingHTTPServer.shutdown waits at most one poll interval
 SUBMIT_WAIT_S = 10.0
 CAPTURED_NS_KEPT = 64
 
@@ -133,6 +138,19 @@ class Runtime:
 
     def _crash(self, why: str) -> None:
         self._put(_Stop(EXIT_CRASH, why))
+
+    def _spawn(self, tasks: list[asyncio.Task[None]], name: str, work: Awaitable[None]) -> None:
+        """A background task; an exception in it is a crash: logged once with its traceback, then EXIT_CRASH."""
+        task = asyncio.ensure_future(work)
+        task.set_name(name)
+        task.add_done_callback(self._task_done)
+        tasks.append(task)
+
+    def _task_done(self, task: asyncio.Task[None]) -> None:
+        if task.cancelled() or (error := task.exception()) is None:
+            return
+        log.error("%s crashed", task.get_name(), exc_info=error)
+        self._crash(f"{task.get_name()} crashed: {error!r}")
 
     async def _capture(self, first_jpeg: asyncio.Event) -> None:
         try:
@@ -227,14 +245,14 @@ class Runtime:
 
         first_jpeg = asyncio.Event()
         self._started.add("camera")
-        tasks.append(asyncio.create_task(self._capture(first_jpeg)))
-        tasks.append(asyncio.create_task(self._start_capture(first_jpeg)))
-        tasks.append(asyncio.create_task(self._ticks()))
+        self._spawn(tasks, "capture", self._capture(first_jpeg))
+        self._spawn(tasks, "capture start", self._start_capture(first_jpeg))
+        self._spawn(tasks, "ticks", self._ticks())
         if self.io.launcher is not None:
-            tasks.append(asyncio.create_task(self._connect_deadline()))
+            self._spawn(tasks, "board connect deadline", self._connect_deadline())
         if self.io.publisher is not None:
             feed = NatsFeed(self.io.publisher, lambda: self.latest)
-            tasks.append(asyncio.create_task(feed.run(self.nats_period_s)))
+            self._spawn(tasks, "nats feed", feed.run(self.nats_period_s))
 
         return await self._loop_until_end(s)
 
@@ -283,14 +301,15 @@ class Runtime:
         return max(0.0, deadline - self._loop.time())
 
     async def _drain(self, clean: bool) -> None:
-        """Close only what was started, in this order; a close that raises is logged and the rest still run."""
-        deadline = self._loop.time() + DRAIN_BOUND_S
+        """Close only what was started, in this order, each within its cap; a close that raises is logged and the
+        rest still run."""
+        replies_by = self._loop.time() + REPLY_WRITTEN_S
         for written in self._to_drain:  # the HTTP reply to the Restart that ended the session
-            await asyncio.to_thread(written.wait, self._left(deadline))
+            await asyncio.to_thread(written.wait, self._left(replies_by))
         for reply in list(self._open_commands):
             reply.cancel()
         if "publisher" in self._started:
-            await _guarded("publisher", self._close_publisher(clean, deadline))
+            await _guarded("publisher", self._close_publisher(clean))
         if "video" in self._started:
             _guarded_sync("video", self.io.video.close)
         if "boards" in self._started:
@@ -302,13 +321,13 @@ class Runtime:
         await _guarded("http", asyncio.to_thread(self.io.http.close))  # bound at construction: always closed
         _guarded_sync("notify", self.io.notify.close)
 
-    async def _close_publisher(self, clean: bool, deadline: float) -> None:
+    async def _close_publisher(self, clean: bool) -> None:
         if clean:
             try:
-                status = await asyncio.wait_for(self.io.publisher.close(), self._left(deadline))
+                status = await asyncio.wait_for(self.io.publisher.close(), PUBLISHER_CLOSE_S)
                 log.info("publisher exited %s", status)
             except TimeoutError:
-                log.warning("publisher did not finish within the drain bound")
+                log.warning("publisher did not exit within %g s of its stdin closing: SIGKILL", PUBLISHER_CLOSE_S)
                 self.io.publisher.kill()
         else:
             self.io.publisher.kill()

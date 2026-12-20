@@ -8,20 +8,25 @@ It never decodes: decode_strict in core judges each JPEG that becomes inflight.
 from __future__ import annotations
 
 import asyncio
+import os
 import time
 from collections.abc import AsyncIterator
 from typing import Protocol
 
 from ..core.protocol import FRAME_HEIGHT, FRAME_WIDTH, MAX_JPEG
 from ..core.state import FrameCaptured
+from .procs import KILL_REAP_S, end
 
-# BEV-CAM, the overhead camera on Pi160 (topst-mini camera/mjpeg.py). No flag or variable can point capture
-# at another device, so the rover's front camera is never opened.
-BEV_CAM_DEVICE = "/dev/video0"
+# BEV-CAM, the overhead camera on Pi160 (topst-mini camera/mjpeg.py), by the stable link deploy/99-bev-cam.rules
+# makes for it alone. A /dev/videoN number depends on probe order, so after a reboot it could be the rover's front
+# camera: capture opens only this link, never a /dev/videoN, and no flag or variable can point it elsewhere.
+BEV_CAM_DEVICE = "/dev/bev-cam"
 FRAME_RATE = 30
 SOI = b"\xff\xd8"
 EOI = b"\xff\xd9"
 READ_CHUNK = 65536
+CAMERA_TERM_GRACE_S = 0.5  # after SIGTERM, before SIGKILL
+CAMERA_CLOSE_BOUND_S = CAMERA_TERM_GRACE_S + KILL_REAP_S  # close() at most; part of DRAIN_BOUND_S
 
 
 def capture_command() -> list[str]:
@@ -36,7 +41,7 @@ def capture_command() -> list[str]:
 
 
 class CaptureError(Exception):
-    """The stream cannot go on (a frame over MAX_JPEG); capture ends."""
+    """Capture cannot start (no BEV-CAM link) or go on (a frame over MAX_JPEG); capture ends."""
 
 
 class MjpegSplitter:
@@ -80,6 +85,8 @@ class FfmpegCamera:
         self._proc: asyncio.subprocess.Process | None = None
 
     async def jpegs(self) -> AsyncIterator[tuple[bytes, int]]:
+        if not os.path.exists(BEV_CAM_DEVICE):  # no fallback to a /dev/videoN: capture does not start
+            raise CaptureError(f"the BEV-CAM link {BEV_CAM_DEVICE} is missing (deploy/99-bev-cam.rules)")
         self._proc = await asyncio.create_subprocess_exec(
             *capture_command(), stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE
         )
@@ -91,9 +98,9 @@ class FfmpegCamera:
                 yield jpeg, stamp
 
     async def close(self) -> None:
-        if self._proc is not None and self._proc.returncode is None:
-            self._proc.terminate()
-            await self._proc.wait()
+        """SIGTERM, then SIGKILL: at most CAMERA_CLOSE_BOUND_S."""
+        if self._proc is not None:
+            await end([self._proc], CAMERA_TERM_GRACE_S)
 
 
 async def capture_events(camera: Camera) -> AsyncIterator[FrameCaptured]:

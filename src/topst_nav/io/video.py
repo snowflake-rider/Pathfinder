@@ -21,7 +21,7 @@ from ..core.protocol import FRAME_HEIGHT, FRAME_WIDTH
 BROADCAST = "bev-01"  # default --broadcast, the NATS node id; every process publishes under it, so <moq-watch> follows a Restart
 FRAME_RATE = 30
 BITRATE = 1_500_000
-CLOSE_WAIT_S = 2.0
+CLOSE_WAIT_S = 1.0  # the encoder thread's join at close; part of DRAIN_BOUND_S
 
 T = TypeVar("T")
 log = logging.getLogger(__name__)

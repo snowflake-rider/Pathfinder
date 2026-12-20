@@ -56,7 +56,9 @@ def _parser() -> argparse.ArgumentParser:
     live.add_argument("--d3-addr", required=True, help="D3-G's fixed address, the only one admitted as D3-G")
     live.add_argument("--board-port", type=int, default=BOARD_PORT)
     live.add_argument("--allow", action="append", default=[], help="a non-loopback source HTTP serves (the Mac)")
-    live.add_argument("--nats", metavar="URL", help="start nats/publisher/ with this NATS URL")
+    live.add_argument(
+        "--nats", metavar="URL", help="start nats/publisher/ with this NATS URL (default: $TOPST_NATS_URL; dev only)"
+    )
     _video_args(live)
     _launch_args(live)
 
@@ -75,10 +77,13 @@ def _live(args: argparse.Namespace) -> int:
     from .io.boards import TcpBoards
     from .io.capture import FfmpegCamera
     from .io.http import ViewServer
-    from .io.nats import ChildPublisher
+    from .io.nats import ENV_URL, ChildPublisher
     from .io.notify import Notifier
     from .io.runtime import Io, run
 
+    # The unit's EnvironmentFile holds the URL, password included, so it never shows in the process list; the
+    # publisher child gets it through its environment too. --nats is for dev, where the argv is no secret.
+    nats_url = args.nats or os.environ.get(ENV_URL)
     video = None
     if args.video:
         from .io.video import MoqVideo
@@ -90,7 +95,7 @@ def _live(args: argparse.Namespace) -> int:
         http=ViewServer("0.0.0.0", args.port, allow=frozenset(args.allow)),
         notify=Notifier(),
         video=video,
-        publisher=ChildPublisher(args.nats) if args.nats else None,
+        publisher=ChildPublisher(nats_url) if nats_url else None,
         launcher=_launcher(args),
     )
     return run(io)

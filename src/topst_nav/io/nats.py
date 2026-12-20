@@ -4,7 +4,8 @@
 Once a second io/nats reads the newest ViewState and, only in LIVE and only for a seq new since its
 last write, writes one GridState to the stdin of nats/publisher/topst-publisher: a 4-byte big-endian
 length, then the bytes. It reads Pi160's wall clock for captured_at_ms, so core/ stays clock-free.
-The worker links no NATS library; the child starts only with --nats URL.
+The worker links no NATS library; the child starts only with a URL: $TOPST_NATS_URL, or --nats in dev,
+and it gets the URL only through its environment, never its argv.
 """
 
 from __future__ import annotations

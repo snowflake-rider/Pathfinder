@@ -20,6 +20,7 @@ from pathlib import Path
 
 from ..core.floor import FloorReference
 from ..core.state import Board
+from .procs import KILL_REAP_S, end, wait_exit
 
 log = logging.getLogger(__name__)
 
@@ -51,8 +52,9 @@ with tempfile.NamedTemporaryFile(suffix='.pyz') as app:
 # AI-G loads YOLOv8s in a few seconds. Under WatchdogSec=10, so a board that never dials back stops the worker
 # with its own reason in the journal before the watchdog does.
 BOARD_CONNECT_DEADLINE_S = 8.0
-SSH_CLOSE_GRACE_S = 2.0  # after the board connections close, each board sees EOF and its session ends on its own
-SSH_KILL_GRACE_S = 1.0  # after SIGTERM, before SIGKILL
+SSH_CLOSE_GRACE_S = 1.5  # after the board connections close, each board sees EOF and its session ends on its own
+SSH_KILL_GRACE_S = 0.5  # after SIGTERM, before SIGKILL
+SSH_CLOSE_BOUND_S = SSH_CLOSE_GRACE_S + SSH_KILL_GRACE_S + KILL_REAP_S  # close() at most; part of DRAIN_BOUND_S
 STDERR_AFTER_EXIT_S = 1.0  # read what is left of a session's output after it exits
 
 REPO = Path(__file__).resolve().parents[3]
@@ -179,37 +181,17 @@ class SshLauncher:
             log.info("%s: %s", board, line.decode(errors="replace").rstrip())
 
     async def close(self) -> None:
-        """Call after the board connections close. Waits for each session to end, then terminates the rest."""
+        """Call after the board connections close. Waits for each session to end, then ends the rest: at most
+        SSH_CLOSE_BOUND_S."""
         self._closing = True
-        left = await _wait([c.proc for c in self._children], SSH_CLOSE_GRACE_S)
+        left = await wait_exit([c.proc for c in self._children], SSH_CLOSE_GRACE_S)
         if left:
             log.warning("ssh pids %s still running after the board connections closed: SIGTERM", [p.pid for p in left])
-            for p in left:
-                _signal(p.terminate)
-            left = await _wait(left, SSH_KILL_GRACE_S)
-        for p in left:
-            _signal(p.kill)
-        await _wait(left, None)
+            left = await end(left, SSH_KILL_GRACE_S)
+        if left:
+            log.error("ssh pids %s still running after SIGKILL", [p.pid for p in left])
         for child in self._children:
             for task in child.tasks:
                 if not task.done():
                     task.cancel()
         await asyncio.gather(*(t for c in self._children for t in c.tasks), return_exceptions=True)
-
-
-async def _wait(procs: list[asyncio.subprocess.Process], grace: float | None) -> list[asyncio.subprocess.Process]:
-    """Wait up to grace seconds for procs to exit; return those still running."""
-    running = [p for p in procs if p.returncode is None]
-    if running:
-        try:
-            await asyncio.wait_for(asyncio.gather(*(p.wait() for p in running)), grace)
-        except TimeoutError:
-            pass
-    return [p for p in running if p.returncode is None]
-
-
-def _signal(send: Callable[[], None]) -> None:
-    try:
-        send()
-    except ProcessLookupError:
-        pass  # exited between the check and the signal

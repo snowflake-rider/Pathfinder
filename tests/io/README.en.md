@@ -24,6 +24,7 @@ Check in one line: `uv run pytest tests/io`
 - [`test_http.py`](test_http.py)
 - [`test_launch.py`](test_launch.py)
 - [`test_runtime_crash.py`](test_runtime_crash.py)
+- [`test_drain.py`](test_drain.py)
 - [`test_nats.py`](test_nats.py)
 - [`test_notify.py`](test_notify.py)
 - [`test_runtime.py`](test_runtime.py)
