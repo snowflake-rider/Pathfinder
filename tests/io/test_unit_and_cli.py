@@ -39,6 +39,7 @@ def test_unit_settings():
     assert s["WatchdogSec"] == "10" and float(s["WatchdogSec"]) == DRAIN_BOUND_S
     assert s["KillMode"] == "control-group"
     assert s["TimeoutStopSec"] == "15"
+    assert s["SuccessExitStatus"] == "143"  # SIGTERM from systemctl stop is a clean stop
     assert re.fullmatch(r"\S+/\.venv/bin/python -I -m topst_nav run \$TOPST_NAV_ARGS", s["ExecStart"])
 
 

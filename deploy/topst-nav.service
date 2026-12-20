@@ -22,6 +22,8 @@ RestartSec=3
 WatchdogSec=10
 KillMode=control-group
 TimeoutStopSec=15
+# The worker ends with 143 (128 + SIGTERM) on systemctl stop; count it as a clean stop, not a failure.
+SuccessExitStatus=143
 NoNewPrivileges=yes
 UMask=0077
 
