@@ -124,7 +124,7 @@ fi
 "$RELAY_BIN" --version
 
 cat > "$SCRATCH/relay.toml" <<EOF
-# Proof relay (from spikes/moq-status-track/relay.toml): QUIC and the HTTP fingerprint endpoint on the
+# Proof relay (as in the removed spike, ab5eeec:spikes/moq-status-track/relay.toml): QUIC and the HTTP fingerprint endpoint on the
 # Tailscale address only, a self-signed certificate, auth off.
 [log]
 level = "info"

@@ -213,7 +213,7 @@ The verify-topst-nav rewrite drops `StartStream`, `StopStream`, STANDBY, STOPPIN
 | numpy or opencv has no 3.15 wheel | Pull `python:3.13-slim` (arm64) and run pytest in it (needs your approval) |
 | No Postgres or NATS binaries | `recorder/compose.yml` on the local Docker images. Missing services fail the tests; they never skip |
 | Generated proto code drifts | `make proto` regenerates `crosswalk_pb2.py` and `crosswalk.pb-c.{c,h}`; the generated files are committed and `tests/test_contracts.py` checks them |
-| moq-rs on macOS | The `spikes/moq-status-track` run used `moq-rs` 0.22.0 on Python 3.15 here. Replay never imports `moq` |
+| moq-rs on macOS | The MoQ spike (removed; `git show ab5eeec:spikes/moq-status-track/RESULT.md`) used `moq-rs` 0.22.0 on Python 3.15 here. Replay never imports `moq` |
 | No ffmpeg | `io/capture` tests feed recorded MJPEG bytes. Replay uses the fake camera |
 | No systemd | The unit is checked as text, and the kill tests move to a Linux VM later |
 | No NPU SDK for AI-G | `detector_stub.c` behind `detector.h` serves the C tests. `detector_npu.c` is ported from `phase1_worker.c` and built only on the board |

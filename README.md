@@ -20,4 +20,4 @@ Every folder has a README.md naming what it holds, the package that owns it, the
 | `deploy/` | systemd unit |
 | `tests/` | Every non-C test |
 | `.claude/skills/` | `prove-nav-gate`, `verify-topst-nav` |
-| `spikes/`, `diagrams/` | Earlier experiments and diagram sources |
+| `diagrams/` | Diagram sources |
