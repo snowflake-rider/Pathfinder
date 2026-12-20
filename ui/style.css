@@ -1,0 +1,138 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f6f6f4;
+  --fg: #1c1c1a;
+  --muted: #6b6b66;
+  --line: #d8d8d2;
+  --red: #c8322b;
+  --green: #2f8a3c;
+  --grey: #9a9a94;
+  font: 15px/1.4 system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161615;
+    --fg: #ececea;
+    --muted: #9a9a94;
+    --line: #34342f;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.capture {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.capture[data-state="LIVE"] { color: var(--green); }
+.capture[data-state="RESTARTING"] { color: var(--red); }
+.capture[data-state="STARTING"],
+.capture[data-state="CONNECTING"] { color: var(--muted); }
+
+/* The light badge sits beside the video, never over it. */
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 640px) minmax(16rem, 1fr);
+  gap: 1rem;
+  padding: 1rem;
+}
+
+@media (max-width: 900px) {
+  main { grid-template-columns: 1fr; }
+}
+
+.stage {
+  aspect-ratio: 4 / 3;
+  background: #000;
+  display: grid;
+  place-items: center;
+}
+
+.stage > div, moq-watch, moq-watch canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+[hidden] { display: none !important; }
+
+.no-video {
+  color: #8a8a84;
+  margin: 0;
+}
+
+.light {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.light .dot {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--grey);
+}
+.light[data-colour="RED"] .dot { background: var(--red); }
+.light[data-colour="GREEN"] .dot { background: var(--green); }
+.light.grey { color: var(--muted); }
+.light.grey .dot { background: var(--grey); }
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+  margin: 1rem 0;
+}
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.mono { font-family: ui-monospace, monospace; font-size: 0.85rem; }
+
+.restart {
+  display: flex;
+  gap: 0.5rem;
+}
+.restart input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+}
+.restart button {
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--fg);
+  border-radius: 4px;
+  background: var(--fg);
+  color: var(--bg);
+  cursor: pointer;
+}
+.restart button:disabled { opacity: 0.5; cursor: default; }
+
+.outcome, .recording {
+  color: var(--muted);
+  font-size: 0.9rem;
+}

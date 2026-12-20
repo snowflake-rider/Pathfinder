@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>topst-rebuild viewer</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>topst-rebuild</h1>
+      <span id="capture" class="capture" data-state="CONNECTING">CONNECTING</span>
+    </header>
+    <main>
+      <section class="stage" aria-label="BEV-CAM overhead view">
+        <div id="video" hidden>
+          <moq-watch url="{{RELAY_URL}}" name="{{BROADCAST}}"><canvas></canvas></moq-watch>
+        </div>
+        <p id="no-video" class="no-video">No video</p>
+      </section>
+      <aside class="side">
+        <div id="light" class="light grey" data-colour="UNKNOWN" aria-live="polite">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="light-text">no signal</span>
+        </div>
+        <dl class="facts">
+          <dt>Route</dt><dd id="route">-</dd>
+          <dt>Person</dt><dd id="person">-</dd>
+          <dt>Obstacles</dt><dd id="obstacles">-</dd>
+          <dt>Frame</dt><dd id="seq">-</dd>
+          <dt>Session</dt><dd id="session" class="mono">-</dd>
+          <dt>Rejects</dt><dd id="rejects">-</dd>
+        </dl>
+        <form id="restart-form" class="restart" hidden>
+          <input id="name" type="text" placeholder="Recording name (optional)" autocomplete="off" />
+          <button id="restart" type="submit">Restart</button>
+        </form>
+        <p id="outcome" class="outcome" aria-live="polite"></p>
+        <p id="recording" class="recording">no recording</p>
+      </aside>
+    </main>
+  </body>
+</html>

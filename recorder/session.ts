@@ -1,0 +1,89 @@
+// recorder/session.ts: the session API (design doc › Mac mini › Recorder › Session API).
+// With experiment.bind, the only writer of experiment.sessions.
+import type { SQL } from "bun";
+import type {
+  Command,
+  CommandReply,
+  RecordingView,
+  Session,
+  SessionApi,
+  SessionCommand,
+  SessionOutcome,
+} from "./contracts.ts";
+
+/** The SQL half of the session API. */
+export interface RecordingStore {
+  /** SELECT experiment.bind($1): the experiment.sessions.id of that session's recording. */
+  bind(session_id: string): Promise<string>;
+  /** One transaction under the sessions lock: close the open recording, open one with this name and no stream_id. */
+  reopen(name: string | null): Promise<Session>;
+  /** The open recording, or null before the first one opens. */
+  recording(): Promise<RecordingView>;
+}
+
+interface SessionRow {
+  id: string;
+  name: string | null;
+  started_at: Date | string;
+}
+
+const epochMs = (t: Date | string): number => new Date(t).getTime();
+
+export function pgStore(sql: SQL): RecordingStore {
+  return {
+    async bind(session_id) {
+      const [row] = await sql`SELECT experiment.bind(${session_id}) AS id`;
+      return row.id as string;
+    },
+    reopen(name) {
+      return sql.begin(async (tx) => {
+        await tx`LOCK TABLE experiment.sessions IN SHARE ROW EXCLUSIVE MODE`;
+        await tx`UPDATE experiment.sessions SET ended_at = now() WHERE ended_at IS NULL`;
+        const [row] = (await tx`
+          INSERT INTO experiment.sessions (name) VALUES (${name})
+          RETURNING id, name, started_at`) as SessionRow[];
+        return { id: row!.id, name: row!.name, started_at: epochMs(row!.started_at) };
+      });
+    },
+    async recording() {
+      const [row] = (await sql`
+        SELECT name, started_at FROM experiment.sessions WHERE ended_at IS NULL`) as SessionRow[];
+      return row ? { name: row.name, started_at: epochMs(row.started_at) } : null;
+    },
+  };
+}
+
+const RESTART: Command = { kind: "restart" };
+
+/**
+ * Restart sends Pi160 a Command that carries only its kind; the name never leaves the Mac.
+ * No complete reply means Pi160 is between its exit and its relaunch: RESTARTING, and no recording
+ * closes or opens. A complete reply other than ok is a fault in this server, so it throws.
+ */
+export function sessionApi(piUrl: string, store: RecordingStore, timeoutMs = 2000): SessionApi {
+  return {
+    async handle(cmd: SessionCommand): Promise<SessionOutcome> {
+      let status: number;
+      let reply: CommandReply;
+      try {
+        const res = await fetch(`${piUrl}/command`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(RESTART),
+          signal: AbortSignal.timeout(timeoutMs),
+        });
+        status = res.status;
+        reply = (await res.json()) as CommandReply;
+      } catch {
+        return { kind: "rejected", reason: "RESTARTING" };
+      }
+      if (status !== 200 || reply.result !== "ok") {
+        throw new Error(`Pi160 refused Restart: HTTP ${status} ${JSON.stringify(reply)}`);
+      }
+      const name = cmd.name?.trim() || null;
+      return { kind: "ok", session: await store.reopen(name) };
+    },
+    bind: (session_id) => store.bind(session_id),
+    recording: () => store.recording(),
+  };
+}

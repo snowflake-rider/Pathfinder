@@ -1,0 +1,181 @@
+// recorder/http.ts: the Bun page host (design doc › Viewer › Routes, Page host).
+// Serves ui/, proxies GET /view and POST /command to Pi160, answers GET /signal and GET /recording.
+import { join } from "node:path";
+import type { Server } from "bun";
+import type {
+  ConsumerLine,
+  SessionApi,
+  SessionCommand,
+  SignalLine,
+  SignalView,
+  ViewState,
+} from "./contracts.ts";
+
+/** A node is offline after this long with no new consumer line from it, on the Mac clock. */
+export const SILENCE_MS = 2000;
+
+/** The latest SignalState and Heartbeat per node, as GET /signal reports them. */
+export class SignalBook {
+  #latest: SignalLine | null = null;
+  #seenAt = new Map<string, number>();
+  #heartbeatOnline = new Map<string, boolean>();
+
+  apply(line: ConsumerLine, nowMs: number): void {
+    this.#seenAt.set(line.node_id, nowMs);
+    if (line.kind === "heartbeat") this.#heartbeatOnline.set(line.node_id, line.online);
+    else this.#latest = line;
+  }
+
+  view(nowMs: number): SignalView {
+    const s = this.#latest;
+    if (s === null) return null;
+    const silent = nowMs - (this.#seenAt.get(s.node_id) ?? -Infinity) >= SILENCE_MS;
+    return {
+      node_id: s.node_id,
+      signal: s.signal,
+      remaining_seconds: s.remaining_seconds,
+      confidence: s.confidence,
+      received_at_ms: s.received_at_ms,
+      online: !silent && this.#heartbeatOnline.get(s.node_id) !== false,
+    };
+  }
+}
+
+const CAPTURES = new Set(["STARTING", "LIVE"]);
+
+/** The few ViewState facts this server relies on: a session to bind, and no motion fields. */
+function isViewState(v: unknown): v is ViewState {
+  if (typeof v !== "object" || v === null) return false;
+  const o = v as Record<string, unknown>;
+  return (
+    typeof o.session_id === "string" &&
+    /^[0-9a-f]{32}$/.test(o.session_id) &&
+    CAPTURES.has(o.capture as string) &&
+    typeof o.route_visible === "boolean" &&
+    (o.reason === null) === o.route_visible &&
+    Array.isArray(o.path) &&
+    o.path.length === 0 &&
+    o.motion_clearance === null
+  );
+}
+
+function parseSessionCommand(v: unknown): SessionCommand | null {
+  if (typeof v !== "object" || v === null) return null;
+  const { kind, name, ...rest } = v as Record<string, unknown>;
+  if (kind !== "restart" || Object.keys(rest).length > 0) return null;
+  if (name === undefined || name === null) return { kind };
+  return typeof name === "string" ? { kind, name } : null;
+}
+
+export interface ServerOptions {
+  /** Pi160's worker, e.g. http://100.64.0.2:8765, or replay's http://127.0.0.1:8766. */
+  piUrl: string;
+  session: SessionApi;
+  signals: SignalBook;
+  /** The folder holding index.html, app.ts and style.css. */
+  uiDir: string;
+  hostname?: string;
+  port?: number;
+  /** moq-relay URL and broadcast name for <moq-watch>. */
+  relayUrl?: string;
+  broadcast?: string;
+  viewTimeoutMs?: number;
+  now?: () => number;
+  log?: (msg: string) => void;
+}
+
+const noStore = { "cache-control": "no-store" };
+const json = (status: number, body: unknown) => Response.json(body, { status, headers: noStore });
+const attr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+export function startServer(opts: ServerOptions): Server<undefined> {
+  const now = opts.now ?? Date.now;
+  const log = opts.log ?? ((m: string) => console.error(m));
+  const viewTimeoutMs = opts.viewTimeoutMs ?? 1000;
+  const transpiler = new Bun.Transpiler({ loader: "ts" });
+  let lastBindError = "";
+
+  async function page(): Promise<Response> {
+    const html = (await Bun.file(join(opts.uiDir, "index.html")).text())
+      .replaceAll("{{RELAY_URL}}", attr(opts.relayUrl ?? ""))
+      .replaceAll("{{BROADCAST}}", attr(opts.broadcast ?? ""));
+    return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", ...noStore } });
+  }
+
+  async function script(): Promise<Response> {
+    const js = transpiler.transformSync(await Bun.file(join(opts.uiDir, "app.ts")).text());
+    return new Response(js, { headers: { "content-type": "text/javascript; charset=utf-8", ...noStore } });
+  }
+
+  /** Any reply but a valid ViewState is no reply: the page shows RESTARTING. Binding comes first, so a
+   *  tab that sees a session has it bound before it can press Restart. */
+  async function view(): Promise<Response> {
+    let v: unknown;
+    try {
+      const res = await fetch(`${opts.piUrl}/view`, { signal: AbortSignal.timeout(viewTimeoutMs) });
+      if (res.status !== 200) return json(502, { error: "no_reply" });
+      v = await res.json();
+    } catch {
+      return json(502, { error: "no_reply" });
+    }
+    if (!isViewState(v)) return json(502, { error: "invalid_view" });
+    try {
+      await opts.session.bind(v.session_id);
+      lastBindError = "";
+    } catch (e) {
+      const msg = `bind(${v.session_id}) failed: ${(e as Error).message}`;
+      if (msg !== lastBindError) log(msg);
+      lastBindError = msg;
+    }
+    return json(200, v);
+  }
+
+  async function command(req: Request, origin: string): Promise<Response> {
+    if (req.headers.get("origin") !== origin) return json(403, { kind: "rejected", reason: "BAD_ORIGIN" });
+    const cmd = parseSessionCommand(await req.json().catch(() => undefined));
+    if (cmd === null) return json(400, { kind: "rejected", reason: "BAD_COMMAND" });
+    try {
+      const outcome = await opts.session.handle(cmd);
+      return json(outcome.kind === "ok" ? 200 : 409, outcome);
+    } catch (e) {
+      log(`Restart failed: ${(e as Error).message}`);
+      return json(502, { error: (e as Error).message });
+    }
+  }
+
+  async function recording(): Promise<Response> {
+    try {
+      return json(200, await opts.session.recording());
+    } catch (e) {
+      log(`recording() failed: ${(e as Error).message}`);
+      return json(502, { error: "recording_unavailable" });
+    }
+  }
+
+  return Bun.serve({
+    hostname: opts.hostname ?? "127.0.0.1",
+    port: opts.port ?? 8765,
+    async fetch(req, server) {
+      const { pathname } = new URL(req.url);
+      const route = `${req.method} ${pathname}`;
+      switch (route) {
+        case "GET /":
+          return page();
+        case "GET /app.js":
+          return script();
+        case "GET /style.css":
+          return new Response(Bun.file(join(opts.uiDir, "style.css")), { headers: noStore });
+        case "GET /view":
+          return view();
+        case "POST /command":
+          return command(req, server.url.origin);
+        case "GET /signal":
+          return json(200, opts.signals.view(now()));
+        case "GET /recording":
+          return recording();
+        default:
+          return json(404, { error: "not_found" });
+      }
+    },
+  });
+}
