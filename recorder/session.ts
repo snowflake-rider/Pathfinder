@@ -38,9 +38,15 @@ export function pgStore(sql: SQL): RecordingStore {
     reopen(name) {
       return sql.begin(async (tx) => {
         await tx`LOCK TABLE experiment.sessions IN SHARE ROW EXCLUSIVE MODE`;
-        await tx`UPDATE experiment.sessions SET ended_at = now() WHERE ended_at IS NULL`;
+        // One cut, read after the lock: now() is the transaction start and can precede a bind it waited on.
+        const [{ cut }] = (await tx`
+          SELECT greatest(clock_timestamp(),
+                          (SELECT max(started_at) FROM experiment.sessions WHERE ended_at IS NULL))::text AS cut`) as {
+          cut: string;
+        }[];
+        await tx`UPDATE experiment.sessions SET ended_at = ${cut}::timestamptz WHERE ended_at IS NULL`;
         const [row] = (await tx`
-          INSERT INTO experiment.sessions (name) VALUES (${name})
+          INSERT INTO experiment.sessions (name, started_at) VALUES (${name}, ${cut}::timestamptz)
           RETURNING id, name, started_at`) as SessionRow[];
         return { id: row!.id, name: row!.name, started_at: epochMs(row!.started_at) };
       });
