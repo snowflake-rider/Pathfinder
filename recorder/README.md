@@ -9,5 +9,5 @@ The Mac side: one Bun process (`main.ts`, `http.ts`, `session.ts`) that serves t
 | `main.ts`, `http.ts`, `session.ts` | P6 |
 
 - **Owner:** P0, P5, P6 (per file) (BUILD_PLAN.md)
-- **Spec:** design doc › Mac mini, Mac mini › Recorder, Viewer › Routes. The doc is the source of truth; this file only points to it.
+- **Spec:** design doc › Mac mini, Mac mini › Recorder, Viewer › Routes. The doc owns the design and the rules; the code owns the exact values.
 - **Check:** `make services-up && bun test tests/recorder tests/server`

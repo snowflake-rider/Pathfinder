@@ -2,7 +2,7 @@
 
 A from-scratch rebuild of topst-mini navigation: Python on Pi160, C on AI-G, Python on D3-G, and the Mac side in Bun and C.
 
-- **Spec:** the design doc ("topst-rebuild navigation design", a Claude Doc). It is the only source of truth. Overview › Lookup says which tab answers which question.
+- **Spec:** the design doc ("Pathfinder navigation design", a Claude Doc). The doc owns the design and the rules; the code owns the exact values. Overview › Lookup says which tab answers which question and where its values live in the code.
 - **Build plan:** [BUILD_PLAN.md](BUILD_PLAN.md): packages P0 to P7, who owns which files, and the priority order.
 - **Rules for agents:** [CLAUDE.md](CLAUDE.md).
 - **Toolchain:** Python through uv (3.13), TypeScript through bun, NATS clients in C on nats.c. `make verify` runs everything.
