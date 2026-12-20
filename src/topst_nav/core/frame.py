@@ -34,7 +34,7 @@ class Frame:
             raise ValueError(f"pixels must be read-only uint8 {FRAME_SHAPE}, got {p.dtype} {p.shape}")
 
 
-def decode_strict(jpeg: bytes, key: FrameKey, now_ns: int) -> Frame | Reject:
+def decode_strict(jpeg: bytes, key: FrameKey, captured_ns: int) -> Frame | Reject:
     """Decode a frame that becomes inflight; Reject(TRUNCATED) for a cut-short scan, Reject(JOINED) for a second SOI."""
     from .replies import Reject, RejectReason
 
@@ -55,7 +55,7 @@ def decode_strict(jpeg: bytes, key: FrameKey, now_ns: int) -> Frame | Reject:
         if not np.array_equal(_decode(jpeg[:walked] + probe + jpeg[walked:]), pixels):
             return Reject(RejectReason.TRUNCATED, "scan cut short before EOI")
     pixels.flags.writeable = False
-    return Frame(key=key, captured_ns=now_ns, jpeg=jpeg, crc32=zlib.crc32(jpeg), pixels=pixels)
+    return Frame(key=key, captured_ns=captured_ns, jpeg=jpeg, crc32=zlib.crc32(jpeg), pixels=pixels)
 
 
 # Bit patterns that are each other's complement: whatever code the zero fill decodes at the cut, at least one
