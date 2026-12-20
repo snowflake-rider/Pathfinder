@@ -77,19 +77,23 @@ A pass covers this model within these bounds, not the running system.
 
 ## Coverage record
 
-| Check part | Covers |
-| --- | --- |
-| `design_core._complete_pair` | Core › `route_visible`, `gate_after`, Rules › Plan and draw in step(), Empty list |
-| `design_core._hold`, `_draw` | Core › Rules › Every frame drawn (a held frame is drawn without the route in the step that holds it) |
-| `design_core._next` (`aig` person) | Core › Rules › Early person stop |
-| `design_core.events` (`frame` guard), `State.pend` | Core › Types `aig_pending`, `d3_pending`; Rules › Every frame drawn (inflight only when both boards are free) |
-| `design_core._next` (reply not matching inflight) | Core › Rules › Stale results, Board timeout (a late reply only frees its board) |
-| `design_core.step` (`cmd`), `_next` (`ended`), `_fresh_process` | Core › Rules › Commands, Restart, Session, Capture transitions |
-| `design_core._next` (`frame` outside LIVE, `started` in LIVE) | Core › Rules › Capture transitions (events no rule names for the state are ignored) |
-| `design_core.step` (`Watchdog`, `quiet`, `watchdog_expired`) | Core › Rules › Watchdog (in LIVE only a drawing step pings; in STARTING nothing does, so systemd restarts a stuck capture) |
-| `design_core.FRESH`, `CLEAN_PAIRS_TO_RESUME` | Core › `Budgets` (`frame_fresh_ms`, `clean_pairs_to_resume`) |
+The check drives two reducers through the same properties. `model/design_core.py` is the Core tab as written. `model/impl_core.py` drives the real `topst_nav.core.state.step()` and `gate.py` from private copies compiled from `src/`, with `decode_strict`, `parse_aig`, `parse_d3`, `plan` and `to_points` faked so each board reply kind and route is one ASCII token. Run it from the repo root with `uv run python -I .claude/skills/prove-nav-gate/model/check.py --impl impl_core --mutants` (about 95 seconds, 1.57 million states). Its eight mutants are text edits to the copied source, named as in `design_core`; an edit whose text is gone stops the run.
 
-**Last confirmed in sync:** 2026-12-20, against the Core tab (node `b694729e-86f1`) at rev 428: Types (`Drawn`, `aig_pending`, `d3_pending`, `draw()`, the event and effect dataclasses), Rules › Early person stop, Plan and draw in step(), Empty list, Every frame drawn, Commands, Restart, Session, Capture transitions, Watchdog, Stale results, Board timeout and Budgets. An ignored event's `step()` emits only `PublishView`, which the model does not track (Not covered). Verification tab (`2ed7fbc7-34c0`) at rev 306. Record the commit here when you move this line. Move this line forward only after you have reread those tabs (with the Claude Docs connector, `read` on the node ids above) and confirmed that the model still says what they say.
+| Check part | Real code it drives | Covers |
+| --- | --- | --- |
+| `design_core._complete_pair` | `state._planned`, `route_visible`; `gate.gate_after`, `gate_open` | Core › `route_visible`, `gate_after`, Rules › Plan and draw in step(), Empty list |
+| `design_core._hold`, `_draw` | `state._outcome`, `_hold`, `_publish` | Core › Rules › Every frame drawn (a held frame is drawn without the route in the step that holds it) |
+| `design_core._next` (`aig` person) | `state._outcome` (person check before D3-G's slot) | Core › Rules › Early person stop |
+| `design_core.events` (`frame` guard), `State.pend` | `state._on_frame` (both pendings `None`), `_on_reply` (`owed`) | Core › Types `aig_pending`, `d3_pending`; Rules › Every frame drawn (inflight only when both boards are free) |
+| `design_core._next` (reply not matching inflight) | `state._on_reply` (stale branch), `_on_tick` | Core › Rules › Stale results, Board timeout (a late reply only frees its board) |
+| `design_core.step` (`cmd`), `_next` (`ended`), `_fresh_process` | `state._restart`, `_capture_ended`, `init`; `impl_core.step` maps `Exit` to `init()` with the next session | Core › Rules › Commands, Restart, Session, Capture transitions |
+| `design_core._next` (`frame` outside LIVE, `started` in LIVE) | `state._RULES` and the ignore path in `step` | Core › Rules › Capture transitions (events no rule names for the state are ignored) |
+| `design_core.step` (`Watchdog`, `quiet`, `watchdog_expired`) | `state.step` (Watchdog only after a LIVE `PublishFrame`) | Core › Rules › Watchdog (in LIVE only a drawing step pings; in STARTING nothing does, so systemd restarts a stuck capture) |
+| `design_core.FRESH`, `CLEAN_PAIRS_TO_RESUME` | `Budgets()` defaults; one window = `frame_fresh_ns` | Core › `Budgets` (`frame_fresh_ms`, `clean_pairs_to_resume`) |
+
+`impl_core` time mapping: a frame in window `w` has `captured_ns = w * frame_fresh_ns`. The model's `tick` steps a real `Tick` that must not hold anything (1 ns before the inflight frame's board deadline, or the next window's start), so a pair can still complete windows after its capture; `timeout` steps a `Tick` past the deadline. The state key leaves out `rejects` and the drawn frame's view facts; a step that changes only those reports an extra `UnkeyedChange` effect, so an ignored event that changes them still fails unlisted-event-changes-nothing.
+
+**Last confirmed in sync:** 2026-12-20, against the Core tab (node `b694729e-86f1`) at rev 430: Types (`Drawn`, `aig_pending`, `d3_pending`, `draw()`, the event and effect dataclasses), Rules › Early person stop, Plan and draw in step(), Empty list, Every frame drawn, Commands, Restart, Session, Capture transitions, Watchdog, Stale results, Board timeout and Budgets (revs 429 and 430 only reword comments). An ignored event's `step()` emits only `PublishView`, which the model does not track (Not covered). Verification tab (`2ed7fbc7-34c0`) at rev 348. Real core: `src/topst_nav/core/state.py` and `gate.py` on branch `build/2026-12-20` after commit 78568a2, uncommitted P1a bodies; `impl_core` PASS, 1,571,677 states, 11/11 witnesses, all eight mutants caught; a freshness check deleted from `route_visible` by hand in a scratch copy fails visible-only-when-trusted after 11 steps. Record the commit here when you move this line. Move this line forward only after you have reread those tabs (with the Claude Docs connector, `read` on the node ids above) and confirmed that the model still says what they say.
 
 ## Keeping it in step
 
