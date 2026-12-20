@@ -56,7 +56,7 @@
 /* consumer exit statuses (values from sysexits.h) */
 #define TOPST_CON_EXIT_OK 0         /* SIGTERM or SIGINT */
 #define TOPST_CON_EXIT_USAGE 64     /* bad arguments or environment */
-#define TOPST_CON_EXIT_NATS 69      /* cannot connect, or the stream or durable consumer is missing */
+#define TOPST_CON_EXIT_NATS 69      /* cannot connect, or the stream is missing (the durable is created if missing) */
 #define TOPST_CON_EXIT_STDOUT 74    /* stdout closed: Bun is gone */
 #define TOPST_CON_EXIT_DB 75        /* cannot reach TimescaleDB; Bun respawns the consumer */
 
