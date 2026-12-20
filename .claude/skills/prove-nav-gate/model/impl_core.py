@@ -1,7 +1,8 @@
 """check.py's adapter for the real reducer: src/topst_nav/core/state.py and gate.py.
 
 It exposes design_core's names (BOUNDS, FRESH, CLEAN_PAIRS_TO_RESUME, MUTANT, init, events, step, obs) and
-offers the same events, so check.py runs unchanged:
+offers the same events, so check.py runs unchanged. Events are offered as the shell and the boards can deliver
+them, never filtered by what step() should do with them:
 
     uv run python -I .claude/skills/prove-nav-gate/model/check.py --impl impl_core --mutants
 
@@ -24,7 +25,9 @@ Mapping (design_core's units on the left):
 - "timeout" steps a real Tick 1 ns before the window ends, past every inflight frame's deadline.
 - A process is a SessionId: session i is the 32-hex-digit form of i. Exit(...) maps to a fresh init() with
   the next session, STARTING, at the same window ("the clock keeps running across them").
-- seq: a new frame takes the inflight or last drawn frame's seq + 1, from 0 in each process.
+- seq: a new frame takes the inflight or last drawn frame's seq + 1, from 0 in each process. The real shell
+  also numbers the frames step() drops while a board is busy; only the order of seqs matters to step(), so
+  the explored state leaves that counter out and a dropped frame is a step back to the same state.
 - Effects: ReplyCommand is "Ok"; Watchdog, SendToBoards, PublishFrame and Exit keep their names;
   PublishView is not tracked (design_core's Not covered).
 
@@ -267,13 +270,13 @@ def events(s: State):
     if s.now < b["time_units"]:
         yield ("tick",)
     yield ("started",)                                # named for STARTING; ignored in LIVE
-    if not live:
+    # The shell's capture task feeds every BEV-CAM frame, busy boards or not (io/capture.py), so step()'s busy
+    # guard sees frames. The bound caps frames sent; a frame that arrives while a board is busy sends nothing.
+    busy = nav.aig_pending is not None or nav.d3_pending is not None
+    if not live or busy or _next_seq(nav) < b["frames_per_session"]:
         yield ("frame",)                              # not named for STARTING: ignored
     if s.quiet >= WATCHDOG_TICKS and more_sessions:
         yield ("watchdog_expired",)
-    free = (nav.aig_pending is None and nav.d3_pending is None) or MUTANT == "send-while-busy"
-    if live and nav.inflight is None and free and _next_seq(nav) < b["frames_per_session"]:
-        yield ("frame",)
     for board, kinds, owed in (("aig", AIG_KINDS, nav.aig_pending), ("d3", D3_KINDS, nav.d3_pending)):
         if owed is None:
             continue

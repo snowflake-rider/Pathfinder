@@ -1,7 +1,7 @@
 """Exhaustive check of the navigation gate promises.
 
 Explores every order of events up to the bounds in the model's BOUNDS, breadth first, and checks
-three properties after every step. On a violation it prints the shortest event sequence that
+seven properties after every step. On a violation it prints the shortest event sequence that
 reaches it. Exit 0: all hold. Exit 1: a property failed. Exit 2: a mutant was not caught.
 
     python3 -I check.py                           # check the model of the Core tab
@@ -51,13 +51,13 @@ class Ghost(NamedTuple):
 G0 = Ghost(0, None, frozenset(), None, (None, None))
 
 
-def ghost_after(m, g: Ghost, before, e, after) -> Ghost:
+def ghost_after(m, g: Ghost, before, e, after, effects) -> Ghost:
     if after.session != before.session:
         return G0                                                # Restart or CaptureEnded: a new process
     k = e[0]
     if k == "frame":
-        if before.capture != "LIVE" or after.inflight is None:
-            return g                                             # an ignored frame sends nothing
+        if "SendToBoards" not in effects:
+            return g                                             # an ignored or dropped frame sends nothing
         q = after.inflight[0]
         return g._replace(pend=(q, q))
     if k == "timeout":
@@ -107,8 +107,8 @@ def violations(m, s, before, e, s2, after, effects, g_before, g_after):
                 yield "visible-only-when-trusted"
             if (after.drawn[0], route) != g_after.last_plan:
                 yield "drawn-is-newest-plan"
-    if e[0] == "frame" and g_before.pend != (None, None):
-        yield "boards-free-before-send"
+    if "SendToBoards" in effects and g_before.pend != (None, None):
+        yield "boards-free-before-send"                          # step() sent a frame while a board still owes a reply
     if e[0] in ("cmd", "watchdog_expired"):
         fresh = (after.session == before.session + 1 and after.capture == "STARTING" and after.drawn is None
                  and after.inflight is None and after.pend == (None, None))
@@ -138,8 +138,8 @@ WITNESSES = {
         and draws(before, after),
     "timeout-draws-held-frame": lambda before, e, after: e[0] == "timeout" and draws(before, after),
     "late-reply-frees-board": lambda before, e, after: e[0] in ("aig", "d3") and before.inflight is None,
-    "frame-waits-for-busy-board": lambda before, e, after: after.capture == "LIVE" and after.inflight is None
-        and after.pend != (None, None),
+    "frame-waits-for-busy-board": lambda before, e, after: e[0] == "frame" and before.capture == "LIVE"
+        and before.inflight is None and before.pend != (None, None),   # a frame reaches step() while a late reply is owed
     "restart-while-starting": lambda before, e, after: e[0] == "cmd" and before.capture == "STARTING",
     "unlisted-frame-ignored-in-starting": lambda before, e, after: e[0] == "frame" and before.capture == "STARTING",
     "watchdog-restarts-stuck-starting": lambda before, e, after: e[0] == "watchdog_expired"
@@ -156,7 +156,7 @@ def words(e) -> str:
     if k == "tick":
         return "one frame_fresh_ms window passes (Tick)"
     if k == "frame":
-        return "BEV-CAM frame captured and sent to both boards (FrameCaptured)"
+        return "BEV-CAM frame captured (FrameCaptured)"
     if k == "aig":
         w = {"clean": "AI-G replies: no person", "person": "AI-G replies: a person",
              "reject": "AI-G reply is invalid (Reject)"}[e[1]]
@@ -196,7 +196,7 @@ def explore(m, max_states: int):
         for e in m.events(s):
             s2, effects = m.step(s, e)
             o2 = m.obs(s2)
-            g2 = ghost_after(m, g, o, e, o2)
+            g2 = ghost_after(m, g, o, e, o2, effects)
             nxt = (s2, g2)
             for w, pred in WITNESSES.items():        # every edge, not only edges to new states
                 if w not in reached_witness and pred(o, e, o2):

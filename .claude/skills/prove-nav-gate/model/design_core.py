@@ -10,8 +10,8 @@ no PlanReady or RenderReady event. A worker process is one session: Restart, Cap
 crash exits it, systemd relaunches it, and the new process starts in STARTING with a new SessionId,
 seq from 0, the gate closed and both boards relaunched (Core > Restart, Session).
 
-`step` returns the next state and the effects the model tracks: "Ok" (ReplyCommand for Restart) and
-"Watchdog" (the payload-free ping). In LIVE only a step() that draws a frame pings; in STARTING nothing
+`step` returns the next state and the effects the model tracks: "Ok" (ReplyCommand for Restart),
+"SendToBoards" (a frame sent to both boards) and "Watchdog" (the payload-free ping). In LIVE only a step() that draws a frame pings; in STARTING nothing
 pings, so a capture stuck opening lets WatchdogSec expire and systemd restarts the unit (Core › Watchdog).
 
 When src/topst_nav/core/ exists, an adapter with the same names (BOUNDS, FRESH,
@@ -117,9 +117,10 @@ def events(s: State):
         yield ("started",)                  # a second CaptureStarted, not named for LIVE: ignored
     if s.quiet >= WATCHDOG_TICKS and s.session + 1 < b["sessions"]:
         yield ("watchdog_expired",)         # systemd: WatchdogSec passed with no ping
-    # Rules: Every frame drawn. A frame becomes inflight only when both boards are free.
-    free = s.pend == (None, None) or MUTANT == "send-while-busy"
-    if s.capture == "LIVE" and s.inflight is None and free and s.seq < b["frames_per_session"]:
+    # The capture task feeds every BEV-CAM frame, busy boards or not; step() decides whether it is sent.
+    # The bound caps frames sent; a frame that arrives while a board is busy sends nothing.
+    busy = s.pend != (None, None)
+    if s.capture == "LIVE" and (busy or s.seq < b["frames_per_session"]):
         yield ("frame",)
     for board, kinds, i in (("aig", AIG_KINDS, 0), ("d3", D3_KINDS, 1)):
         if s.pend[i] is None:
@@ -149,10 +150,11 @@ def step(s: State, e) -> Tuple[State, Tuple[str, ...]]:
         return _fresh_process(s.session + 1, s.now), ()
     s2 = _next(s, e)
     if s2 == s:
-        return s, ()                                        # ignored: changes nothing, emits nothing
+        return s, ()                                        # ignored or dropped: changes nothing, emits nothing
+    sent = ("SendToBoards",) if e[0] == "frame" else ()
     drew = s.capture == "LIVE" and s.inflight is not None and s2.inflight is None and s2.session == s.session
     ping = drew or (MUTANT == "starting-pings" and e[0] == "tick" and s.capture == "STARTING")
-    return (s2._replace(quiet=0), ("Watchdog",)) if ping else (s2, ())
+    return (s2._replace(quiet=0), sent + ("Watchdog",)) if ping else (s2, sent)
 
 
 def _next(s: State, e) -> State:
@@ -168,6 +170,9 @@ def _next(s: State, e) -> State:
     if kind == "frame":
         if s.capture != "LIVE" and not (MUTANT == "frame-in-starting" and s.seq < BOUNDS["frames_per_session"]):
             return s                                        # Capture transitions: frames are named only for LIVE
+        busy = s.inflight is not None if MUTANT == "send-while-busy" else s.pend != (None, None)
+        if busy:
+            return s                                        # Rules: Every frame drawn. Sent only when both boards are free
         q = s.seq + 1
         return s._replace(seq=q, inflight=(q, s.now, None, None), pend=(q, q))   # SendToBoards
     if kind in ("aig", "d3"):
