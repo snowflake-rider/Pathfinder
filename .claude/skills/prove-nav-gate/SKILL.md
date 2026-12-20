@@ -1,6 +1,6 @@
 ---
 name: prove-nav-gate
-description: Exhaustively check the topst-rebuild navigation reducer's gate promises (the route is drawn only after three clean pairs with no person or stale input, a drawn route is always the newest plan of this session, every frame that leaves inflight is drawn, a new frame waits until both boards are free, Restart is always Ok and starts a fresh process, an event no rule names for the capture state changes nothing, and only a LIVE step() that draws pings the watchdog) over every order of events up to a bound. Use when a change touches the Pi160 › Core tab's gate, route_visible, Plan and draw in step(), Every frame drawn, Commands, Restart, Session, Capture transitions, Watchdog, Stale results, Board timeout or Budgets rules, or later src/topst_nav/core/state.py, gate.py or budgets.py, and before saying such a change is safe.
+description: Exhaustively check the topst-rebuild navigation reducer's gate promises (the route is drawn only after three clean pairs with no person or stale input, a drawn route is always the newest plan of this session, every frame that leaves inflight is drawn, a new frame waits until both boards are free, Restart is always Ok and starts a fresh process, an event no rule names for the capture state changes no state (its step() emits only PublishView), and only a LIVE step() that draws pings the watchdog) over every order of events up to a bound. Use when a change touches the Pi160 › Core tab's gate, route_visible, Plan and draw in step(), Every frame drawn, Commands, Restart, Session, Capture transitions, Watchdog, Stale results, Board timeout or Budgets rules, or later src/topst_nav/core/state.py, gate.py or budgets.py, and before saying such a change is safe.
 ---
 
 # Prove the navigation gate
@@ -58,7 +58,7 @@ None open. Last run 2026-12-20: PASS, 1,106,161 states, 11/11 witnesses, all eig
 **Bounds.** 3 sessions (worker processes), 8 frames per session, 4 time windows, and routes R1, R2 and NoRoute. Three sessions are needed so that a Restart while STARTING is reachable (the model starts in LIVE). `WATCHDOG_TICKS = 2`: two Ticks with no ping and systemd restarts the unit. About 1.1 million states.
 
 **Assumptions:**
-- Each event is one atomic `step()` (Worker › Shape B).
+- Each event is one atomic `step()` (Pi160 › Worker › Session: one asyncio loop owns NavState).
 - Time is counted in `frame_fresh_ms` windows: `FRESH = 1`.
 - Board timeouts may happen at any moment while a reply is missing. That covers more orders than the real Tick timing allows, so a pass is safe but a failure needs the check in step 3 above.
 - The planner is abstract: the reply that completes a clean pair carries the route `plan()` returns, so only the route's identity matters.
@@ -89,7 +89,7 @@ A pass covers this model within these bounds, not the running system.
 | `design_core.step` (`Watchdog`, `quiet`, `watchdog_expired`) | Core › Rules › Watchdog (in LIVE only a drawing step pings; in STARTING nothing does, so systemd restarts a stuck capture) |
 | `design_core.FRESH`, `CLEAN_PAIRS_TO_RESUME` | Core › `Budgets` (`frame_fresh_ms`, `clean_pairs_to_resume`) |
 
-**Last confirmed in sync:** 2026-12-20, against the Core tab (node `b694729e-86f1`) at rev 409: Types (`Drawn`, `aig_pending`, `d3_pending`, `draw()`), Rules › Early person stop, Plan and draw in step(), Empty list, Every frame drawn, Commands, Restart, Session, Capture transitions, Stale results, Board timeout and Budgets. Verification tab (`2ed7fbc7-34c0`) at rev 306. There is no git repository yet. When one exists, record the commit here as well. Move this line forward only after you have reread those tabs (with the Claude Docs connector, `read` on the node ids above) and confirmed that the model still says what they say.
+**Last confirmed in sync:** 2026-12-20, against the Core tab (node `b694729e-86f1`) at rev 428: Types (`Drawn`, `aig_pending`, `d3_pending`, `draw()`, the event and effect dataclasses), Rules › Early person stop, Plan and draw in step(), Empty list, Every frame drawn, Commands, Restart, Session, Capture transitions, Watchdog, Stale results, Board timeout and Budgets. An ignored event's `step()` emits only `PublishView`, which the model does not track (Not covered). Verification tab (`2ed7fbc7-34c0`) at rev 306. Record the commit here when you move this line. Move this line forward only after you have reread those tabs (with the Claude Docs connector, `read` on the node ids above) and confirmed that the model still says what they say.
 
 ## Keeping it in step
 

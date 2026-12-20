@@ -3,7 +3,7 @@ small enough to explore exhaustively.
 
 Each field and event names the Core rule it stands for. One `step` call is one
 `step(state, event, now)` call in core/state.py: the design makes every event atomic because a
-single asyncio loop owns NavState (Pi160 > Worker, Shape B).
+single asyncio loop owns NavState (Pi160 > Worker > Session).
 
 Option C: step() plans and draws in the call that ends a frame, so there is no `planning` slot and
 no PlanReady or RenderReady event. A worker process is one session: Restart, CaptureEnded or a
