@@ -1,0 +1,1748 @@
+{
+ "source": "topst-mini grid-navigation/live/floor.py observe()",
+ "opencv": "5.1.0",
+ "numpy": "2.4.6",
+ "decode_flags": 129,
+ "quality": 98,
+ "floors": {
+  "flat75": "floor_flat75.jpg",
+  "flat170": "floor_flat170.jpg",
+  "cols145_180": "floor_cols145_180.jpg",
+  "scene0": "floor_scene0.jpg"
+ },
+ "layouts": [
+  {
+   "name": "nav01_dark",
+   "tag": "NAV-01",
+   "floor": "cols145_180",
+   "jpeg": "nav01_dark.jpg",
+   "frame_regions": [
+    [
+     20,
+     220,
+     619,
+     275
+    ]
+   ],
+   "wall": null,
+   "wall_bounds": [
+    20,
+    220,
+    619,
+    275
+   ],
+   "tolerance": 1,
+   "dark_box": null
+  },
+  {
+   "name": "nav01_white",
+   "tag": "NAV-01",
+   "floor": "flat170",
+   "jpeg": "nav01_white.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     20,
+     220,
+     619,
+     275
+    ]
+   ],
+   "wall": null,
+   "wall_bounds": [
+    20,
+    220,
+    619,
+    275
+   ],
+   "tolerance": 1,
+   "dark_box": null
+  },
+  {
+   "name": "nav04_160_280_100",
+   "tag": "NAV-04",
+   "floor": "flat170",
+   "jpeg": "nav04_160_280_100.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     20,
+     160,
+     619,
+     335
+    ]
+   ],
+   "wall": [
+    [
+     20,
+     160
+    ],
+    [
+     619,
+     280
+    ],
+    [
+     619,
+     335
+    ],
+    [
+     20,
+     215
+    ]
+   ],
+   "wall_bounds": [
+    20,
+    160,
+    619,
+    335
+   ],
+   "tolerance": 4,
+   "dark_box": null
+  },
+  {
+   "name": "nav04_160_280_235",
+   "tag": "NAV-04",
+   "floor": "flat170",
+   "jpeg": "nav04_160_280_235.jpg",
+   "frame_regions": [
+    [
+     153,
+     115,
+     213,
+     164
+    ],
+    [
+     19,
+     160,
+     620,
+     335
+    ]
+   ],
+   "wall": [
+    [
+     20,
+     160
+    ],
+    [
+     619,
+     280
+    ],
+    [
+     619,
+     335
+    ],
+    [
+     20,
+     215
+    ]
+   ],
+   "wall_bounds": [
+    20,
+    160,
+    619,
+    335
+   ],
+   "tolerance": 4,
+   "dark_box": null
+  },
+  {
+   "name": "nav04_280_160_100",
+   "tag": "NAV-04",
+   "floor": "flat170",
+   "jpeg": "nav04_280_160_100.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     20,
+     160,
+     619,
+     335
+    ]
+   ],
+   "wall": [
+    [
+     20,
+     280
+    ],
+    [
+     619,
+     160
+    ],
+    [
+     619,
+     215
+    ],
+    [
+     20,
+     335
+    ]
+   ],
+   "wall_bounds": [
+    20,
+    160,
+    619,
+    335
+   ],
+   "tolerance": 4,
+   "dark_box": null
+  },
+  {
+   "name": "nav04_280_160_235",
+   "tag": "NAV-04",
+   "floor": "flat170",
+   "jpeg": "nav04_280_160_235.jpg",
+   "frame_regions": [
+    [
+     153,
+     115,
+     213,
+     164
+    ],
+    [
+     19,
+     160,
+     620,
+     335
+    ]
+   ],
+   "wall": [
+    [
+     20,
+     280
+    ],
+    [
+     619,
+     160
+    ],
+    [
+     619,
+     215
+    ],
+    [
+     20,
+     335
+    ]
+   ],
+   "wall_bounds": [
+    20,
+    160,
+    619,
+    335
+   ],
+   "tolerance": 4,
+   "dark_box": null
+  },
+  {
+   "name": "nav05_100",
+   "tag": "NAV-05",
+   "floor": "flat170",
+   "jpeg": "nav05_100.jpg",
+   "frame_regions": [
+    [
+     274,
+     100,
+     334,
+     399
+    ],
+    [
+     154,
+     116,
+     212,
+     163
+    ]
+   ],
+   "wall": null,
+   "wall_bounds": [
+    274,
+    100,
+    334,
+    399
+   ],
+   "tolerance": 1,
+   "dark_box": null
+  },
+  {
+   "name": "nav05_220",
+   "tag": "NAV-05",
+   "floor": "flat170",
+   "jpeg": "nav05_220.jpg",
+   "frame_regions": [
+    [
+     274,
+     100,
+     334,
+     399
+    ],
+    [
+     154,
+     116,
+     212,
+     163
+    ]
+   ],
+   "wall": null,
+   "wall_bounds": [
+    274,
+    100,
+    334,
+    399
+   ],
+   "tolerance": 1,
+   "dark_box": null
+  },
+  {
+   "name": "nav07_issue_bare",
+   "tag": "NAV-07",
+   "floor": "flat75",
+   "jpeg": "nav07_issue_bare.jpg",
+   "frame_regions": [
+    [
+     0,
+     140,
+     540,
+     252
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     140
+    ],
+    [
+     540,
+     210
+    ],
+    [
+     540,
+     252
+    ],
+    [
+     0,
+     182
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav07_issue_block",
+   "tag": "NAV-07",
+   "floor": "flat75",
+   "jpeg": "nav07_issue_block.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     200,
+     540,
+     289
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     200
+    ],
+    [
+     540,
+     250
+    ],
+    [
+     540,
+     289
+    ],
+    [
+     0,
+     239
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav07_200_220_34",
+   "tag": "NAV-07",
+   "floor": "flat75",
+   "jpeg": "nav07_200_220_34.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     200,
+     540,
+     254
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     200
+    ],
+    [
+     540,
+     220
+    ],
+    [
+     540,
+     254
+    ],
+    [
+     0,
+     234
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav07_220_200_34",
+   "tag": "NAV-07",
+   "floor": "flat75",
+   "jpeg": "nav07_220_200_34.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     200,
+     540,
+     254
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     220
+    ],
+    [
+     540,
+     200
+    ],
+    [
+     540,
+     234
+    ],
+    [
+     0,
+     254
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav07_200_220_38",
+   "tag": "NAV-07",
+   "floor": "flat75",
+   "jpeg": "nav07_200_220_38.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     200,
+     540,
+     258
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     200
+    ],
+    [
+     540,
+     220
+    ],
+    [
+     540,
+     258
+    ],
+    [
+     0,
+     238
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav07_220_200_38",
+   "tag": "NAV-07",
+   "floor": "flat75",
+   "jpeg": "nav07_220_200_38.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     200,
+     540,
+     258
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     220
+    ],
+    [
+     540,
+     200
+    ],
+    [
+     540,
+     238
+    ],
+    [
+     0,
+     258
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav07_200_220_44",
+   "tag": "NAV-07",
+   "floor": "flat75",
+   "jpeg": "nav07_200_220_44.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     200,
+     540,
+     264
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     200
+    ],
+    [
+     540,
+     220
+    ],
+    [
+     540,
+     264
+    ],
+    [
+     0,
+     244
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav07_220_200_44",
+   "tag": "NAV-07",
+   "floor": "flat75",
+   "jpeg": "nav07_220_200_44.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     200,
+     540,
+     264
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     220
+    ],
+    [
+     540,
+     200
+    ],
+    [
+     540,
+     244
+    ],
+    [
+     0,
+     264
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav07_200_240_34",
+   "tag": "NAV-07",
+   "floor": "flat75",
+   "jpeg": "nav07_200_240_34.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     200,
+     540,
+     274
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     200
+    ],
+    [
+     540,
+     240
+    ],
+    [
+     540,
+     274
+    ],
+    [
+     0,
+     234
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav07_240_200_34",
+   "tag": "NAV-07",
+   "floor": "flat75",
+   "jpeg": "nav07_240_200_34.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     200,
+     540,
+     274
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     240
+    ],
+    [
+     540,
+     200
+    ],
+    [
+     540,
+     234
+    ],
+    [
+     0,
+     274
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav07_200_240_38",
+   "tag": "NAV-07",
+   "floor": "flat75",
+   "jpeg": "nav07_200_240_38.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     200,
+     540,
+     278
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     200
+    ],
+    [
+     540,
+     240
+    ],
+    [
+     540,
+     278
+    ],
+    [
+     0,
+     238
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav07_240_200_38",
+   "tag": "NAV-07",
+   "floor": "flat75",
+   "jpeg": "nav07_240_200_38.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     200,
+     540,
+     278
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     240
+    ],
+    [
+     540,
+     200
+    ],
+    [
+     540,
+     238
+    ],
+    [
+     0,
+     278
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav07_200_240_44",
+   "tag": "NAV-07",
+   "floor": "flat75",
+   "jpeg": "nav07_200_240_44.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     200,
+     540,
+     284
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     200
+    ],
+    [
+     540,
+     240
+    ],
+    [
+     540,
+     284
+    ],
+    [
+     0,
+     244
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav07_240_200_44",
+   "tag": "NAV-07",
+   "floor": "flat75",
+   "jpeg": "nav07_240_200_44.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     200,
+     540,
+     284
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     240
+    ],
+    [
+     540,
+     200
+    ],
+    [
+     540,
+     244
+    ],
+    [
+     0,
+     284
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav07_200_270_34",
+   "tag": "NAV-07",
+   "floor": "flat75",
+   "jpeg": "nav07_200_270_34.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     200,
+     540,
+     304
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     200
+    ],
+    [
+     540,
+     270
+    ],
+    [
+     540,
+     304
+    ],
+    [
+     0,
+     234
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav07_270_200_34",
+   "tag": "NAV-07",
+   "floor": "flat75",
+   "jpeg": "nav07_270_200_34.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     200,
+     540,
+     304
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     270
+    ],
+    [
+     540,
+     200
+    ],
+    [
+     540,
+     234
+    ],
+    [
+     0,
+     304
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav07_200_270_38",
+   "tag": "NAV-07",
+   "floor": "flat75",
+   "jpeg": "nav07_200_270_38.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     200,
+     540,
+     308
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     200
+    ],
+    [
+     540,
+     270
+    ],
+    [
+     540,
+     308
+    ],
+    [
+     0,
+     238
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav07_270_200_38",
+   "tag": "NAV-07",
+   "floor": "flat75",
+   "jpeg": "nav07_270_200_38.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     200,
+     540,
+     308
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     270
+    ],
+    [
+     540,
+     200
+    ],
+    [
+     540,
+     238
+    ],
+    [
+     0,
+     308
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav07_200_270_44",
+   "tag": "NAV-07",
+   "floor": "flat75",
+   "jpeg": "nav07_200_270_44.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     200,
+     540,
+     314
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     200
+    ],
+    [
+     540,
+     270
+    ],
+    [
+     540,
+     314
+    ],
+    [
+     0,
+     244
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav07_270_200_44",
+   "tag": "NAV-07",
+   "floor": "flat75",
+   "jpeg": "nav07_270_200_44.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     200,
+     540,
+     314
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     270
+    ],
+    [
+     540,
+     200
+    ],
+    [
+     540,
+     244
+    ],
+    [
+     0,
+     314
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav08_top385_s30_t34",
+   "tag": "NAV-08",
+   "floor": "flat75",
+   "jpeg": "nav08_top385_s30_t34.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     385,
+     46,
+     431
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     385
+    ],
+    [
+     540,
+     415
+    ],
+    [
+     540,
+     449
+    ],
+    [
+     0,
+     419
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav08_top385_s30_t38",
+   "tag": "NAV-08",
+   "floor": "flat75",
+   "jpeg": "nav08_top385_s30_t38.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     385,
+     540,
+     453
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     385
+    ],
+    [
+     540,
+     415
+    ],
+    [
+     540,
+     453
+    ],
+    [
+     0,
+     423
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav08_top385_s-30_t34",
+   "tag": "NAV-08",
+   "floor": "flat75",
+   "jpeg": "nav08_top385_s-30_t34.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     355,
+     540,
+     419
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     385
+    ],
+    [
+     540,
+     355
+    ],
+    [
+     540,
+     389
+    ],
+    [
+     0,
+     419
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav08_top385_s-30_t38",
+   "tag": "NAV-08",
+   "floor": "flat75",
+   "jpeg": "nav08_top385_s-30_t38.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     355,
+     540,
+     423
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     385
+    ],
+    [
+     540,
+     355
+    ],
+    [
+     540,
+     393
+    ],
+    [
+     0,
+     423
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav08_top395_s30_t34",
+   "tag": "NAV-08",
+   "floor": "flat75",
+   "jpeg": "nav08_top395_s30_t34.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     395
+    ],
+    [
+     540,
+     425
+    ],
+    [
+     540,
+     459
+    ],
+    [
+     0,
+     429
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav08_top395_s30_t38",
+   "tag": "NAV-08",
+   "floor": "flat75",
+   "jpeg": "nav08_top395_s30_t38.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     395
+    ],
+    [
+     540,
+     425
+    ],
+    [
+     540,
+     463
+    ],
+    [
+     0,
+     433
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav08_top395_s-30_t34",
+   "tag": "NAV-08",
+   "floor": "flat75",
+   "jpeg": "nav08_top395_s-30_t34.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     365,
+     540,
+     429
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     395
+    ],
+    [
+     540,
+     365
+    ],
+    [
+     540,
+     399
+    ],
+    [
+     0,
+     429
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav08_top395_s-30_t38",
+   "tag": "NAV-08",
+   "floor": "flat75",
+   "jpeg": "nav08_top395_s-30_t38.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     365,
+     540,
+     433
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     395
+    ],
+    [
+     540,
+     365
+    ],
+    [
+     540,
+     403
+    ],
+    [
+     0,
+     433
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav08_top405_s30_t34",
+   "tag": "NAV-08",
+   "floor": "flat75",
+   "jpeg": "nav08_top405_s30_t34.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     405
+    ],
+    [
+     540,
+     435
+    ],
+    [
+     540,
+     469
+    ],
+    [
+     0,
+     439
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav08_top405_s30_t38",
+   "tag": "NAV-08",
+   "floor": "flat75",
+   "jpeg": "nav08_top405_s30_t38.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     405
+    ],
+    [
+     540,
+     435
+    ],
+    [
+     540,
+     473
+    ],
+    [
+     0,
+     443
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav08_top405_s-30_t34",
+   "tag": "NAV-08",
+   "floor": "flat75",
+   "jpeg": "nav08_top405_s-30_t34.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     316,
+     375,
+     540,
+     421
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     405
+    ],
+    [
+     540,
+     375
+    ],
+    [
+     540,
+     409
+    ],
+    [
+     0,
+     439
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "nav08_top405_s-30_t38",
+   "tag": "NAV-08",
+   "floor": "flat75",
+   "jpeg": "nav08_top405_s-30_t38.jpg",
+   "frame_regions": [
+    [
+     154,
+     116,
+     212,
+     163
+    ],
+    [
+     0,
+     375,
+     540,
+     443
+    ]
+   ],
+   "wall": [
+    [
+     0,
+     405
+    ],
+    [
+     540,
+     375
+    ],
+    [
+     540,
+     413
+    ],
+    [
+     0,
+     443
+    ]
+   ],
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": null
+  },
+  {
+   "name": "replay_frame3",
+   "tag": "frame3",
+   "floor": "scene0",
+   "jpeg": "replay_frame3.jpg",
+   "frame_regions": [
+    [
+     153,
+     192,
+     206,
+     237
+    ],
+    [
+     364,
+     192,
+     417,
+     237
+    ]
+   ],
+   "wall": null,
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": [
+    380,
+    294,
+    415,
+    337
+   ]
+  },
+  {
+   "name": "replay_count1",
+   "tag": "replay",
+   "floor": "scene0",
+   "jpeg": "replay_count1.jpg",
+   "frame_regions": [
+    [
+     364,
+     192,
+     417,
+     237
+    ]
+   ],
+   "wall": null,
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": [
+    380,
+    294,
+    415,
+    337
+   ]
+  },
+  {
+   "name": "replay_count3",
+   "tag": "replay",
+   "floor": "scene0",
+   "jpeg": "replay_count3.jpg",
+   "frame_regions": [
+    [
+     153,
+     192,
+     206,
+     237
+    ],
+    [
+     364,
+     192,
+     417,
+     237
+    ],
+    [
+     300,
+     285,
+     353,
+     330
+    ]
+   ],
+   "wall": null,
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": [
+    380,
+    294,
+    415,
+    337
+   ]
+  },
+  {
+   "name": "replay_roof",
+   "tag": "replay",
+   "floor": "scene0",
+   "jpeg": "replay_roof.jpg",
+   "frame_regions": [
+    [
+     153,
+     192,
+     206,
+     237
+    ],
+    [
+     364,
+     192,
+     417,
+     237
+    ],
+    [
+     52,
+     350,
+     121,
+     426
+    ]
+   ],
+   "wall": null,
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": [
+    380,
+    294,
+    415,
+    337
+   ]
+  },
+  {
+   "name": "replay_wall",
+   "tag": "replay",
+   "floor": "scene0",
+   "jpeg": "replay_wall.jpg",
+   "frame_regions": [
+    [
+     153,
+     192,
+     206,
+     237
+    ],
+    [
+     364,
+     192,
+     417,
+     237
+    ],
+    [
+     0,
+     249,
+     639,
+     337
+    ]
+   ],
+   "wall": null,
+   "wall_bounds": null,
+   "tolerance": 0,
+   "dark_box": [
+    380,
+    294,
+    415,
+    337
+   ]
+  }
+ ]
+}
