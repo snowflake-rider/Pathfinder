@@ -4,9 +4,9 @@
 
 **Checks that run on a real aarch64 Linux host instead of this Mac.**
 
-![Bash](https://img.shields.io/badge/bash-script-4EAA25?style=flat-square&logo=gnubash&logoColor=white) [![spec Review](https://img.shields.io/badge/spec-Review-0a7ea4?style=flat-square)](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) ![check proof3_arm64.sh](https://img.shields.io/badge/check-proof3__arm64.sh-2ea44f?style=flat-square)
+![Bash](https://img.shields.io/badge/bash-script-4EAA25?style=flat-square&logo=gnubash&logoColor=white) [![spec Review](https://img.shields.io/badge/spec-Review-0a7ea4?style=flat-square)](../../docs/verification.md) ![check proof3_arm64.sh](https://img.shields.io/badge/check-proof3__arm64.sh-2ea44f?style=flat-square)
 
-**[↑ Parent folder](../README.en.md) · [Root README](../../README.en.md) · [Design doc](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) · [At a glance](#at-a-glance)**
+**[↑ Parent folder](../README.en.md) · [Root README](../../README.en.md) · [Docs](../../docs/verification.md) · [At a glance](#at-a-glance)**
 
 Check in one line: `bash tests/remote/proof3_arm64.sh`
 
@@ -16,7 +16,7 @@ Check in one line: `bash tests/remote/proof3_arm64.sh`
 
 ---
 
-They stand in for the arm64 VM that the design doc asks for. They never run on Pi160, AI-G or D3-G.
+They stand in for the arm64 VM that [the verification doc](../../docs/verification.md) asks for. They never run on Pi160, AI-G or D3-G.
 
 | Script | Proves |
 | --- | --- |
@@ -78,7 +78,7 @@ On exit, even after a failure, the script stops the relay and every process star
 | Item | Details |
 | --- | --- |
 | 📦 **Owner** | Not named in [BUILD_PLAN.md](../../BUILD_PLAN.md) |
-| 📐 **Spec** | [design doc](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) › Review › "The venv publish smoke test"; Verification › Venv smoke test |
+| 📐 **Spec** | [`docs/verification.md`](../../docs/verification.md): "The venv publish smoke test", Venv smoke test |
 | ✅ **Check** | `bash tests/remote/proof3_arm64.sh` |
 
 <p align="right"><a href="../../README.en.md">↩ Back to top-level README</a></p>

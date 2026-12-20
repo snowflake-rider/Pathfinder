@@ -4,9 +4,9 @@
 
 **Viewer 테스트: `render(view)`, React 페이지, 두 언어, 이름 짓기 채팅.**
 
-![Bun](https://img.shields.io/badge/bun-test-000000?style=flat-square&logo=bun&logoColor=white) ![owner P6](https://img.shields.io/badge/owner-P6-6f42c1?style=flat-square) [![spec Verification](https://img.shields.io/badge/spec-Verification-0a7ea4?style=flat-square)](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) ![check bun test tests/ui](https://img.shields.io/badge/check-bun%20test%20tests%2Fui-2ea44f?style=flat-square)
+![Bun](https://img.shields.io/badge/bun-test-000000?style=flat-square&logo=bun&logoColor=white) ![owner P6](https://img.shields.io/badge/owner-P6-6f42c1?style=flat-square) [![spec Verification](https://img.shields.io/badge/spec-Verification-0a7ea4?style=flat-square)](../../docs/verification.md) ![check bun test tests/ui](https://img.shields.io/badge/check-bun%20test%20tests%2Fui-2ea44f?style=flat-square)
 
-**[↑ 상위 폴더](../README.md) · [루트 README](../../README.md) · [설계 문서](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) · [한눈에 보기](#한눈에-보기)**
+**[↑ 상위 폴더](../README.md) · [루트 README](../../README.md) · [문서](../../docs/verification.md) · [한눈에 보기](#한눈에-보기)**
 
 한 줄로 검사: `bun test tests/ui`
 
@@ -30,7 +30,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 📦 **담당** | P6, [BUILD_PLAN.md](../../BUILD_PLAN.md) 참고 |
-| 📐 **명세** | [설계 문서](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) › Verification › View poll, Traffic side. 설계 문서가 기준이며, 이 파일은 그곳을 가리키기만 합니다. |
+| 📐 **명세** | [`docs/verification.md`](../../docs/verification.md): View poll, Traffic side |
 | ✅ **검사** | `bun test tests/ui` |
 
 <p align="right"><a href="../../README.md">↩ 상위 README로</a></p>

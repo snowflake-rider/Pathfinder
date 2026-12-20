@@ -4,9 +4,9 @@
 
 **순수 내비게이션 코어.**
 
-![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white) [![owner P0–P3](https://img.shields.io/badge/owner-P0%E2%80%93P3-6f42c1?style=flat-square)](../../../BUILD_PLAN.md) [![spec Pi160 › Core](https://img.shields.io/badge/spec-Pi160%20%E2%80%BA%20Core-0a7ea4?style=flat-square)](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) ![check pytest tests/core](https://img.shields.io/badge/check-pytest%20tests/core-2ea44f?style=flat-square)
+![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white) [![owner P0–P3](https://img.shields.io/badge/owner-P0%E2%80%93P3-6f42c1?style=flat-square)](../../../BUILD_PLAN.md) [![spec Pi160 › Core](https://img.shields.io/badge/spec-Pi160%20%E2%80%BA%20Core-0a7ea4?style=flat-square)](../../../docs/pi160-core.md) ![check pytest tests/core](https://img.shields.io/badge/check-pytest%20tests/core-2ea44f?style=flat-square)
 
-**[↑ 상위 폴더](../README.md) · [루트 README](../../../README.md) · [설계 문서](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) · [한눈에 보기](#한눈에-보기)**
+**[↑ 상위 폴더](../README.md) · [루트 README](../../../README.md) · [문서](../../../docs/pi160-core.md) · [한눈에 보기](#한눈에-보기)**
 
 한 줄로 검사: `uv run pytest tests/core`
 
@@ -34,9 +34,7 @@ P0가 먼저 모든 파일을 타입이 붙은 스텁으로 씁니다. 스텁마
 | 항목 | 내용 |
 | --- | --- |
 | 📦 **담당** | P0, P1, P2, P3(파일별), [BUILD_PLAN.md](../../../BUILD_PLAN.md) 참고 |
-| 📐 **명세** | [설계 문서](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) › Pi160 › Core, Boards › Floor detection |
+| 📐 **명세** | [`docs/pi160-core.md`](../../../docs/pi160-core.md); [`docs/boards.md`](../../../docs/boards.md): Floor detection |
 | ✅ **검사** | `uv run pytest tests/core`, 그다음 게이트 모델([`prove-nav-gate`](../../../.claude/skills/prove-nav-gate/SKILL.md)) |
-
-설계 문서가 기준입니다. 이 파일은 문서를 가리키기만 합니다.
 
 <p align="right"><a href="../../../README.md">↩ 상위 README로</a></p>

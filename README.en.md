@@ -2,9 +2,7 @@
 
 # Pathfinder
 
-A from-scratch rebuild of topst-mini navigation, with the same behavior and stack.
-
-**[Design doc](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) · [Quick start](#quick-start) · [Data flow](#data-flow) · [Repository map](#repository-map) · [Rules](#rules-that-never-relax) · [BUILD_PLAN](BUILD_PLAN.md)**
+**[Docs](docs/README.md) · [Quick start](#quick-start) · [Data flow](#data-flow) · [Repository map](#repository-map) · [BUILD_PLAN](BUILD_PLAN.md)**
 
 Check everything in one line: `make verify`
 
@@ -20,9 +18,6 @@ Check everything in one line: `make verify`
 [![TimescaleDB](https://img.shields.io/badge/TimescaleDB-recorder-FDB515?style=flat-square&logo=timescale&logoColor=white)](recorder/README.en.md)
 
 [![make verify: passing](https://img.shields.io/badge/make_verify-passing-2EA043?style=flat-square)](Makefile)
-[![status: hypothetical rebuild](https://img.shields.io/badge/status-hypothetical_rebuild-8250DF?style=flat-square)](#status)
-[![branch build/2026-12-20](https://img.shields.io/badge/branch-build%2F2026--12--20-555555?style=flat-square&logo=git&logoColor=white)](BUILD_PLAN.md)
-[![Design doc](https://img.shields.io/badge/design-Claude_Doc-D97757?style=flat-square&logo=claude&logoColor=white)](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih)
 
 **English** · [한국어](README.md)
 
@@ -30,15 +25,9 @@ Check everything in one line: `make verify`
 
 ## Overview
 
-Pathfinder (repository `topst-rebuild`) rebuilds topst-mini navigation from scratch: Python on Pi160, C on AI-G (YOLOv8s), Python on D3-G (OpenCV), and the Mac side in Bun and C.
+Pathfinder (repository `topst-rebuild`) is navigation that finds a route from BEV-CAM frames. Four machines share the work. Pi160 runs the navigation, AI-G detects people, D3-G replies with floor regions, and the Mac mini records the results and serves the viewer. Pi160 runs Python, AI-G runs C (YOLOv8s), D3-G runs Python (OpenCV), and the Mac mini runs Bun (TypeScript) and C.
 
-The design lives in one place, the [Pathfinder navigation design](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) Claude Doc. The doc owns the design and the rules. The code owns the exact values. The doc's Overview › Lookup says which tab answers which question and where its values live in the code. The original system, topst-mini, is a separate local checkout (`../topst-mini`). Read it, never edit it from here.
-
-### Status
-
-- Built on 2026-12-20 on branch `build/2026-12-20`.
-- `make verify` passes, and the replay runs end to end on the Mac.
-- The rebuild is hypothetical. It never runs on the real machines. Every machine, camera and link is assumed to work 100%, so nothing drops or slows down. Software faults are still handled.
+The design lives in [`docs/`](docs/README.md).
 
 ## Machines
 
@@ -149,10 +138,11 @@ Then open `http://127.0.0.1:8765`.
 
 ## Repository map
 
-Every folder has its own README in English and Korean (`README.md` in Korean, the default, and `README.en.md` in English). Each one names what the folder holds, the package that owns it, the doc tab that specifies it, and the command that checks it.
+Every folder has its own README in English and Korean (`README.md` in Korean, the default, and `README.en.md` in English). Each one names what the folder holds, the package that owns it, the doc that specifies it, and the command that checks it.
 
 | Folder | Holds |
 | --- | --- |
+| [`docs/`](docs/README.md) | Design docs |
 | [`src/topst_nav/`](src/topst_nav/README.en.md) | Pi160 worker: `core/` (pure reducer), `io/` (shell), `replay/` (fakes) |
 | [`boards/`](boards/README.en.md) | AI-G C worker and D3-G floor worker |
 | [`protocol/`](protocol/README.en.md), [`proto/`](proto/README.en.md) | Board wire constants; protobuf messages and `event_id` |
@@ -164,18 +154,8 @@ Every folder has its own README in English and Korean (`README.md` in Korean, th
 | [`.claude/skills/`](.claude/skills/) | [`prove-nav-gate`](.claude/skills/prove-nav-gate/SKILL.md), [`verify-topst-nav`](.claude/skills/verify-topst-nav/SKILL.md) |
 | [`diagrams/`](diagrams/) | Diagram sources |
 
-## Rules that never relax
-
-- Use BEV-CAM only. Never start, stream or use the rover's front camera.
-- Keep `path: []` and `motion_clearance: null`. Nothing commands rover motion.
-- Each search uses every D3-G region from the same JPEG. AI-G reports people only and never adds obstacles. An empty D3-G list blocks the search. Never substitute an earlier layout.
-- The empty-floor reference is calibration, not a layout. It may add obstacles or reject a frame, never mark space as free.
-- No traffic light reading ever affects a navigation decision.
-- A person, a stale input, or a missing or invalid reply hides the route. It returns after three fresh, person-free pairs in a row.
-- All navigation state lives in `NavState` and changes only through `step()`. `core/` is pure: no I/O, no clock reads.
-
 ## Docs
 
-- [Pathfinder navigation design](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih): the spec, a Claude Doc. It owns the design and the rules.
+- [docs/README.md](docs/README.md): index of the design docs.
 - [BUILD_PLAN.md](BUILD_PLAN.md): packages P0 to P7, who owns which files, and the priority order.
 - [CLAUDE.md](CLAUDE.md): rules for agents.

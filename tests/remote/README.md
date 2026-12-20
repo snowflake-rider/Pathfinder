@@ -4,9 +4,9 @@
 
 **이 Mac 대신 실제 aarch64 Linux 호스트에서 돌리는 검사.**
 
-![Bash](https://img.shields.io/badge/bash-script-4EAA25?style=flat-square&logo=gnubash&logoColor=white) [![spec Review](https://img.shields.io/badge/spec-Review-0a7ea4?style=flat-square)](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) ![check proof3_arm64.sh](https://img.shields.io/badge/check-proof3__arm64.sh-2ea44f?style=flat-square)
+![Bash](https://img.shields.io/badge/bash-script-4EAA25?style=flat-square&logo=gnubash&logoColor=white) [![spec Review](https://img.shields.io/badge/spec-Review-0a7ea4?style=flat-square)](../../docs/verification.md) ![check proof3_arm64.sh](https://img.shields.io/badge/check-proof3__arm64.sh-2ea44f?style=flat-square)
 
-**[↑ 상위 폴더](../README.md) · [루트 README](../../README.md) · [설계 문서](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) · [한눈에 보기](#한눈에-보기)**
+**[↑ 상위 폴더](../README.md) · [루트 README](../../README.md) · [문서](../../docs/verification.md) · [한눈에 보기](#한눈에-보기)**
 
 한 줄로 검사: `bash tests/remote/proof3_arm64.sh`
 
@@ -16,7 +16,7 @@
 
 ---
 
-설계 문서가 요구하는 arm64 VM을 대신합니다. Pi160, AI-G, D3-G에서는 절대 실행하지 않습니다.
+[검증 문서](../../docs/verification.md)가 요구하는 arm64 VM을 대신합니다. Pi160, AI-G, D3-G에서는 절대 실행하지 않습니다.
 
 | 스크립트 | 증명하는 것 |
 | --- | --- |
@@ -78,7 +78,7 @@ PROOF3_HOST=pi@other-host bash tests/remote/proof3_arm64.sh
 | 항목 | 내용 |
 | --- | --- |
 | 📦 **담당** | [BUILD_PLAN.md](../../BUILD_PLAN.md)에 명시되지 않음 |
-| 📐 **명세** | [설계 문서](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) › Review › "The venv publish smoke test"; Verification › Venv smoke test |
+| 📐 **명세** | [`docs/verification.md`](../../docs/verification.md): "The venv publish smoke test", Venv smoke test |
 | ✅ **검사** | `bash tests/remote/proof3_arm64.sh` |
 
 <p align="right"><a href="../../README.md">↩ 상위 README로</a></p>

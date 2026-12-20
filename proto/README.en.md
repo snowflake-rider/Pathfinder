@@ -4,9 +4,9 @@
 
 **`crosswalk.proto` and `event_id.py` (uuid5).**
 
-![Protocol Buffers](https://img.shields.io/badge/Protocol%20Buffers-4285F4?style=flat-square) ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) [![owner: P0](https://img.shields.io/badge/owner-P0-6f42c1?style=flat-square)](../BUILD_PLAN.md) [![spec: Mac mini › Protobuf plan](https://img.shields.io/badge/spec-Mac%20mini%20%E2%80%BA%20Protobuf%20plan-0a7ea4?style=flat-square)](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) ![check: make proto + pytest](https://img.shields.io/badge/check-make%20proto%20%2B%20pytest-2ea44f?style=flat-square)
+![Protocol Buffers](https://img.shields.io/badge/Protocol%20Buffers-4285F4?style=flat-square) ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) [![owner: P0](https://img.shields.io/badge/owner-P0-6f42c1?style=flat-square)](../BUILD_PLAN.md) [![spec: Mac mini › Protobuf plan](https://img.shields.io/badge/spec-Mac%20mini%20%E2%80%BA%20Protobuf%20plan-0a7ea4?style=flat-square)](../docs/mac-mini.md) ![check: make proto + pytest](https://img.shields.io/badge/check-make%20proto%20%2B%20pytest-2ea44f?style=flat-square)
 
-**[Root README](../README.en.md) · [Design doc](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) · [At a glance](#at-a-glance)**
+**[Root README](../README.en.md) · [Docs](../docs/mac-mini.md) · [At a glance](#at-a-glance)**
 
 Check in one line: `make proto && uv run pytest tests/test_contracts.py`
 
@@ -26,7 +26,7 @@ Check in one line: `make proto && uv run pytest tests/test_contracts.py`
 | Item | Details |
 | --- | --- |
 | 📦 **Owner** | P0, see [BUILD_PLAN.md](../BUILD_PLAN.md) |
-| 📐 **Spec** | [design doc](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) › Mac mini › Protobuf plan, Mac mini › NATS path |
+| 📐 **Spec** | [`docs/mac-mini.md`](../docs/mac-mini.md): Protobuf plan, NATS path |
 | ✅ **Check** | `make proto && uv run pytest tests/test_contracts.py` |
 
 The doc owns the design and the rules; the code owns the exact values.
