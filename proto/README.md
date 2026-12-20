@@ -2,29 +2,29 @@
 
 # `proto`
 
-**`crosswalk.proto` and `event_id.py` (uuid5).**
+**`crosswalk.proto`와 `event_id.py` (uuid5).**
 
 ![Protocol Buffers](https://img.shields.io/badge/Protocol%20Buffers-4285F4?style=flat-square) ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) [![owner: P0](https://img.shields.io/badge/owner-P0-6f42c1?style=flat-square)](../BUILD_PLAN.md) [![spec: Mac mini › Protobuf plan](https://img.shields.io/badge/spec-Mac%20mini%20%E2%80%BA%20Protobuf%20plan-0a7ea4?style=flat-square)](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) ![check: make proto + pytest](https://img.shields.io/badge/check-make%20proto%20%2B%20pytest-2ea44f?style=flat-square)
 
-**English** · [한국어](README.ko.md)
+[English](README.en.md) · **한국어**
 
 </div>
 
 ---
 
-| File | Holds |
+| 파일 | 내용 |
 | --- | --- |
-| [`crosswalk.proto`](crosswalk.proto) | GridState; SignalState and Heartbeat copied from signal-node |
+| [`crosswalk.proto`](crosswalk.proto) | GridState. SignalState와 Heartbeat는 signal-node에서 복사 |
 | [`event_id.py`](event_id.py) | event_id (uuid5) |
 
-## At a glance
+## 한눈에 보기
 
 | | |
 | --- | --- |
-| 📦 **Owner** | P0, see [BUILD_PLAN.md](../BUILD_PLAN.md) |
-| 📐 **Spec** | [design doc](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) › Mac mini › Protobuf plan, Mac mini › NATS path |
-| ✅ **Check** | `make proto && uv run pytest tests/test_contracts.py` |
+| 📦 **담당** | P0, [BUILD_PLAN.md](../BUILD_PLAN.md) 참고 |
+| 📐 **명세** | [설계 문서](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) › Mac mini › Protobuf plan, Mac mini › NATS path |
+| ✅ **검사** | `make proto && uv run pytest tests/test_contracts.py` |
 
-The doc owns the design and the rules; the code owns the exact values.
+설계와 규칙은 문서가 정하고, 정확한 값은 코드가 정합니다.
 
-<p align="right"><a href="../README.md">↩ Back to top-level README</a></p>
+<p align="right"><a href="../README.md">↩ 상위 README로</a></p>

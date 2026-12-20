@@ -2,7 +2,7 @@
 
 # Pathfinder
 
-A from-scratch rebuild of topst-mini navigation, with the same behavior and stack.
+topst-mini 내비게이션을 같은 동작과 같은 스택으로 처음부터 다시 만든 프로젝트입니다.
 
 [![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
 [![uv 0.14](https://img.shields.io/badge/uv-0.14-DE5FE9?style=flat-square&logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
@@ -16,75 +16,75 @@ A from-scratch rebuild of topst-mini navigation, with the same behavior and stac
 [![TimescaleDB](https://img.shields.io/badge/TimescaleDB-recorder-FDB515?style=flat-square&logo=timescale&logoColor=white)](recorder/README.md)
 
 [![make verify: passing](https://img.shields.io/badge/make_verify-passing-2EA043?style=flat-square)](Makefile)
-[![status: hypothetical rebuild](https://img.shields.io/badge/status-hypothetical_rebuild-8250DF?style=flat-square)](#status)
+[![status: hypothetical rebuild](https://img.shields.io/badge/status-hypothetical_rebuild-8250DF?style=flat-square)](#상태)
 [![branch build/2026-12-20](https://img.shields.io/badge/branch-build%2F2026--12--20-555555?style=flat-square&logo=git&logoColor=white)](BUILD_PLAN.md)
 [![Design doc](https://img.shields.io/badge/design-Claude_Doc-D97757?style=flat-square&logo=claude&logoColor=white)](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih)
 
-**English** · [한국어](README.ko.md)
+[English](README.en.md) · **한국어**
 
 </div>
 
-## Overview
+## 개요
 
-Pathfinder (repository `topst-rebuild`) rebuilds topst-mini navigation from scratch: Python on Pi160, C on AI-G (YOLOv8s), Python on D3-G (OpenCV), and the Mac side in Bun and C.
+Pathfinder(저장소 이름 `topst-rebuild`)는 topst-mini 내비게이션을 처음부터 다시 만듭니다. Pi160은 Python, AI-G는 C(YOLOv8s), D3-G는 Python(OpenCV), Mac 쪽은 Bun과 C로 작성합니다.
 
-The design lives in one place, the [Pathfinder navigation design](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) Claude Doc. The doc owns the design and the rules. The code owns the exact values. The doc's Overview › Lookup says which tab answers which question and where its values live in the code. The original system, topst-mini, is a separate local checkout (`../topst-mini`). Read it, never edit it from here.
+설계는 한곳에만 있습니다. [Pathfinder navigation design](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) Claude Doc입니다. 설계와 규칙은 문서가 정하고, 정확한 값은 코드가 정합니다. 문서의 Overview › Lookup에서 어떤 질문을 어느 탭이 답하는지, 그 값이 코드 어디에 있는지 찾을 수 있습니다. 원래 시스템인 topst-mini는 별도의 로컬 체크아웃(`../topst-mini`)입니다. 읽기만 하고, 여기서 수정하지 않습니다.
 
-### Status
+### 상태
 
-- Built on 2026-12-20 on branch `build/2026-12-20`.
-- `make verify` passes, and the replay runs end to end on the Mac.
-- The rebuild is hypothetical. It never runs on the real machines. Every machine, camera and link is assumed to work 100%, so nothing drops or slows down. Software faults are still handled.
+- 2026-12-20에 `build/2026-12-20` 브랜치에서 빌드했습니다.
+- `make verify`가 통과하고, replay가 Mac에서 처음부터 끝까지 실행됩니다.
+- 이 재구축은 가정에 기반합니다. 실제 장비에서는 실행하지 않습니다. 모든 장비, 카메라, 링크가 100% 동작한다고 가정하므로, 끊기거나 느려지는 일은 없습니다. 소프트웨어 오류는 여전히 처리합니다.
 
-## Machines
+## 장비
 
-| Machine | Role | Language | Folder |
+| 장비 | 역할 | 언어 | 폴더 |
 | --- | --- | --- | --- |
-| Pi160 | Navigation worker. Reads BEV-CAM frames, sends each JPEG to both boards, runs the pure core, serves `GET /view` and `POST /command`, and publishes GridState. | Python 3.13 | [`src/topst_nav/`](src/topst_nav/README.md), [`deploy/`](deploy/README.md), [`nats/publisher/`](nats/publisher/README.md) |
-| AI-G | Person detection with YOLOv8s. Reports people (class 1) only. | C | [`boards/aig/`](boards/aig/README.md) |
-| D3-G | Floor worker. Replies with the floor regions of each JPEG. | Python (OpenCV) | [`boards/d3g/`](boards/d3g/README.md) |
-| Mac mini | Recorder. One Bun process serves the viewer and spawns the NATS consumer, which writes rows to TimescaleDB. | TypeScript (Bun), C | [`recorder/`](recorder/README.md), [`ui/`](ui/README.md), [`nats/consumer/`](nats/consumer/README.md) |
+| Pi160 | 내비게이션 worker. BEV-CAM 프레임을 읽고, 각 JPEG를 두 보드에 보내고, 순수 core를 실행하고, `GET /view`와 `POST /command`를 제공하고, GridState를 발행합니다. | Python 3.13 | [`src/topst_nav/`](src/topst_nav/README.md), [`deploy/`](deploy/README.md), [`nats/publisher/`](nats/publisher/README.md) |
+| AI-G | YOLOv8s로 사람을 감지합니다. 사람(class 1)만 보고합니다. | C | [`boards/aig/`](boards/aig/README.md) |
+| D3-G | 바닥 worker. 각 JPEG의 바닥 영역을 답합니다. | Python (OpenCV) | [`boards/d3g/`](boards/d3g/README.md) |
+| Mac mini | 레코더. Bun 프로세스 하나가 뷰어를 제공하고 NATS consumer를 띄우며, consumer는 TimescaleDB에 행을 씁니다. | TypeScript (Bun), C | [`recorder/`](recorder/README.md), [`ui/`](ui/README.md), [`nats/consumer/`](nats/consumer/README.md) |
 
-## Data flow
+## 데이터 흐름
 
 ```mermaid
 flowchart LR
   cam["BEV-CAM<br/>MJPEG"] --> capture
 
   subgraph pi160["Pi160 · src/topst_nav"]
-    capture["io/capture"] -->|"frame"| core["core step()<br/>NavState"]
-    core -->|"JPEG to both boards"| boards_io["io/boards"]
-    boards_io -->|"replies"| core
+    capture["io/capture"] -->|"프레임"| core["core step()<br/>NavState"]
+    core -->|"두 보드에 JPEG"| boards_io["io/boards"]
+    boards_io -->|"응답"| core
     core -->|"ViewState"| http["io/http<br/>GET /view, POST /command"]
     core -->|"GridState"| nats_io["io/nats"]
     nats_io -->|"stdin"| pub["nats/publisher (C)"]
   end
 
-  boards_io <-->|"JPEG, JSON reply"| aig["AI-G · boards/aig<br/>YOLOv8s, people only"]
-  boards_io <-->|"JPEG, JSON reply"| d3g["D3-G · boards/d3g<br/>floor regions"]
+  boards_io <-->|"JPEG, JSON 응답"| aig["AI-G · boards/aig<br/>YOLOv8s, 사람만"]
+  boards_io <-->|"JPEG, JSON 응답"| d3g["D3-G · boards/d3g<br/>바닥 영역"]
 
   pub --> stream[("NATS JetStream<br/>stream CROSSWALK")]
 
   subgraph mac["Mac mini"]
     consumer["nats/consumer (C)"] --> db[("TimescaleDB")]
-    consumer -->|"JSON lines"| recorder["recorder/ (Bun)"]
-    recorder -->|"serves 127.0.0.1:8765"| viewer["ui/ viewer"]
+    consumer -->|"JSON 줄"| recorder["recorder/ (Bun)"]
+    recorder -->|"127.0.0.1:8765에서 제공"| viewer["ui/ 뷰어"]
   end
 
   stream --> consumer
-  recorder -->|"proxies /view and /command"| http
+  recorder -->|"/view와 /command 프록시"| http
 ```
 
-## Quick start
+## 빠른 시작
 
-### Toolchain
+### 도구
 
-- Python 3.13 through [uv](https://docs.astral.sh/uv/). Every dev and test command runs through `uv run`.
-- TypeScript through [bun](https://bun.sh). The Makefile expects it at `~/.bun/bin/bun` (override with `BUN=`).
-- NATS clients in C on nats.c, with protobuf-c, `protoc` and `protoc-c`.
-- Docker, for the local NATS JetStream and TimescaleDB that `make services-up` starts from `recorder/compose.yml`.
+- Python 3.13은 [uv](https://docs.astral.sh/uv/)로 씁니다. 모든 개발 및 테스트 명령은 `uv run`으로 실행합니다.
+- TypeScript는 [bun](https://bun.sh)으로 씁니다. Makefile은 bun이 `~/.bun/bin/bun`에 있다고 봅니다(`BUN=`으로 바꿀 수 있습니다).
+- NATS 클라이언트는 nats.c 기반 C이며, protobuf-c, `protoc`, `protoc-c`가 필요합니다.
+- Docker가 필요합니다. `make services-up`이 `recorder/compose.yml`로 로컬 NATS JetStream과 TimescaleDB를 띄웁니다.
 
-### Install
+### 설치
 
 ```bash
 uv venv --python 3.13 .venv
@@ -92,65 +92,65 @@ uv pip install -r requirements-dev.txt
 bun install
 ```
 
-### Check and run
+### 검사와 실행
 
-| Command | What it does |
+| 명령 | 하는 일 |
 | --- | --- |
-| `make verify` | Runs everything: `verify-nav`, then `verify-mac`. |
-| `make verify-nav` | Runs the Python tests, `make -C boards/aig test`, and the gate model on the real core. |
-| `make verify-mac` | Starts the services, then runs `make -C nats test` and `bun test tests/recorder tests/server tests/ui`. |
-| `make proto` | Regenerates the Python and C code from `proto/crosswalk.proto`. |
-| `make replay` | Runs the Pi160 worker on this Mac with a fake camera and fake boards. The defaults are `PORT=8766` and `SCENARIO=clear`. |
-| `make services-up` | Starts NATS JetStream and TimescaleDB in Docker. |
-| `make services-down` | Stops them. |
+| `make verify` | 전부 실행합니다. `verify-nav` 다음에 `verify-mac`을 실행합니다. |
+| `make verify-nav` | Python 테스트, `make -C boards/aig test`, 실제 core에 대한 gate 모델을 실행합니다. |
+| `make verify-mac` | 서비스를 띄운 다음 `make -C nats test`와 `bun test tests/recorder tests/server tests/ui`를 실행합니다. |
+| `make proto` | `proto/crosswalk.proto`에서 Python과 C 코드를 다시 생성합니다. |
+| `make replay` | 가짜 카메라와 가짜 보드로 이 Mac에서 Pi160 worker를 실행합니다. 기본값은 `PORT=8766`, `SCENARIO=clear`입니다. |
+| `make services-up` | Docker에서 NATS JetStream과 TimescaleDB를 띄웁니다. |
+| `make services-down` | 그 서비스를 내립니다. |
 
-Run a replay and read its view:
+replay를 실행하고 view를 읽습니다.
 
 ```bash
 make replay SCENARIO=clear
 curl -s 127.0.0.1:8766/view
 ```
 
-The scenarios are `clear`, `wall`, `person`, `crc_bad`, `no_reference`, `empty`, `board_timeout`, `capture_end` and `stall` ([`scenarios.py`](src/topst_nav/replay/scenarios.py)).
+시나리오는 `clear`, `wall`, `person`, `crc_bad`, `no_reference`, `empty`, `board_timeout`, `capture_end`, `stall`입니다([`scenarios.py`](src/topst_nav/replay/scenarios.py)).
 
-Open the viewer against the replay:
+replay에 연결해 뷰어를 엽니다.
 
 ```bash
 make services-up
 TOPST_PI_URL=http://127.0.0.1:8766 bun recorder/main.ts
 ```
 
-Then open `http://127.0.0.1:8765`.
+그다음 `http://127.0.0.1:8765`를 엽니다.
 
-## Repository map
+## 저장소 구성
 
-Every folder has its own README in English and Korean (`README.md` and `README.ko.md`). Each one names what the folder holds, the package that owns it, the doc tab that specifies it, and the command that checks it.
+모든 폴더에 한국어 README(`README.md`, 기본)와 영어 README(`README.en.md`)가 있습니다. 각 README는 폴더에 담긴 것, 그 폴더를 맡은 패키지, 그 폴더를 정의하는 문서 탭, 그 폴더를 검사하는 명령을 적습니다.
 
-| Folder | Holds |
+| 폴더 | 내용 |
 | --- | --- |
-| [`src/topst_nav/`](src/topst_nav/README.md) | Pi160 worker: `core/` (pure reducer), `io/` (shell), `replay/` (fakes) |
-| [`boards/`](boards/README.md) | AI-G C worker and D3-G floor worker |
-| [`protocol/`](protocol/README.md), [`proto/`](proto/README.md) | Board wire constants; protobuf messages and `event_id` |
-| [`nats/`](nats/README.md) | C NATS publisher (Pi160) and consumer (Mac) |
-| [`recorder/`](recorder/README.md) | Bun server, session API, SQL |
-| [`ui/`](ui/README.md) | Viewer page |
+| [`src/topst_nav/`](src/topst_nav/README.md) | Pi160 worker: `core/`(순수 reducer), `io/`(셸), `replay/`(가짜 구현) |
+| [`boards/`](boards/README.md) | AI-G C worker와 D3-G 바닥 worker |
+| [`protocol/`](protocol/README.md), [`proto/`](proto/README.md) | 보드 wire 상수, protobuf 메시지와 `event_id` |
+| [`nats/`](nats/README.md) | C NATS publisher(Pi160)와 consumer(Mac) |
+| [`recorder/`](recorder/README.md) | Bun 서버, 세션 API, SQL |
+| [`ui/`](ui/README.md) | 뷰어 페이지 |
 | [`deploy/`](deploy/README.md) | systemd unit |
-| [`tests/`](tests/README.md) | Every non-C test |
+| [`tests/`](tests/README.md) | C 외의 모든 테스트 |
 | [`.claude/skills/`](.claude/skills/) | [`prove-nav-gate`](.claude/skills/prove-nav-gate/SKILL.md), [`verify-topst-nav`](.claude/skills/verify-topst-nav/SKILL.md) |
-| [`diagrams/`](diagrams/) | Diagram sources |
+| [`diagrams/`](diagrams/) | 다이어그램 소스 |
 
-## Rules that never relax
+## 절대 완화하지 않는 규칙
 
-- Use BEV-CAM only. Never start, stream or use the rover's front camera.
-- Keep `path: []` and `motion_clearance: null`. Nothing commands rover motion.
-- Each search uses every D3-G region from the same JPEG. AI-G reports people only and never adds obstacles. An empty D3-G list blocks the search. Never substitute an earlier layout.
-- The empty-floor reference is calibration, not a layout. It may add obstacles or reject a frame, never mark space as free.
-- No traffic light reading ever affects a navigation decision.
-- A person, a stale input, or a missing or invalid reply hides the route. It returns after three fresh, person-free pairs in a row.
-- All navigation state lives in `NavState` and changes only through `step()`. `core/` is pure: no I/O, no clock reads.
+- BEV-CAM만 씁니다. 로버의 전면 카메라는 절대 켜거나, 스트리밍하거나, 쓰지 않습니다.
+- `path: []`와 `motion_clearance: null`을 유지합니다. 어떤 것도 로버 움직임을 명령하지 않습니다.
+- 각 탐색은 같은 JPEG에서 나온 D3-G 영역을 모두 씁니다. AI-G는 사람만 보고하고 장애물을 추가하지 않습니다. D3-G 목록이 비면 탐색을 막습니다. 이전 레이아웃으로 대신하지 않습니다.
+- 빈 바닥 기준(empty-floor reference)은 보정 자료이지 레이아웃이 아닙니다. 장애물을 더하거나 프레임을 거부할 수는 있지만, 공간을 비어 있다고 표시하지는 않습니다.
+- 신호등 판독은 어떤 내비게이션 결정에도 영향을 주지 않습니다.
+- 사람, 오래된 입력, 빠지거나 잘못된 응답이 있으면 경로를 숨깁니다. 경로는 사람이 없는 새 쌍이 세 번 연속으로 들어온 뒤 다시 보입니다.
+- 모든 내비게이션 상태는 `NavState`에 있고 `step()`으로만 바뀝니다. `core/`는 순수합니다. I/O도, 시계 읽기도 없습니다.
 
-## Docs
+## 문서
 
-- [Pathfinder navigation design](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih): the spec, a Claude Doc. It owns the design and the rules.
-- [BUILD_PLAN.md](BUILD_PLAN.md): packages P0 to P7, who owns which files, and the priority order.
-- [CLAUDE.md](CLAUDE.md): rules for agents.
+- [Pathfinder navigation design](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih): 명세이며 Claude Doc입니다. 설계와 규칙을 정합니다.
+- [BUILD_PLAN.md](BUILD_PLAN.md): 패키지 P0부터 P7까지, 누가 어떤 파일을 맡는지, 우선순위.
+- [CLAUDE.md](CLAUDE.md): 에이전트용 규칙.

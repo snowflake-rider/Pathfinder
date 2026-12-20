@@ -2,31 +2,31 @@
 
 # `nats/publisher`
 
-**The Pi160 GridState publisher: a child of the worker.**
+**Pi160 GridState 퍼블리셔. worker의 자식 프로세스입니다.**
 
 ![C](https://img.shields.io/badge/C-A8B9CC?style=flat-square&logo=c&logoColor=white) ![NATS](https://img.shields.io/badge/NATS-27AAE1?style=flat-square&logo=natsdotio&logoColor=white) [![owner: P5](https://img.shields.io/badge/owner-P5-6f42c1?style=flat-square)](../../BUILD_PLAN.md) [![spec: Mac mini › NATS path › Publisher and transport](https://img.shields.io/badge/spec-Mac%20mini%20%E2%80%BA%20NATS%20path%20%E2%80%BA%20Publisher%20and%20transport-0a7ea4?style=flat-square)](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) ![check: make -C nats test](https://img.shields.io/badge/check-make%20--C%20nats%20test-2ea44f?style=flat-square)
 
-**English** · [한국어](README.ko.md)
+[English](README.en.md) · **한국어**
 
 </div>
 
 ---
 
-The publisher:
+퍼블리셔는 다음을 합니다.
 
-- reads length-prefixed GridState from stdin;
-- keeps a 3600-message queue;
-- publishes to JetStream with `Nats-Msg-Id` = event_id;
-- flushes and exits on stdin EOF.
+- stdin에서 길이 접두사가 붙은 GridState를 읽습니다.
+- 3600개 메시지 큐를 유지합니다.
+- `Nats-Msg-Id` = event_id로 JetStream에 발행합니다.
+- stdin EOF에서 flush하고 종료합니다.
 
-## At a glance
+## 한눈에 보기
 
 | | |
 | --- | --- |
-| 📦 **Owner** | P5, see [BUILD_PLAN.md](../../BUILD_PLAN.md) |
-| 📐 **Spec** | [design doc](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) › Mac mini › NATS path › Publisher and transport |
-| ✅ **Check** | `make -C nats test` |
+| 📦 **담당** | P5, [BUILD_PLAN.md](../../BUILD_PLAN.md) 참고 |
+| 📐 **명세** | [설계 문서](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) › Mac mini › NATS path › Publisher and transport |
+| ✅ **검사** | `make -C nats test` |
 
-The doc is the source of truth; this file only points to it.
+기준은 문서이며, 이 파일은 문서를 가리키기만 합니다.
 
-<p align="right"><a href="../../README.md">↩ Back to top-level README</a></p>
+<p align="right"><a href="../../README.md">↩ 상위 README로</a></p>
