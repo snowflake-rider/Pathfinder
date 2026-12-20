@@ -7,11 +7,15 @@ import zlib
 import cv2
 import numpy as np
 import pytest
+import simplejpeg
 from hypothesis import given
 from hypothesis import strategies as st
 
 from tests.conftest import SESSION, WIRE
 from topst_nav.core import protocol as P
+from topst_nav.core import frame as frame_module
+from topst_nav.core import state
+from topst_nav.core.budgets import DEFAULT_BUDGETS
 from topst_nav.core.frame import FRAME_SHAPE, Frame, decode_strict
 from topst_nav.core.ids import FrameKey
 from topst_nav.core.replies import (
@@ -251,6 +255,38 @@ def test_any_reply_with_a_non_person_class_is_wrong_class(classes, data):
         assert reason(r) is RejectReason.WRONG_CLASS
 
 
+HUGE = 10**400  # a JSON int no double holds: float(HUGE) raises OverflowError
+
+
+@pytest.mark.parametrize(
+    "boxes, over",
+    [
+        ([], {"prep": HUGE}),
+        ([], {"work": -HUGE}),
+        ([[1, 0.5, HUGE, 10.0, 20.0, 20.0]], {}),
+        ([[1, 0.5, 10.0, 10.0, HUGE, 20.0]], {}),
+        ([[1, 0.5, 10.0, 10.0, 20.0, -HUGE]], {}),
+    ],
+)
+def test_int_past_a_double_is_schema(golden_frame, boxes, over):
+    assert reason(parse_aig(aig_line(golden_frame, boxes, **over), golden_frame)) is RejectReason.SCHEMA
+
+
+def test_d3_region_int_past_a_double_is_schema(golden_frame):
+    assert reason(parse_d3(d3_line(golden_frame, [[0, 0, HUGE, 1]]), golden_frame)) is RejectReason.SCHEMA
+
+
+def test_aig_reply_with_an_int_past_a_double_is_a_counted_hold_in_step(golden_request):
+    seq, jpeg = golden_request
+    s, _ = state.step(state.init(SESSION), state.CaptureStarted(), 0, DEFAULT_BUDGETS)
+    s, _ = state.step(s, state.FrameCaptured(jpeg, 0, seq), 0, DEFAULT_BUDGETS)
+    frame = s.inflight.frame
+    for raw in (aig_line(frame, [], prep=HUGE), aig_line(frame, [[1, 0.5, 10.0, 10.0, HUGE, 20.0]])):
+        held, _ = state.step(s, state.BoardReplied("aig", seq, raw), 1, DEFAULT_BUDGETS)
+        assert held.rejects[RejectReason.SCHEMA] == s.rejects[RejectReason.SCHEMA] + 1
+        assert held.gate.clean_pairs == 0
+
+
 coord = st.floats(min_value=-1000, max_value=1000, allow_nan=False)
 
 
@@ -424,6 +460,26 @@ def test_wrong_size_or_undecodable_is_truncated():
     assert reason(decode_strict(small, KEY, 0)) is RejectReason.TRUNCATED
     for bad in (b"", b"\xff\xd8", b"\xff\xd8\xff\xd9", b"not a jpeg", b"\x00" * (P.MAX_JPEG + 1)):
         assert reason(decode_strict(bad, KEY, 0)) is RejectReason.TRUNCATED, bad[:12]
+
+
+def with_sof_size(jpeg: bytes, height: int, width: int) -> bytes:
+    """The JPEG with its SOF0 segment claiming another size; the scan stays the 640x480 one."""
+    i = jpeg.index(b"\xff\xc0") + 5  # marker, length (2), precision (1), then height and width
+    return jpeg[:i] + height.to_bytes(2, "big") + width.to_bytes(2, "big") + jpeg[i + 4 :]
+
+
+@pytest.mark.parametrize("size", [(8000, 8000), (480, 641), (479, 640), (640, 480)])
+def test_wrong_frame_size_is_truncated_before_any_decoder_runs(golden_request, monkeypatch, size):
+    # An 8000x8000 JPEG fits MAX_JPEG but would decode to ~192 MB in each decoder: the SOF size decides first.
+    def no_decode(*args, **kwargs):
+        raise AssertionError("a decoder ran on a JPEG whose SOF is not the frame size")
+
+    monkeypatch.setattr(simplejpeg, "decode_jpeg", no_decode)
+    monkeypatch.setattr(frame_module.cv2, "imdecode", no_decode)
+    _, jpeg = golden_request
+    assert len(with_sof_size(jpeg, *size)) <= P.MAX_JPEG
+    assert reason(decode_strict(with_sof_size(jpeg, *size), KEY, 0)) is RejectReason.TRUNCATED
+    assert reason(decode_strict(jpeg_of(np.full((240, 320, 3), 99, np.uint8)), KEY, 0)) is RejectReason.TRUNCATED
 
 
 def test_decode_strict_writes_nothing_to_stderr(golden_request, capfd):

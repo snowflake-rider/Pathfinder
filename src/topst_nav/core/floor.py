@@ -12,8 +12,7 @@ import zlib
 import cv2
 import numpy as np
 
-from .frame import FRAME_SHAPE
-from .protocol import FRAME_HEIGHT, FRAME_WIDTH
+from .protocol import FRAME_HEIGHT, FRAME_SHAPE, FRAME_WIDTH
 from .replies import Rect
 
 # ---- Constants (Floor detection › Constants; topst-mini grid-navigation/live/floor.py).

@@ -216,7 +216,7 @@ REFUSALS = {
     "the frame size changes": (
         frames_with(range(15, 30), lambda i: F.floor_jpeg(i, size=(320, 240))),
         "TRUNCATED",  # decode_strict rejects any shape but FRAME_SHAPE as TRUNCATED
-        "frame 15: cv2 decoded (240, 320, 3)",
+        "frame 15: SOF size 320x240, want 640x480",
     ),
     # SPREAD: "Calibration refuses R if any pixel's spread exceeds T"
     "a person walks through": (frames_with(range(10, 14), lambda i: F.floor_jpeg(i, [F.PERSON])), "SPREAD", f"> {T}"),

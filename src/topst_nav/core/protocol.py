@@ -14,6 +14,7 @@ MAX_SEQ = 0xFFFFFFFF  # seq is a u32 on the wire
 # ---- Frame geometry: BEV-CAM JPEG scan coordinates.
 FRAME_WIDTH = 640
 FRAME_HEIGHT = 480
+FRAME_SHAPE = (FRAME_HEIGHT, FRAME_WIDTH, 3)  # BGR uint8, as cv2.imdecode with DECODE_FLAGS gives it
 
 # ---- AI-G reply: one JSON line {"seq","crc","prep","npu","post","work","boxes":[[cls,score,x1,y1,x2,y2],...]}.
 PERSON_CLASS = 1  # one-based COCO labels; the C worker keeps class 1 only

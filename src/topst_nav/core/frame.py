@@ -5,19 +5,13 @@ from __future__ import annotations
 
 import zlib
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
 
 import cv2
 import numpy as np
-import simplejpeg
 
 from .ids import FrameKey
-from .protocol import DECODE_FLAGS, FRAME_HEIGHT, FRAME_WIDTH, MAX_JPEG
-
-if TYPE_CHECKING:
-    from .replies import Reject
-
-FRAME_SHAPE = (FRAME_HEIGHT, FRAME_WIDTH, 3)  # BGR uint8, as cv2.imdecode with protocol.DECODE_FLAGS gives it
+from .protocol import DECODE_FLAGS, FRAME_HEIGHT, FRAME_SHAPE, FRAME_WIDTH, MAX_JPEG
+from .rejects import Reject, RejectReason
 
 
 @dataclass(frozen=True)
@@ -37,7 +31,7 @@ class Frame:
 
 def decode_strict(jpeg: bytes, key: FrameKey, captured_ns: int) -> Frame | Reject:
     """Decode a frame that becomes inflight; Reject(TRUNCATED) for a cut-short scan, Reject(JOINED) for a second SOI."""
-    from .replies import Reject, RejectReason
+    import simplejpeg  # Pi160 only: D3-G imports this module through replies.py and has only OpenCV and NumPy
 
     jpeg = bytes(jpeg)
     if not 0 < len(jpeg) <= MAX_JPEG:
@@ -117,6 +111,10 @@ def _walk_markers(jpeg: bytes) -> int | tuple[str, str]:
             mcus, components = _mcu_count(body), body[5] if len(body) > 5 else 0
             if mcus is None:
                 return ("TRUNCATED", "bad SOF")
+            # Before any decoder runs: an 8000x8000 JPEG fits MAX_JPEG but decodes to ~192 MB in each of them.
+            height, width = int.from_bytes(body[1:3], "big"), int.from_bytes(body[3:5], "big")
+            if (height, width) != (FRAME_HEIGHT, FRAME_WIDTH):
+                return ("TRUNCATED", f"SOF size {width}x{height}, want {FRAME_WIDTH}x{FRAME_HEIGHT}")
         elif marker == _DRI:
             if len(body) != 2:
                 return ("TRUNCATED", "bad DRI")

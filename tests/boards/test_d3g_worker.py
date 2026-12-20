@@ -149,6 +149,27 @@ def test_zipapp_runs_isolated_with_its_bundled_reference(tmp_path, reference_fil
     assert board.close() == (0, "")
 
 
+# Run the zipapp at sys.argv[1] with simplejpeg unimportable, as on D3-G, which has only OpenCV and NumPy.
+WITHOUT_SIMPLEJPEG = """
+import importlib.abc, runpy, sys
+class Block(importlib.abc.MetaPathFinder):
+    def find_spec(self, name, path, target=None):
+        if name == "simplejpeg" or name.startswith("simplejpeg."):
+            raise ModuleNotFoundError(f"No module named {name!r}", name=name)
+sys.meta_path.insert(0, Block())
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+
+
+def test_zipapp_needs_no_simplejpeg(tmp_path):
+    app = tmp_path / "d3g.pyz"
+    app.write_bytes(build_zipapp.build_bytes(None))
+    board = Board([sys.executable, "-I", "-c", WITHOUT_SIMPLEJPEG, str(app)], cwd=tmp_path)
+    assert board.ask(REQUEST) == (WIRE / "d3_reply_no_reference.jsonl").read_bytes()
+    assert board.close() == (0, "")
+
+
 def test_builder_refuses_a_reference_the_board_would_refuse(tmp_path):
     bad = tmp_path / "bad.bin"
     bad.write_bytes(b"not a reference")
