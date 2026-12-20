@@ -10,8 +10,10 @@ class MemoryStore implements RecordingStore {
   async bind() {
     return "unused";
   }
-  async reopen(name: string | null): Promise<Session> {
+  /** Asks inside the Restart, as pgStore does: nothing changes unless `ask` resolves true. */
+  async reopen(name: string | null, ask: () => Promise<boolean> = async () => true): Promise<Session | null> {
     const t = this.clock++;
+    if (!(await ask())) return null;
     for (const r of this.rows) if (r.ended_at === null) r.ended_at = t;
     const row = { id: `rec-${this.rows.length + 1}`, name, started_at: t, ended_at: null };
     this.rows.push(row);

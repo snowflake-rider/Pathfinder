@@ -24,6 +24,7 @@ The consumer lives in [`nats/consumer`](../../nats/consumer/README.en.md).
 - [`rows.test.ts`](rows.test.ts)
 - [`sessions.test.ts`](sessions.test.ts)
 - [`bind_backlog.test.ts`](bind_backlog.test.ts)
+- [`restart_order.test.ts`](restart_order.test.ts)
 
 ## At a glance
 

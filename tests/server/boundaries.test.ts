@@ -150,7 +150,7 @@ describe("POST /command refuses a bad recording name before Pi160 restarts", () 
     const reopened: (string | null)[] = [];
     const store: RecordingStore = {
       bind: async () => "unused",
-      reopen: async (name) => (reopened.push(name), { id: "rec", name, started_at: 0 }),
+      reopen: async (name, ask) => ((await ask()) ? (reopened.push(name), { id: "rec", name, started_at: 0 }) : null),
       recording: async () => null,
     };
     const api = sessionApi(pi.url, store);

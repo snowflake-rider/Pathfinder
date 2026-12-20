@@ -320,9 +320,10 @@ export const sessions = (): Promise<SessionRow[]> => admin`
   FROM experiment.sessions ORDER BY started_at`;
 
 /**
- * The Restart's close-and-open, as recorder/session.ts runs it once Pi160 answers Ok: one
- * transaction under the sessions lock, as the recorder role. One clock reading after the lock is
- * both the old recording's end and the new one's start, so [started_at, ended_at) never overlap.
+ * The Restart's close-and-open, as recorder/session.ts runs it with Pi160 answering Ok at once: one
+ * transaction under the sessions lock, as the recorder role. One clock reading after the lock, taken
+ * before Pi160 is asked, is both the old recording's end and the new one's start, so
+ * [started_at, ended_at) never overlap. tests/recorder/restart_order.test.ts runs the real one.
  */
 export async function restart(name: string | null, holdMs = 0): Promise<string> {
   return recorder.begin(async (tx) => {

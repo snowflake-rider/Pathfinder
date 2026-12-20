@@ -24,6 +24,7 @@ Consumer 코드는 [`nats/consumer`](../../nats/consumer/README.md)에 있습니
 - [`rows.test.ts`](rows.test.ts)
 - [`sessions.test.ts`](sessions.test.ts)
 - [`bind_backlog.test.ts`](bind_backlog.test.ts)
+- [`restart_order.test.ts`](restart_order.test.ts)
 
 ## 한눈에 보기
 

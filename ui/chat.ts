@@ -31,10 +31,13 @@ export type ChatError =
 export type Chat =
   /** The greeting and the name box. */
   | { readonly phase: "naming"; readonly error: ChatError | null }
-  /** The Restart is on its way. */
-  | { readonly phase: "sending"; readonly name: string; readonly after: string | null }
-  /** Restart answered ok; waiting for /view to report a session other than `after`, LIVE. */
-  | { readonly phase: "starting"; readonly name: string; readonly after: string | null }
+  /** The Restart is on its way. `old` holds every session a /view reply has named since the name was given. */
+  | { readonly phase: "sending"; readonly name: string; readonly old: readonly string[] }
+  /**
+   * Restart answered ok when the tab had sent `from` /view requests. Waiting for a reply to a later request
+   * that reports LIVE for a session not in `old`. Replies to requests up to `from` only add to `old`.
+   */
+  | { readonly phase: "starting"; readonly name: string; readonly old: readonly string[]; readonly from: number }
   /** Finished or skipped: the normal page shows. */
   | { readonly phase: "done" };
 
@@ -42,12 +45,26 @@ export type ChatEvent =
   /** A typed or quick name. `session` is the session the newest /view reply named, if any. */
   | { readonly kind: "submit"; readonly text: string; readonly session: string | null }
   | { readonly kind: "skip" }
-  | { readonly kind: "restarted"; readonly result: RestartResult }
-  | { readonly kind: "view"; readonly poll: ViewPoll };
+  /** The Restart's answer. `requested` is how many /view requests the tab had sent when it arrived. */
+  | { readonly kind: "restarted"; readonly result: RestartResult; readonly requested: number }
+  /** One /view poll. `request` numbers its request, from 1, in the order the tab sent them. */
+  | { readonly kind: "view"; readonly poll: ViewPoll; readonly request: number };
 
 export const CHAT_START: Chat = { phase: "naming", error: null };
 
-/** One chat step. `send` is the one request it asks for: a Restart with the name, or nothing. */
+/** The chat with the poll's session added to `old`, or the same chat when it is no reply or already there. */
+function remember<C extends { readonly old: readonly string[] }>(chat: C, poll: ViewPoll): C {
+  return poll.kind === "reply" && !chat.old.includes(poll.view.session_id)
+    ? { ...chat, old: [...chat.old, poll.view.session_id] }
+    : chat;
+}
+
+/**
+ * One chat step. `send` is the one request it asks for: a Restart with the name, or nothing.
+ * The old worker keeps answering /view with its LIVE session until it exits, and a reply requested before the
+ * Restart was answered can arrive after it. So only a reply requested after the answer can finish the chat,
+ * and only for a session no reply named before then.
+ */
 export function chatStep(chat: Chat, event: ChatEvent): { readonly chat: Chat; readonly send: SessionCommand | null } {
   const stay = { chat, send: null };
   if (event.kind === "skip") return chat.phase === "sending" ? stay : { chat: { phase: "done" }, send: null };
@@ -57,19 +74,22 @@ export function chatStep(chat: Chat, event: ChatEvent): { readonly chat: Chat; r
       const check = checkName(event.text);
       if (!check.ok) return { chat: { phase: "naming", error: { kind: "name", problem: check.problem } }, send: null };
       return {
-        chat: { phase: "sending", name: check.name, after: event.session },
+        chat: { phase: "sending", name: check.name, old: event.session === null ? [] : [event.session] },
         send: { kind: "restart", name: check.name },
       };
     }
     case "sending":
+      if (event.kind === "view") return { chat: remember(chat, event.poll), send: null };
       if (event.kind !== "restarted") return stay;
       return event.result.kind === "ok"
-        ? { chat: { phase: "starting", name: chat.name, after: chat.after }, send: null }
+        ? { chat: { phase: "starting", name: chat.name, old: chat.old, from: event.requested }, send: null }
         : { chat: { phase: "naming", error: { kind: "restart", result: event.result } }, send: null };
     case "starting": {
-      if (event.kind !== "view" || event.poll.kind !== "reply") return stay;
+      if (event.kind !== "view") return stay;
+      if (event.request <= chat.from) return { chat: remember(chat, event.poll), send: null };
+      if (event.poll.kind !== "reply") return stay;
       const v = event.poll.view;
-      return v.capture === "LIVE" && v.session_id !== chat.after ? { chat: { phase: "done" }, send: null } : stay;
+      return v.capture === "LIVE" && !chat.old.includes(v.session_id) ? { chat: { phase: "done" }, send: null } : stay;
     }
     case "done":
       return stay;

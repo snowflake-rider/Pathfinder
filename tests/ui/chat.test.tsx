@@ -12,6 +12,12 @@ import { CHAT_IDS, IDS, Page } from "../../ui/viewer.tsx";
 const fixture = async (name: string): Promise<ViewState> =>
   Bun.file(new URL(`../fixtures/view/${name}.json`, import.meta.url)).json();
 
+const reply = (view: ViewState, request: number): ChatEvent => ({
+  kind: "view",
+  poll: { kind: "reply", view },
+  request,
+});
+
 /** Runs events through the chat and collects every request it asks for. */
 function run(events: ChatEvent[], from: Chat = CHAT_START) {
   const sends: SessionCommand[] = [];
@@ -87,7 +93,6 @@ describe("the chat only names a recording through Restart", () => {
     const live = await fixture("live_ready");
     const old = live.session_id;
     const fresh = { ...live, session_id: "f".repeat(32) };
-    const reply = (view: ViewState): ChatEvent => ({ kind: "view", poll: { kind: "reply", view } });
     const step1 = run([{ kind: "submit", text: "  lap 1 ", session: old }]);
     expect(step1.sends).toEqual([{ kind: "restart", name: "lap 1" }]);
     expect(JSON.stringify(step1.sends[0])).toBe('{"kind":"restart","name":"lap 1"}');
@@ -96,22 +101,54 @@ describe("the chat only names a recording through Restart", () => {
       [
         { kind: "submit", text: "  lap 1 ", session: old },
         { kind: "submit", text: "lap 2", session: old },
-        { kind: "restarted", result: { kind: "ok", session: { id: "x", name: "lap 1", started_at: 0 } } },
-        reply(live),
-        { kind: "view", poll: { kind: "no_reply" } },
-        reply({ ...fresh, capture: "STARTING" }),
+        { kind: "restarted", result: { kind: "ok", session: { id: "x", name: "lap 1", started_at: 0 } }, requested: 4 },
+        reply(live, 5), // the old worker, still answering /view while it drains
+        { kind: "view", poll: { kind: "no_reply" }, request: 6 },
+        reply({ ...fresh, capture: "STARTING" }, 7),
       ],
       CHAT_START,
     );
     expect(sends).toHaveLength(1);
-    expect(chat).toEqual({ phase: "starting", name: "lap 1", after: old });
-    const done = run([reply(fresh), { kind: "submit", text: "lap 3", session: null }], chat);
+    expect(chat).toEqual({ phase: "starting", name: "lap 1", old: [old], from: 4 });
+    const done = run([reply(fresh, 8), { kind: "submit", text: "lap 3", session: null }], chat);
     expect(done).toEqual({ chat: { phase: "done" }, sends: [] });
+  });
+
+  test("Quick start before any /view reply: the old session's replies never finish the chat", async () => {
+    const live = await fixture("live_ready");
+    const fresh = { ...live, session_id: "f".repeat(32) };
+    const ok: ChatEvent = {
+      kind: "restarted",
+      result: { kind: "ok", session: { id: "x", name: "Blue Orbit 100", started_at: 0 } },
+      requested: 1,
+    };
+    // The first /view (request 1) was in flight at submit and is still in flight when the Restart is answered.
+    const { chat } = run([
+      { kind: "submit", text: "Blue Orbit 100", session: null },
+      ok,
+      reply(live, 1), // requested before the answer: the old session
+      reply(live, 2), // requested after it, but the old worker still answers while it drains
+    ]);
+    expect(chat).toEqual({ phase: "starting", name: "Blue Orbit 100", old: [live.session_id], from: 1 });
+    expect(run([reply(fresh, 3)], chat).chat).toEqual({ phase: "done" });
+  });
+
+  test("a reply that reaches the chat while the Restart is on its way names an old session", async () => {
+    const live = await fixture("live_ready");
+    const fresh = { ...live, session_id: "f".repeat(32) };
+    const { chat } = run([
+      { kind: "submit", text: "lap 1", session: null },
+      reply(live, 1),
+      { kind: "restarted", result: { kind: "ok", session: { id: "x", name: "lap 1", started_at: 0 } }, requested: 2 },
+      reply(fresh, 2), // requested before the answer: never finishes the chat, whatever it names
+      reply(live, 3),
+    ]);
+    expect(chat).toEqual({ phase: "starting", name: "lap 1", old: [live.session_id, fresh.session_id], from: 2 });
   });
 
   test("Skip sends nothing, before or after a name", () => {
     expect(run([{ kind: "skip" }])).toEqual({ chat: { phase: "done" }, sends: [] });
-    const starting: Chat = { phase: "starting", name: "lap 1", after: null };
+    const starting: Chat = { phase: "starting", name: "lap 1", old: [], from: 0 };
     expect(run([{ kind: "skip" }], starting)).toEqual({ chat: { phase: "done" }, sends: [] });
   });
 
@@ -119,7 +156,7 @@ describe("the chat only names a recording through Restart", () => {
     expect(run([{ kind: "submit", text: "a\nb", session: null }]).sends).toEqual([]);
     const refused = run([
       { kind: "submit", text: "lap 1", session: null },
-      { kind: "restarted", result: { kind: "rejected", reason: "RESTARTING" } },
+      { kind: "restarted", result: { kind: "rejected", reason: "RESTARTING" }, requested: 0 },
     ]);
     expect(refused.sends).toHaveLength(1);
     expect(refused.chat).toEqual({
@@ -154,7 +191,7 @@ describe("the chat on the page", () => {
   });
 
   test("after a name it shows the name and Starting stream; errors read in the chosen language", () => {
-    const html = page({ phase: "starting", name: "푸른 궤도 100", after: null }, "ko");
+    const html = page({ phase: "starting", name: "푸른 궤도 100", old: [], from: 0 }, "ko");
     expect(html).toContain("푸른 궤도 100");
     expect(html).toContain("스트리밍 준비 중");
     expect(html).not.toContain(`id="${CHAT_IDS.name}"`);

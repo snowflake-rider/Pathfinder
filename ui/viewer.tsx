@@ -617,6 +617,8 @@ function App({ relayUrl, broadcast }: { relayUrl: string; broadcast: string }) {
   // Shown first on every page load, as topst-mini did; Skip or a LIVE new session ends it.
   const [chat, setChat] = useState<Chat>(CHAT_START);
   const chatNow = useRef(chat);
+  // /view requests sent so far. The chat finishes only on a reply to one sent after the Restart was answered.
+  const viewRequests = useRef(0);
   // Remembered in this tab's localStorage, never in a cookie, so no request carries it.
   const [lang, setLang] = useState<Lang>(() => parseLang(localStorage.getItem(LANG_KEY)));
 
@@ -629,11 +631,15 @@ function App({ relayUrl, broadcast }: { relayUrl: string; broadcast: string }) {
   useEffect(() => {
     const stops = [
       every(VIEW_POLL_MS, async () => {
+        const request = ++viewRequests.current;
+        let poll: ViewPoll;
         try {
-          setViewPoll(parseView(await getJson("/view", 2000)));
+          poll = parseView(await getJson("/view", 2000));
         } catch {
-          setViewPoll({ kind: "no_reply" });
+          poll = { kind: "no_reply" };
         }
+        setViewPoll(poll);
+        step({ kind: "view", poll, request });
       }),
       every(SIGNAL_POLL_MS, async () => {
         try {
@@ -678,10 +684,11 @@ function App({ relayUrl, broadcast }: { relayUrl: string; broadcast: string }) {
     const next = chatStep(chatNow.current, event);
     chatNow.current = next.chat;
     setChat(next.chat);
-    if (next.send) void restart(next.send).then((result) => step({ kind: "restarted", result }));
+    if (next.send) {
+      void restart(next.send).then((result) => step({ kind: "restarted", result, requested: viewRequests.current }));
+    }
   }
 
-  useEffect(() => step({ kind: "view", poll: viewPoll }), [viewPoll]);
   const session = viewPoll.kind === "reply" ? viewPoll.view.session_id : null;
 
   return (
