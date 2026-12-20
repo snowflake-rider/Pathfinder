@@ -35,7 +35,7 @@ Skip the split only when the whole request takes a handful of tool calls. Then d
 
 ## Project
 
-Pathfinder rebuilds topst-mini navigation from scratch, with the same behavior and stack: Python on Pi160, C on AI-G (YOLOv8s), Python on D3-G (OpenCV). Status: design only, no code yet. The rebuild is hypothetical: it never runs on the real machines, and every machine, camera, Ethernet link and the Wi-Fi link between Pi160 and the Mac is assumed to work 100%: nothing drops or slows down. By the user's decision (2026-12-20) nothing is designed or tested for a Wi-Fi drop either (Full picture › The assumption). Software faults are still handled. Every decision on existing fault handling is made (Full picture › Decisions). The proofs still open before build are in Review.
+Pathfinder rebuilds topst-mini navigation from scratch, with the same behavior and stack: Python on Pi160, C on AI-G (YOLOv8s), Python on D3-G (OpenCV). Status: built on 2026-12-20 (branch `build/2026-12-20`); `make verify` passes and the replay runs end to end on this Mac (Verification › Build result 2026-12-20). The rebuild is hypothetical: it never runs on the real machines, and every machine, camera, Ethernet link and the Wi-Fi link between Pi160 and the Mac is assumed to work 100%: nothing drops or slows down. By the user's decision (2026-12-20) nothing is designed or tested for a Wi-Fi drop either (Full picture › The assumption). Software faults are still handled. Every decision on existing fault handling is made (Full picture › Decisions). The proofs still open are in Review.
 
 ### What to read
 
