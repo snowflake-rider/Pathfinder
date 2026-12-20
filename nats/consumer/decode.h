@@ -25,7 +25,7 @@ Decoded decode(const char *subject, const uint8_t *data, size_t len);
 void decoded_free(Decoded *d);
 
 /* Query parameters as libpq takes them: text values, NULL for SQL NULL. */
-#define ROW_MAX_PARAMS 9
+#define ROW_MAX_PARAMS 10
 typedef struct {
   int n;
   char *v[ROW_MAX_PARAMS];
@@ -33,14 +33,17 @@ typedef struct {
 void row_free(Row *r);
 
 /* $1 event_id, $2 session, $3 frame_seq, $4 captured_at_ms, $5 received_at_ms,
- * $6 obstacle_count, $7 person_detected, $8 route_status, $9 route_points. */
+ * $6 obstacle_count, $7 person_detected, $8 route_status, $9 route_points,
+ * $10 stored_at_us: the JetStream store time (Mac clock), experiment.bind's seen_at. */
 extern const char GRID_SQL[];
 /* $1 node_id, $2 frame_seq, $3 captured_at_ms, $4 received_at_ms, $5 signal,
  * $6 remaining_seconds, $7 confidence. */
 extern const char SIGNAL_SQL[];
 
-/* Returns NULL on success, else a reject reason. event_id is the Nats-Msg-Id header, never derived. */
-const char *grid_row(const Crosswalk__GridState *g, const char *event_id, int64_t received_ms, Row *out);
+/* Returns NULL on success, else a reject reason. event_id is the Nats-Msg-Id header, never derived.
+ * stored_us is the message's JetStream store time in microseconds since the epoch. */
+const char *grid_row(const Crosswalk__GridState *g, const char *event_id, int64_t received_ms, int64_t stored_us,
+                     Row *out);
 void signal_row(const Crosswalk__SignalState *s, int64_t received_ms, Row *out);
 
 /* One ConsumerLine (recorder/contracts.ts) with a trailing newline; the caller frees it. */

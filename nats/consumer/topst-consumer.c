@@ -92,8 +92,12 @@ static void handle(PGconn *pg, natsMsg *msg) {
 
   if (d.kind == DECODED_GRID) {
     const char *event_id = NULL;
+    jsMsgMetaData *meta = NULL;
     natsMsgHeader_Get(msg, TOPST_NATS_MSG_ID_HEADER, &event_id);
-    const char *why = grid_row(d.grid, event_id, received, &row);
+    const char *why = natsMsg_GetMetaData(&meta, msg) != NATS_OK
+                          ? "no JetStream metadata"
+                          : grid_row(d.grid, event_id, received, meta->Timestamp / 1000, &row);
+    if (meta) jsMsgMetaData_Destroy(meta);
     if (why) count_reject(subject, why);
     else out = save(pg, GRID_SQL, &row, subject);
   } else if (d.kind == DECODED_SIGNAL) {

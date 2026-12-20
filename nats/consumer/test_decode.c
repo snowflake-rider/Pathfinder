@@ -54,8 +54,8 @@ static void test_grid_ready(void) {
   Decoded d = roundtrip_grid(&g);
   CHECK(d.kind == DECODED_GRID);
   Row r;
-  CHECK(grid_row(d.grid, EVENT, 1766200000999, &r) == NULL);
-  CHECK(r.n == 9);
+  CHECK(grid_row(d.grid, EVENT, 1766200000999, 1766200000456789LL, &r) == NULL);
+  CHECK(r.n == 10);
   CHECK(eq(r.v[0], EVENT));
   CHECK(eq(r.v[1], SESSION));
   CHECK(eq(r.v[2], "0"));
@@ -65,6 +65,7 @@ static void test_grid_ready(void) {
   CHECK(eq(r.v[6], "false"));
   CHECK(eq(r.v[7], "READY"));
   CHECK(eq(r.v[8], "[[0,0],[4.5,5],[8,10]]"));
+  CHECK(eq(r.v[9], "1766200000456789")); /* JetStream store time, bind's seen_at */
   row_free(&r);
   decoded_free(&d);
 }
@@ -76,7 +77,7 @@ static void test_grid_unknowns(void) {
   Decoded d = roundtrip_grid(&g);
   CHECK(d.kind == DECODED_GRID);
   Row r;
-  CHECK(grid_row(d.grid, EVENT, 1, &r) == NULL);
+  CHECK(grid_row(d.grid, EVENT, 1, 1, &r) == NULL);
   CHECK(r.v[5] == NULL);
   CHECK(r.v[6] == NULL);
   CHECK(eq(r.v[7], "UNKNOWN"));
@@ -88,7 +89,7 @@ static void test_grid_unknowns(void) {
   g.person = CROSSWALK__PERSON_STATE__PERSON_SEEN;
   g.route = CROSSWALK__ROUTE_STATUS__ROUTE_HIDDEN;
   d = roundtrip_grid(&g);
-  CHECK(grid_row(d.grid, EVENT, 1, &r) == NULL);
+  CHECK(grid_row(d.grid, EVENT, 1, 1, &r) == NULL);
   CHECK(eq(r.v[6], "true"));
   CHECK(eq(r.v[7], "HIDDEN"));
   row_free(&r);
@@ -103,13 +104,13 @@ static void test_grid_rejects(void) {
   g.session_id = SESSION;
   Decoded d = roundtrip_grid(&g);
   Row r;
-  CHECK(grid_row(d.grid, NULL, 1, &r) != NULL); /* no Nats-Msg-Id */
-  CHECK(grid_row(d.grid, "not-a-uuid", 1, &r) != NULL);
+  CHECK(grid_row(d.grid, NULL, 1, 1, &r) != NULL); /* no Nats-Msg-Id */
+  CHECK(grid_row(d.grid, "not-a-uuid", 1, 1, &r) != NULL);
   decoded_free(&d);
   g.n_route_points = 1;
   g.route_points = pts;
   d = roundtrip_grid(&g);
-  CHECK(grid_row(d.grid, EVENT, 1, &r) != NULL); /* a NaN point never reaches the row */
+  CHECK(grid_row(d.grid, EVENT, 1, 1, &r) != NULL); /* a NaN point never reaches the row */
   decoded_free(&d);
 }
 

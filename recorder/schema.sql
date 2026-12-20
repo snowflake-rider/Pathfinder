@@ -16,7 +16,8 @@ CREATE TABLE IF NOT EXISTS experiment.sessions (
   name       text CHECK (name ~ '[^[:space:]]'),            -- the Restart's optional name; NULL when no Restart opened it
   started_at timestamptz NOT NULL DEFAULT now(),            -- Mac clock
   ended_at   timestamptz CHECK (ended_at >= started_at),    -- Mac clock; NULL while open
-  stream_id  text CHECK (stream_id ~ '^[a-f0-9]{32}$')      -- the SessionId; NULL on a Restart's recording until its session is first seen
+  stream_id  text CHECK (stream_id ~ '^[a-f0-9]{32}$'),     -- the SessionId; NULL on a Restart's recording until its session is first seen
+  seen_at    timestamptz                                    -- Mac clock: when that session's first message reached the Mac; NULL while stream_id is
 );
 -- At most one recording is open.
 CREATE UNIQUE INDEX IF NOT EXISTS one_active_session

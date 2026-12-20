@@ -15,7 +15,9 @@ const char GRID_SQL[] =
     " INSERT INTO experiment.detections"
     " (event_id, session_id, session, frame_seq, captured_at, received_at,"
     "  obstacle_count, person_detected, route_status, route_points)"
-    " SELECT event_id, experiment.bind($2::text), $2::text, $3::bigint,"
+    " SELECT event_id,"
+    " experiment.bind($2::text, 'epoch'::timestamptz + $10::bigint * interval '1 microsecond'),"
+    " $2::text, $3::bigint,"
     " 'epoch'::timestamptz + $4::bigint * interval '1 millisecond',"
     " 'epoch'::timestamptz + $5::bigint * interval '1 millisecond',"
     " $6::integer, $7::boolean, $8::text, $9::jsonb"
@@ -147,12 +149,13 @@ static char *points_json(const Crosswalk__GridState *g) {
   return s;
 }
 
-const char *grid_row(const Crosswalk__GridState *g, const char *event_id, int64_t received_ms, Row *out) {
+const char *grid_row(const Crosswalk__GridState *g, const char *event_id, int64_t received_ms, int64_t stored_us,
+                     Row *out) {
   memset(out, 0, sizeof *out);
   if (!is_uuid(event_id)) return "Nats-Msg-Id is not a uuid";
   char *points = points_json(g);
   if (!points) return "route point is not finite";
-  out->n = 9;
+  out->n = 10;
   out->v[0] = dup(event_id);
   out->v[1] = dup(g->session_id);
   out->v[2] = fmt("%llu", (unsigned long long)g->frame_seq);
@@ -166,6 +169,7 @@ const char *grid_row(const Crosswalk__GridState *g, const char *event_id, int64_
                                                                   : NULL;
   out->v[7] = dup(route_text(g->route));
   out->v[8] = points;
+  out->v[9] = fmt("%lld", (long long)stored_us);
   return NULL;
 }
 
