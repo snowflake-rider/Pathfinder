@@ -1,4 +1,4 @@
-"""The navigation reducer as the Claude Doc's Pi160 > Core tab specifies it (Option C, Restart only),
+"""The navigation reducer as docs/pi160-core.md specifies it (Option C, Restart only),
 small enough to explore exhaustively.
 
 Each field and event names the Core rule it stands for. One `step` call is one

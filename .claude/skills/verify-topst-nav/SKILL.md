@@ -5,7 +5,7 @@ description: Drive the topst-rebuild navigation worker the way the viewer does (
 
 # Verify topst-rebuild navigation
 
-This skill follows the [topst-rebuild navigation design](https://claude.ai/artifact/XkvQbdonpSkA6C1KJfMeih) Claude Doc, read with the Claude Docs connector and never web-fetched: Viewer, Pi160 › Core (rev 428: Restart is the only command, every process start is a new session in STARTING), Pi160 › Worker, Verification and Boards › Floor detection. The JSON names are BUILD_PLAN.md › P0's. Until P1 to P4 land, `verify.sh preflight` exits 3 and lists what is missing; report that list rather than improvising another launch. `tests/e2e/` drives the same scenarios from pytest; this skill keeps the evidence a person can read.
+This skill follows the design in `docs/`: [viewer.md](../../../docs/viewer.md), [pi160-core.md](../../../docs/pi160-core.md) (Restart is the only command, every process start is a new session in STARTING), [pi160-worker.md](../../../docs/pi160-worker.md), [verification.md](../../../docs/verification.md) and [boards.md](../../../docs/boards.md) (floor detection). The JSON names are BUILD_PLAN.md › P0's. Until P1 to P4 land, `verify.sh preflight` exits 3 and lists what is missing; report that list rather than improvising another launch. `tests/e2e/` drives the same scenarios from pytest; this skill keeps the evidence a person can read.
 
 ## Rules that never relax here
 
