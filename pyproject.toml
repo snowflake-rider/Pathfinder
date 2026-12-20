@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "topst-nav"
+version = "0.1.0"
+description = "topst-rebuild Pi160 navigation (core reducer, I/O shell, replay)"
+requires-python = ">=3.13"
+# Keep in step with requirements.txt / requirements-dev.txt (uv run syncs from these).
+dependencies = [
+    "numpy==2.5.5",
+    "opencv-python-headless==5.1.0.95",
+    "protobuf==7.37.1",
+    "moq-rs==0.22.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "hypothesis==6.177.1",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["topst_nav*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]

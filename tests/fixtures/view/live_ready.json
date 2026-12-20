@@ -1,0 +1,17 @@
+{
+  "session_id": "3f2a9c4e8b1d4f6a9e0c7b5d2a1f8e63",
+  "capture": "LIVE",
+  "seq": 42,
+  "route_visible": true,
+  "route_status": "READY",
+  "reason": null,
+  "person": "NONE",
+  "obstacle_count": 2,
+  "route_points": [
+    [0.0, 0.0], [0.5, 1.0], [1.0, 2.0], [2.0, 3.0], [3.0, 4.0], [4.0, 5.0],
+    [5.0, 6.0], [6.0, 7.0], [7.0, 8.0], [7.5, 9.0], [8.0, 10.0]
+  ],
+  "rejects": {"TRUNCATED": 0, "JOINED": 0, "CRC_MISMATCH": 1, "WRONG_SEQ": 0, "SCHEMA": 0, "EMPTY": 0, "NO_REFERENCE": 0, "WRONG_CLASS": 0},
+  "path": [],
+  "motion_clearance": null
+}

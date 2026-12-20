@@ -7,6 +7,11 @@ build/
 .pytest_cache/
 .hypothesis/
 *.o
+*.egg-info/
+dist/
+*.so
+*.a
+*.tsbuildinfo
 
 # Build output (rebuilt by `bun build web/page.ts`)
 spikes/moq-status-track/web/page.js

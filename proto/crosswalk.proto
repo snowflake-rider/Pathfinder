@@ -1,0 +1,73 @@
+// topst-rebuild wire schema (design doc › Mac mini › Protobuf plan).
+// GridState is the rebuild's own. Signal, SignalState and Heartbeat are copied from
+// signal-node (signal-node/proto/crosswalk.proto, commit f6eebca) with the same names,
+// types and field numbers, so the bytes on the wire are identical; never edit them here.
+// Generated code: `make proto` (src/topst_nav/proto/crosswalk_pb2.py, nats/gen/crosswalk.pb-c.{c,h}).
+syntax = "proto3";
+
+package crosswalk;
+
+// Unknown is every enum's zero value, so a missing field never reads as a real answer.
+enum PersonState {
+  PERSON_UNKNOWN = 0;
+  PERSON_NONE    = 1;
+  PERSON_SEEN    = 2;
+}
+
+enum RouteStatus {
+  ROUTE_UNKNOWN = 0;
+  ROUTE_HIDDEN  = 1;
+  ROUTE_NO_PATH = 2;
+  ROUTE_READY   = 3;
+}
+
+// Grid cells, START = (0, 0), GOAL = (8, 10) (Pi160 › Core › Route points).
+message GridPoint {
+  float x = 1;
+  float y = 2;
+}
+
+// subject crosswalk.bev.<node_id>.state, JetStream CROSSWALK, Nats-Msg-Id = event_id
+message GridState {
+  string event_id                 = 1;  // uuid5(NAMESPACE_URL, "<node_id>:<session_id>:<frame_seq>"); also the Nats-Msg-Id
+  string session_id               = 2;  // SessionId, minted by the worker's shell at each process start
+  uint64 frame_seq                = 3;  // with session_id, the worker's FrameKey
+  int64  captured_at_ms           = 4;  // Pi160 wall clock when the publisher reads the ViewState, Unix ms; logs and timeline only
+  PersonState person              = 5;
+  // absent when the observation is incomplete. Written as a one-field oneof, not `optional`:
+  // protobuf-c 1.5.2 rejects proto3 `optional`, and `optional` is this same synthetic oneof,
+  // so the wire bytes and field presence are identical.
+  oneof obstacle_count_known { uint32 obstacle_count = 6; }
+  RouteStatus route               = 7;
+  reserved 8;
+  repeated GridPoint route_points = 9;  // ViewState.route_points: (0, 0) first, GOAL last; empty unless route is ROUTE_READY; a record, never a motion command
+}
+
+// ---- copied from signal-node f6eebca; comments are English summaries of signal-node's ----
+
+enum Signal {
+  SIGNAL_UNKNOWN = 0;  // signal not read (occluded, off, just after an inference failure)
+  SIGNAL_RED     = 1;
+  SIGNAL_GREEN   = 2;
+}
+
+// subject: crosswalk.hh.<node_id>.state (published on every inference)
+message SignalState {
+  string node_id       = 1;
+  int64  ts_ms         = 2;  // frame capture time (Unix epoch ms, assumes NTP sync)
+  Signal signal        = 3;  // stabilized signal colour
+  int32  remaining_s   = 4;  // seconds left of that colour; -1 when unreadable
+  int64  changed_at_ms = 5;  // when signal last changed (first frame the new colour was seen)
+  float  signal_conf   = 6;  // signal detection confidence (0..1)
+  uint32 frame_seq     = 7;  // the node's internal frame number
+  int32  infer_rtt_ms  = 8;  // Pi -> AI-G -> Pi round trip
+  int32  latency_ms    = 9;  // capture to just before publish
+}
+
+// subject: hb.<node_id> (every 1 s, not stored in JetStream)
+message Heartbeat {
+  string node_id = 1;
+  int64  ts_ms   = 2;
+  bool   online  = 3;  // true when capture and inference succeeded in the last 2 s
+  float  fps     = 4;  // recent processing rate
+}

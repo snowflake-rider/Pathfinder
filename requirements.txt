@@ -1,0 +1,5 @@
+# Pi160 runtime (Python 3.13). protobuf matches protoc 37.x (libprotoc 37.0).
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+protobuf==7.37.1
+moq-rs==0.22.0
