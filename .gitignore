@@ -23,3 +23,10 @@ spikes/moq-status-track/web/page.js
 *.key
 .DS_Store
 .claude/settings.local.json
+
+# built C binaries
+nats/publisher/topst-publisher
+nats/consumer/topst-consumer
+nats/tests/test_queue
+nats/tests/test_publisher
+boards/aig/build/

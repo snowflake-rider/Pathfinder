@@ -1,0 +1,142 @@
+# Local services for the Mac side: NATS JetStream and TimescaleDB (design doc › Mac mini › NATS path,
+# Mac mini › Recorder). `make services-up` runs `docker compose up -d --wait`; nothing is pulled.
+#
+# Logins (local only; the parent process puts them in TOPST_NATS_URL and TOPST_PG_URL):
+#   NATS  bev       nats://bev:bev-local@127.0.0.1:4222             Pi160's publisher
+#   NATS  signal    nats://signal:signal-local@127.0.0.1:4222       signal-node
+#   NATS  recorder  nats://recorder:recorder-local@127.0.0.1:4222   nats/consumer/
+#   NATS  admin     nats://admin:admin-local@127.0.0.1:4222         setup and tests only
+#   PG    recorder  postgres://recorder:recorder-local@127.0.0.1:5433/topst
+#
+# TimescaleDB listens on 5433, not 5432: topst-mini's own TimescaleDB already holds 127.0.0.1:5432.
+# Override with TOPST_PG_PORT. Both stores live in tmpfs, so every `services-up` starts empty and
+# applies recorder/schema.sql, then recorder/bind.sql.
+
+name: topst-rebuild
+
+services:
+  nats:
+    image: nats:latest
+    pull_policy: never
+    command: ["-js", "--config", "/etc/nats/topst.conf"]
+    ports:
+      - "127.0.0.1:4222:4222"
+    configs:
+      - source: nats-conf
+        target: /etc/nats/topst.conf
+    tmpfs:
+      - /data
+
+  # nats:latest has no shell, so this sidecar creates the CROSSWALK stream with a raw NATS
+  # request and reports healthy once the stream exists. `--wait` therefore waits for the stream.
+  nats-init:
+    image: python:3.11-slim
+    pull_policy: never
+    depends_on:
+      nats:
+        condition: service_started
+    command: ["python", "-u", "/init/nats_init.py"]
+    configs:
+      - source: nats-init
+        target: /init/nats_init.py
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/stream-ready"]
+      interval: 1s
+      timeout: 2s
+      retries: 30
+      start_period: 1s
+
+  timescaledb:
+    image: timescale/timescaledb@sha256:5e9d87b4a007faff6d15c1c9cef8dfecdb7a178a5dcc5cc01aac942504c97764
+    pull_policy: never
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres-local
+      POSTGRES_DB: topst
+    ports:
+      - "127.0.0.1:${TOPST_PG_PORT:-5433}:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - ./:/recorder:ro
+    configs:
+      - source: pg-init
+        target: /docker-entrypoint-initdb.d/10-topst.sh
+    healthcheck:
+      # The init scripts run against a socket-only server; TCP answers only after they finish.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "recorder", "-d", "topst"]
+      interval: 1s
+      timeout: 2s
+      retries: 60
+      start_period: 2s
+
+configs:
+  nats-conf:
+    content: |
+      port: 4222
+      jetstream {
+        store_dir: "/data/jetstream"
+      }
+      authorization {
+        users: [
+          { user: bev, password: bev-local,
+            permissions: { publish: ["crosswalk.bev.>"], subscribe: ["_INBOX.>"] } }
+          { user: signal, password: signal-local,
+            permissions: { publish: ["crosswalk.hh.>", "hb.>"], subscribe: { deny: [">"] } } }
+          { user: recorder, password: recorder-local,
+            permissions: { publish: ["$$JS.API.>", "$$JS.ACK.>"], subscribe: ["hb.>", "_INBOX.>"] } }
+          { user: admin, password: admin-local }
+        ]
+      }
+
+  nats-init:
+    content: |
+      import json, signal, socket, sys, time
+
+      signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+      STREAM = {"name": "CROSSWALK", "subjects": ["crosswalk.*.*.state"], "retention": "limits",
+                "storage": "file", "discard": "old", "num_replicas": 1}
+
+      def create_stream():
+          with socket.create_connection(("nats", 4222), timeout=5) as s:
+              f = s.makefile("rb")
+              f.readline()  # INFO
+              body = json.dumps(STREAM).encode()
+              s.sendall(b'CONNECT {"user":"admin","pass":"admin-local","verbose":false}\r\n'
+                        b"SUB _INBOX.init 1\r\n"
+                        b"PUB $$JS.API.STREAM.CREATE.CROSSWALK _INBOX.init %d\r\n%s\r\n" % (len(body), body))
+              while True:
+                  line = f.readline()
+                  if not line:
+                      raise ConnectionError("closed")
+                  if line.startswith(b"PING"):
+                      s.sendall(b"PONG\r\n")
+                  elif line.startswith(b"-ERR"):
+                      raise ConnectionError(line.decode().strip())
+                  elif line.startswith(b"MSG"):
+                      return json.loads(f.read(int(line.split()[-1]) + 2))
+
+      while True:
+          try:
+              reply = create_stream()
+              if "error" not in reply:
+                  break
+              print("stream create refused:", reply["error"], flush=True)
+          except OSError as e:
+              print("waiting for nats:", e, flush=True)
+          time.sleep(0.5)
+      print("stream CROSSWALK ready", flush=True)
+      open("/tmp/stream-ready", "w").close()
+      while True:
+          time.sleep(3600)
+
+  pg-init:
+    content: |
+      set -e
+      psql -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -f /recorder/schema.sql
+      if [ -f /recorder/bind.sql ]; then
+        psql -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -f /recorder/bind.sql
+      else
+        echo "topst: recorder/bind.sql not found; experiment.bind not created"
+      fi
+      psql -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -c "ALTER ROLE recorder PASSWORD 'recorder-local'"
