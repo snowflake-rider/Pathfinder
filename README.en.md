@@ -73,6 +73,7 @@ flowchart LR
 - **[`boards/aig`](boards/aig/README.en.md)**, **[`boards/d3g`](boards/d3g/README.en.md)**: person detection (AI-G) and floor regions (D3-G).
 - **[`nats/`](nats/README.en.md)**: the Pi160 publisher and the Mac consumer.
 - **[`recorder/`](recorder/README.en.md)**, **[`ui/`](ui/README.en.md)**: the Bun server and viewer on the Mac.
+- **[`signal-node/`](signal-node/README.md)**: the traffic-light node on its own Pi 5 and AI-G. It publishes `SignalState` and `Heartbeat` to the Mac's NATS. Navigation never reads it ([`docs/traffic.md`](docs/traffic.md)).
 
 ## Quick start
 
@@ -111,6 +112,7 @@ bun install
 | `make replay` | Runs the Pi160 worker on this Mac with a fake camera and fake boards. The defaults are `PORT=8766` and `SCENARIO=clear`. |
 | `make services-up` | Starts NATS JetStream and TimescaleDB in Docker. |
 | `make services-down` | Stops them. |
+| `cmake -S signal-node/pi -B signal-node/pi/build -DBUILD_NODE=OFF && cmake --build signal-node/pi/build && signal-node/pi/build/hh_tests` | Runs signal-node's hardware-free unit tests (7-segment reading and the stabilizer). `make verify` does not build signal-node. |
 
 <details>
 <summary><b>Run the replay and the viewer</b></summary>
@@ -137,7 +139,7 @@ Then open `http://127.0.0.1:8765`.
 
 ## Repository map
 
-Every folder has its own README in English and Korean (`README.md` in Korean, the default, and `README.en.md` in English). Each one names what the folder holds, the package that owns it, the doc that specifies it, and the command that checks it.
+Every folder has its own README in English and Korean (`README.md` in Korean, the default, and `README.en.md` in English), except `signal-node/`, which keeps its original Korean README. Each one names what the folder holds, the package that owns it, the doc that specifies it, and the command that checks it.
 
 | Folder | Holds |
 | --- | --- |
@@ -151,6 +153,7 @@ Every folder has its own README in English and Korean (`README.md` in Korean, th
 | [`deploy/`](deploy/README.en.md) | systemd unit and the BEV-CAM udev rule (`/dev/bev-cam`) |
 | [`tests/`](tests/README.en.md) | Every non-C test |
 | [`.claude/skills/`](.claude/skills/) | [`prove-nav-gate`](.claude/skills/prove-nav-gate/SKILL.md), [`verify-topst-nav`](.claude/skills/verify-topst-nav/SKILL.md) |
+| [`signal-node/`](signal-node/README.md) | Traffic-light node from Team Athena's Project-Athena-SignalNode: Pi 5 C node (`pi/`), AI-G C++ inference server (`aig/`) |
 | [`diagrams/`](diagrams/) | Diagram sources |
 | [`spannercg.json`](spannercg.json) | SpannerCG repo config |
 

@@ -1,0 +1,35 @@
+# 빌드 결과 (Pi: pi/build, AI-G 크로스 빌드: aig/build-aig 등)
+build/
+build-*/
+*.o
+*.a
+*.so
+
+# NPU 모델 바이너리 (net.so, npu_cmd.bin, quantized_network.bin)
+# 시연 모델은 필요하면 GitHub Releases 로 따로 배포
+models/
+
+# 양자화 보정용 원본 사진
+calib_raw/
+
+# 카메라 위치 확인·디버깅 캡처와 로그
+captures/
+*.log
+
+# 원본 이미지, 모델, 영상
+*.ppm
+*.pt
+*.onnx
+*.mp4
+
+# 툴킷과 압축 파일
+*.zip
+*.tgz
+*.tar.xz
+
+# 에디터, OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

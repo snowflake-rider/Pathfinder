@@ -1,0 +1,32 @@
+// 팀 공용 메시지 정의 (신호등 노드 부분).
+// 횡단보도 노드(PeopleCount), SERVER(Action) 메시지는 각 담당자가 이 파일에 추가한다.
+syntax = "proto3";
+
+package crosswalk;
+
+enum Signal {
+  SIGNAL_UNKNOWN = 0;  // 신호를 못 읽음 (가림, 꺼짐, 추론 실패 직후 등)
+  SIGNAL_RED     = 1;
+  SIGNAL_GREEN   = 2;
+}
+
+// subject: crosswalk.hh.<node_id>.state  (추론할 때마다 발행)
+message SignalState {
+  string node_id       = 1;
+  int64  ts_ms         = 2;  // 프레임 캡처 시각 (unix epoch ms, NTP 동기화 전제)
+  Signal signal        = 3;  // 안정화된 신호 색
+  int32  remaining_s   = 4;  // 그 색의 남은 초. 빨강=초록까지 대기, 초록=건널 수 있는 시간. 못 읽으면 -1
+  int64  changed_at_ms = 5;  // signal 이 마지막으로 바뀐 시각 (새 색이 처음 보인 프레임)
+  float  signal_conf   = 6;  // 신호 검출 신뢰도 (0~1)
+  uint32 frame_seq     = 7;  // 노드 내부 프레임 번호
+  int32  infer_rtt_ms  = 8;  // Pi -> AI-G -> Pi 왕복 시간 (NFR-07 측정용)
+  int32  latency_ms    = 9;  // 캡처부터 발행 직전까지 걸린 시간
+}
+
+// subject: hb.<node_id>  (1초마다, JetStream 저장 대상 아님)
+message Heartbeat {
+  string node_id = 1;
+  int64  ts_ms   = 2;
+  bool   online  = 3;  // 최근 2초 안에 캡처+추론이 성공했으면 true
+  float  fps     = 4;  // 최근 처리 속도
+}

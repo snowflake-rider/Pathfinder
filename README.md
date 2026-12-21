@@ -73,6 +73,7 @@ flowchart LR
 - **[`boards/aig`](boards/aig/README.md)**, **[`boards/d3g`](boards/d3g/README.md)**: 사람 감지(AI-G)와 바닥 영역(D3-G).
 - **[`nats/`](nats/README.md)**: Pi160 publisher와 Mac consumer.
 - **[`recorder/`](recorder/README.md)**, **[`ui/`](ui/README.md)**: Mac의 Bun 서버와 뷰어.
+- **[`signal-node/`](signal-node/README.md)**: 자체 Pi 5와 AI-G에서 도는 신호등 노드. Mac의 NATS로 `SignalState`와 `Heartbeat`를 발행합니다. 내비게이션은 이것을 읽지 않습니다([`docs/traffic.md`](docs/traffic.md)).
 
 ## 빠른 시작
 
@@ -111,6 +112,7 @@ bun install
 | `make replay` | 가짜 카메라와 가짜 보드로 이 Mac에서 Pi160 worker를 실행합니다. 기본값은 `PORT=8766`, `SCENARIO=clear`입니다. |
 | `make services-up` | Docker에서 NATS JetStream과 TimescaleDB를 띄웁니다. |
 | `make services-down` | 그 서비스를 내립니다. |
+| `cmake -S signal-node/pi -B signal-node/pi/build -DBUILD_NODE=OFF && cmake --build signal-node/pi/build && signal-node/pi/build/hh_tests` | 하드웨어 없이 signal-node의 단위 테스트(7-segment 판독과 안정화)를 실행합니다. `make verify`는 signal-node를 빌드하지 않습니다. |
 
 <details>
 <summary><b>replay와 뷰어 실행하기</b></summary>
@@ -137,7 +139,7 @@ TOPST_PI_URL=http://127.0.0.1:8766 bun recorder/main.ts
 
 ## 저장소 구성
 
-모든 폴더에 한국어 README(`README.md`, 기본)와 영어 README(`README.en.md`)가 있습니다. 각 README는 폴더에 담긴 것, 그 폴더를 맡은 패키지, 그 폴더를 정의하는 문서, 그 폴더를 검사하는 명령을 적습니다.
+모든 폴더에 한국어 README(`README.md`, 기본)와 영어 README(`README.en.md`)가 있습니다. 단, `signal-node/`는 원래의 한국어 README만 그대로 둡니다. 각 README는 폴더에 담긴 것, 그 폴더를 맡은 패키지, 그 폴더를 정의하는 문서, 그 폴더를 검사하는 명령을 적습니다.
 
 | 폴더 | 내용 |
 | --- | --- |
@@ -151,6 +153,7 @@ TOPST_PI_URL=http://127.0.0.1:8766 bun recorder/main.ts
 | [`deploy/`](deploy/README.md) | systemd unit과 BEV-CAM udev 규칙(`/dev/bev-cam`) |
 | [`tests/`](tests/README.md) | C 외의 모든 테스트 |
 | [`.claude/skills/`](.claude/skills/) | [`prove-nav-gate`](.claude/skills/prove-nav-gate/SKILL.md), [`verify-topst-nav`](.claude/skills/verify-topst-nav/SKILL.md) |
+| [`signal-node/`](signal-node/README.md) | Team Athena의 Project-Athena-SignalNode에서 옮겨 온 신호등 노드: Pi 5 C 노드(`pi/`), AI-G C++ 추론 서버(`aig/`) |
 | [`diagrams/`](diagrams/) | 다이어그램 소스 |
 | [`spannercg.json`](spannercg.json) | SpannerCG 저장소 설정 |
 

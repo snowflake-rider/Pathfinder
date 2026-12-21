@@ -20,7 +20,7 @@
 
 ## signal-node
 
-신호 정보의 유일한 출처는 signal-node([Ljunh23/Project-Athena-SignalNode › signal-node](https://github.com/Ljunh23/Project-Athena-SignalNode/tree/main/signal-node), commit `f6eebca`)다. 이 저장소는 신호등 기기에서 도는 코드를 만들지 않고, signal-node를 고치지도 않는다.
+신호 정보의 유일한 출처는 [`signal-node/`](../signal-node/README.md)다. Team Athena의 [Project-Athena-SignalNode](https://github.com/Ljunh23/Project-Athena-SignalNode)에서 그대로 옮겨 온 코드다. Pi 5 노드(C, `pi/`)와 그 AI-G의 추론 서버(C++, `aig/`)가 들어 있다. `make verify`는 signal-node를 빌드하지 않는다. 내비게이션 코드는 이 폴더에서 아무것도 import하지 않는다.
 
 ```text
 USB webcam ─▶ Pi 5 node (C: capture, 7-segment digit reading, stabilizer, publisher)
@@ -52,7 +52,7 @@ Pi 5 node ─▶ wlan0, Tailscale ─▶ Mac NATS server
 
 Mac이 signal-node의 메시지에 맞추고, 그 반대는 없다.
 
-- 저장소의 proto는 signal-node의 `SignalState`와 `Heartbeat`를 바이트 단위로 그대로 옮긴다.
+- 저장소의 proto(`proto/crosswalk.proto`)는 [`signal-node/proto/crosswalk.proto`](../signal-node/proto/crosswalk.proto)의 `SignalState`와 `Heartbeat`를 바이트 단위로 그대로 옮긴다.
 - `SignalState` 하나가 `experiment.traffic`의 행 하나가 된다. 읽을 수 없는 타이머나 모르는 신호는 0이 아니라 NULL로 저장한다.
 - Heartbeat는 저장하지 않는다. Bun이 node마다 가장 최근 것만 갖고 있으며, 배지에만 쓴다.
 
@@ -75,6 +75,7 @@ Mac이 signal-node의 메시지에 맞추고, 그 반대는 없다.
 
 - `uv run pytest tests/traffic`: 신호등 프로세스 없이 내비게이션이 돌고, 어떤 판독 순서도 `step()` trace를 바꾸지 않는다. worker가 신호등 모듈이나 메시지를 import하거나 구독하지 않는지도 본다.
 - 신호 행의 NULL 규칙은 레코더 테스트(`tests/recorder`)가 본다.
+- `cmake -S signal-node/pi -B signal-node/pi/build -DBUILD_NODE=OFF && cmake --build signal-node/pi/build && signal-node/pi/build/hh_tests`: 하드웨어 없이 signal-node의 7-segment 판독과 안정화를 본다.
 
 자세한 내용은 [verification.md](verification.md).
 

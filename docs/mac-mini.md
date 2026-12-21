@@ -184,7 +184,7 @@ flowchart LR
 | `SignalState` | signal-node | 신호 색, 남은 초, 신뢰도, 프레임 번호, Pi 5의 캡처 시각                              |
 | `Heartbeat`   | signal-node | 최근 2초 동안 캡처와 추론이 성공했는지, 프레임 속도                                  |
 
-- `SignalState`와 `Heartbeat`는 `signal-node/proto/crosswalk.proto`(commit f6eebca)에서 복사했다. 이름, 타입, 필드 번호가 같아 wire 바이트가 동일하며, 절대 바꾸지 않는다.
+- `SignalState`와 `Heartbeat`는 [`signal-node/proto/crosswalk.proto`](../signal-node/proto/crosswalk.proto)에서 복사했다. 이름, 타입, 필드 번호가 같아 wire 바이트가 동일하며, 절대 바꾸지 않는다.
 - `GridState`는 DB 테이블에서 컬럼마다 필드 하나씩으로 만들었다. 경로 점(`route_points`)은 기록일 뿐 이동 명령이 아니다.
 - Pi160의 `io/nats`는 Python `protobuf` 패키지로 인코딩한다. C 발행자, C 컨슈머, signal-node는 protobuf-c를 쓴다. nanopb는 쓰지 않는다.
 
