@@ -158,4 +158,3 @@ Every folder has its own README in English and Korean (`README.md` in Korean, th
 
 - [docs/README.md](docs/README.md): index of the design docs.
 - [BUILD_PLAN.md](BUILD_PLAN.md): packages P0 to P7, who owns which files, and the priority order.
-- [CLAUDE.md](CLAUDE.md): rules for agents.

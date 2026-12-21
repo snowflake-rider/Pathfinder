@@ -158,4 +158,3 @@ TOPST_PI_URL=http://127.0.0.1:8766 bun recorder/main.ts
 
 - [docs/README.md](docs/README.md): 설계 문서 목차.
 - [BUILD_PLAN.md](BUILD_PLAN.md): 패키지 P0부터 P7까지, 누가 어떤 파일을 맡는지, 우선순위.
-- [CLAUDE.md](CLAUDE.md): 에이전트용 규칙.

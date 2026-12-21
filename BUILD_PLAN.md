@@ -175,7 +175,7 @@ Tables assert `shown.route == plan(observe(pair))`, not geometry, so P2's planne
 | | |
 | --- | --- |
 | Owns | `tests/e2e/` (drives `python -m topst_nav replay` as a subprocess over HTTP), `tests/traffic/test_isolation.py`, `.claude/skills/verify-topst-nav/{SKILL.md,verify.sh,features/}` |
-| Reads | Verification (all), Viewer (ViewState), CLAUDE.md tab |
+| Reads | Verification (all), Viewer (ViewState) |
 | Must not touch | `src/`, `boards/`, `nats/`, `recorder/`, `ui/`, every other `tests/` folder |
 | Verify | `bash -n verify.sh` and `uv run pytest -q tests/traffic` now; e2e and `verify.sh launch` once P4 lands (`preflight` exits 3 until then) |
 | Size | about 400 lines and the skill rewrite; 2.5 h |
@@ -219,7 +219,6 @@ The verify-topst-nav rewrite drops `StartStream`, `StopStream`, STANDBY, STOPPIN
 | No NPU SDK for AI-G | `detector_stub.c` behind `detector.h` serves the C tests. `detector_npu.c` is ported from `phase1_worker.c` and built only on the board |
 | Parity needs topst-mini code | Run its `.venv` with `-B` and `PYTHONDONTWRITEBYTECODE=1`, from this repo's scripts only. Never write inside topst-mini |
 | Seven agents in one tree | Owners never overlap. Only P0 and the coordinator write the shared env files. P4 and P7 meet only through ViewState JSON and scenario names |
-| `CLAUDE.md` has an uncommitted edit | Leave it out of the package commits. Its author commits it |
 
 ## Decisions the user must make
 
