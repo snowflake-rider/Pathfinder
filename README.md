@@ -36,7 +36,7 @@ Pathfinder(저장소 이름 `topst-rebuild`)는 BEV-CAM 프레임으로 경로�
 | Pi160 | 내비게이션 worker. `topst` systemd unit으로 실행되며, `/dev/bev-cam`에서 BEV-CAM 프레임을 읽고, 각 JPEG를 두 보드에 보내고, 순수 core를 실행하고, `GET /view`와 `POST /command`를 제공하고, GridState를 발행합니다. | Python 3.13 | [`src/topst_nav/`](src/topst_nav/README.md), [`deploy/`](deploy/README.md), [`nats/publisher/`](nats/publisher/README.md) |
 | AI-G | YOLOv8s로 사람을 감지합니다. 사람(class 1)만 보고합니다. | C | [`boards/aig/`](boards/aig/README.md) |
 | D3-G | 바닥 worker. 각 JPEG의 바닥 영역을 답합니다. | Python (OpenCV) | [`boards/d3g/`](boards/d3g/README.md) |
-| Mac mini | 레코더. Bun 프로세스 하나가 뷰어를 제공하고 NATS consumer를 띄우며, consumer는 TimescaleDB에 행을 씁니다. | TypeScript (Bun), C | [`recorder/`](recorder/README.md), [`ui/`](ui/README.md), [`nats/consumer/`](nats/consumer/README.md) |
+| 서버 | 레코더. Bun 프로세스 하나가 뷰어를 제공하고 NATS consumer를 띄우며, consumer는 TimescaleDB에 행을 씁니다. | TypeScript (Bun), C | [`recorder/`](recorder/README.md), [`ui/`](ui/README.md), [`nats/consumer/`](nats/consumer/README.md) |
 
 ## 데이터 흐름
 
