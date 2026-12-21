@@ -33,7 +33,7 @@ Pathfinder(저장소 이름 `topst-rebuild`)는 BEV-CAM 프레임으로 경로�
 
 | 장비 | 역할 | 언어 | 폴더 |
 | --- | --- | --- | --- |
-| Pi160 | 내비게이션 worker. BEV-CAM 프레임을 읽고, 각 JPEG를 두 보드에 보내고, 순수 core를 실행하고, `GET /view`와 `POST /command`를 제공하고, GridState를 발행합니다. | Python 3.13 | [`src/topst_nav/`](src/topst_nav/README.md), [`deploy/`](deploy/README.md), [`nats/publisher/`](nats/publisher/README.md) |
+| Pi160 | 내비게이션 worker. `topst` systemd unit으로 실행되며, `/dev/bev-cam`에서 BEV-CAM 프레임을 읽고, 각 JPEG를 두 보드에 보내고, 순수 core를 실행하고, `GET /view`와 `POST /command`를 제공하고, GridState를 발행합니다. | Python 3.13 | [`src/topst_nav/`](src/topst_nav/README.md), [`deploy/`](deploy/README.md), [`nats/publisher/`](nats/publisher/README.md) |
 | AI-G | YOLOv8s로 사람을 감지합니다. 사람(class 1)만 보고합니다. | C | [`boards/aig/`](boards/aig/README.md) |
 | D3-G | 바닥 worker. 각 JPEG의 바닥 영역을 답합니다. | Python (OpenCV) | [`boards/d3g/`](boards/d3g/README.md) |
 | Mac mini | 레코더. Bun 프로세스 하나가 뷰어를 제공하고 NATS consumer를 띄우며, consumer는 TimescaleDB에 행을 씁니다. | TypeScript (Bun), C | [`recorder/`](recorder/README.md), [`ui/`](ui/README.md), [`nats/consumer/`](nats/consumer/README.md) |
@@ -83,7 +83,7 @@ make verify
 <details>
 <summary><b>도구</b></summary>
 
-- Python 3.13은 [uv](https://docs.astral.sh/uv/)로 씁니다. 모든 개발 및 테스트 명령은 `uv run`으로 실행합니다.
+- Python 3.13은 [uv](https://docs.astral.sh/uv/)로 씁니다. 모든 개발 및 테스트 명령은 `uv run`으로 실행합니다. `uv.lock`이 모든 패키지를 고정하며, `requirements.txt`와 `requirements-dev.txt`는 그 lock을 `uv export`한 것입니다.
 - TypeScript는 [bun](https://bun.sh)으로 씁니다. Makefile은 bun이 `~/.bun/bin/bun`에 있다고 봅니다(`BUN=`으로 바꿀 수 있습니다).
 - NATS 클라이언트는 nats.c 기반 C이며, protobuf-c, `protoc`, `protoc-c`가 필요합니다.
 - Docker가 필요합니다. `make services-up`이 `recorder/compose.yml`로 로컬 NATS JetStream과 TimescaleDB를 띄웁니다.
@@ -94,8 +94,7 @@ make verify
 <summary><b>설치</b></summary>
 
 ```bash
-uv venv --python 3.13 .venv
-uv pip install -r requirements-dev.txt
+uv sync --locked --python 3.13
 bun install
 ```
 
@@ -149,10 +148,11 @@ TOPST_PI_URL=http://127.0.0.1:8766 bun recorder/main.ts
 | [`nats/`](nats/README.md) | C NATS publisher(Pi160)와 consumer(Mac) |
 | [`recorder/`](recorder/README.md) | Bun 서버, 세션 API, SQL |
 | [`ui/`](ui/README.md) | 뷰어 페이지 |
-| [`deploy/`](deploy/README.md) | systemd unit |
+| [`deploy/`](deploy/README.md) | systemd unit과 BEV-CAM udev 규칙(`/dev/bev-cam`) |
 | [`tests/`](tests/README.md) | C 외의 모든 테스트 |
 | [`.claude/skills/`](.claude/skills/) | [`prove-nav-gate`](.claude/skills/prove-nav-gate/SKILL.md), [`verify-topst-nav`](.claude/skills/verify-topst-nav/SKILL.md) |
 | [`diagrams/`](diagrams/) | 다이어그램 소스 |
+| [`spannercg.json`](spannercg.json) | SpannerCG 저장소 설정 |
 
 ## 문서
 

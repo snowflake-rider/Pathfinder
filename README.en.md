@@ -33,7 +33,7 @@ The design lives in [`docs/`](docs/README.md).
 
 | Machine | Role | Language | Folder |
 | --- | --- | --- | --- |
-| Pi160 | Navigation worker. Reads BEV-CAM frames, sends each JPEG to both boards, runs the pure core, serves `GET /view` and `POST /command`, and publishes GridState. | Python 3.13 | [`src/topst_nav/`](src/topst_nav/README.en.md), [`deploy/`](deploy/README.en.md), [`nats/publisher/`](nats/publisher/README.en.md) |
+| Pi160 | Navigation worker. Runs as the `topst` systemd unit, reads BEV-CAM frames from `/dev/bev-cam`, sends each JPEG to both boards, runs the pure core, serves `GET /view` and `POST /command`, and publishes GridState. | Python 3.13 | [`src/topst_nav/`](src/topst_nav/README.en.md), [`deploy/`](deploy/README.en.md), [`nats/publisher/`](nats/publisher/README.en.md) |
 | AI-G | Person detection with YOLOv8s. Reports people (class 1) only. | C | [`boards/aig/`](boards/aig/README.en.md) |
 | D3-G | Floor worker. Replies with the floor regions of each JPEG. | Python (OpenCV) | [`boards/d3g/`](boards/d3g/README.en.md) |
 | Mac mini | Recorder. One Bun process serves the viewer and spawns the NATS consumer, which writes rows to TimescaleDB. | TypeScript (Bun), C | [`recorder/`](recorder/README.en.md), [`ui/`](ui/README.en.md), [`nats/consumer/`](nats/consumer/README.en.md) |
@@ -83,7 +83,7 @@ make verify
 <details>
 <summary><b>Toolchain</b></summary>
 
-- Python 3.13 through [uv](https://docs.astral.sh/uv/). Every dev and test command runs through `uv run`.
+- Python 3.13 through [uv](https://docs.astral.sh/uv/). Every dev and test command runs through `uv run`. `uv.lock` pins every package; `requirements.txt` and `requirements-dev.txt` are `uv export`s of it.
 - TypeScript through [bun](https://bun.sh). The Makefile expects it at `~/.bun/bin/bun` (override with `BUN=`).
 - NATS clients in C on nats.c, with protobuf-c, `protoc` and `protoc-c`.
 - Docker, for the local NATS JetStream and TimescaleDB that `make services-up` starts from `recorder/compose.yml`.
@@ -94,8 +94,7 @@ make verify
 <summary><b>Install</b></summary>
 
 ```bash
-uv venv --python 3.13 .venv
-uv pip install -r requirements-dev.txt
+uv sync --locked --python 3.13
 bun install
 ```
 
@@ -149,10 +148,11 @@ Every folder has its own README in English and Korean (`README.md` in Korean, th
 | [`nats/`](nats/README.en.md) | C NATS publisher (Pi160) and consumer (Mac) |
 | [`recorder/`](recorder/README.en.md) | Bun server, session API, SQL |
 | [`ui/`](ui/README.en.md) | Viewer page |
-| [`deploy/`](deploy/README.en.md) | systemd unit |
+| [`deploy/`](deploy/README.en.md) | systemd unit and the BEV-CAM udev rule (`/dev/bev-cam`) |
 | [`tests/`](tests/README.en.md) | Every non-C test |
 | [`.claude/skills/`](.claude/skills/) | [`prove-nav-gate`](.claude/skills/prove-nav-gate/SKILL.md), [`verify-topst-nav`](.claude/skills/verify-topst-nav/SKILL.md) |
 | [`diagrams/`](diagrams/) | Diagram sources |
+| [`spannercg.json`](spannercg.json) | SpannerCG repo config |
 
 ## Docs
 
