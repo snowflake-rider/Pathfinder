@@ -73,7 +73,7 @@
     <div class="diagram-container">
       <svg viewBox="0 0 1000 580" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="traffic-side-title traffic-side-desc">
         <title id="traffic-side-title">Traffic side never reaches navigation</title>
-        <desc id="traffic-side-desc">signal-node's Pi 5 reads the pedestrian light through a USB webcam and its own AI-G, then publishes SignalState and Heartbeat to the Mac's NATS for the recorder and the browser badge, while the Pi160 navigation worker only publishes and subscribes to nothing.</desc>
+        <desc id="traffic-side-desc">signal-node's Pi 5 reads the pedestrian light through a USB webcam and its own AI-G, then publishes SignalState and Heartbeat to the Server's NATS for the recorder and the browser badge, while the Pi160 navigation worker only publishes and subscribes to nothing.</desc>
         <defs>
           <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
           <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
@@ -241,7 +241,7 @@
         <text x="764" y="556" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Blocked: no path exists</text>
       </svg>
     </div>
-    <p class="caption">From the design doc, Traffic side tab (GridState subject from Mac mini › NATS path).</p>
+    <p class="caption">From the design doc, Traffic side tab (GridState subject from Server › NATS path).</p>
   </div>
 </body>
 </html>

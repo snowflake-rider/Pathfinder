@@ -38,7 +38,7 @@ systemd ── topst-nav.service
 
 `/etc/topst-nav.env`(root 소유, 모드 0600)는 두 값을 준다. systemd가 사용자를 바꾸기 전에 읽는다.
 
-- `TOPST_NATS_URL=nats://<user>:<pass>@<Mac>:4222`: 비밀번호가 들어 있으므로 인자가 아닌 환경 변수다. `ps`에 보이지 않는다. 워커와 `nats/publisher/`가 이 변수를 읽는다.
+- `TOPST_NATS_URL=nats://<user>:<pass>@<서버>:4222`: 비밀번호가 들어 있으므로 인자가 아닌 환경 변수다. `ps`에 보이지 않는다. 워커와 `nats/publisher/`가 이 변수를 읽는다.
 - `TOPST_NAV_ARGS`: `--aig-addr`, `--d3-addr`, `--allow`, `--video`, `--broadcast`. `--nats`는 쓰지 않는다.
 
 `ExecStart`는 `/opt/topst-rebuild/.venv/bin/python -I -m topst_nav run $TOPST_NAV_ARGS`이다.
@@ -161,7 +161,7 @@ sudo install -m 0644 deploy/topst-nav.service /etc/systemd/system/
 
 | 부분  | 위치     | 형태                                                          | 포트              |
 | ----- | -------- | ------------------------------------------------------------- | ----------------- |
-| Hub   | Mac mini | Docker 컨테이너 `henrygd/beszel`, NATS·TimescaleDB 옆         | 8090, 웹 UI       |
+| Hub   | 서버 | Docker 컨테이너 `henrygd/beszel`, NATS·TimescaleDB 옆         | 8090, 웹 UI       |
 | Agent | Pi160    | `beszel-agent` 바이너리(arm64), systemd 서비스 `beszel-agent` | 45876, hub가 접속 |
 
 ### 연결
@@ -183,7 +183,7 @@ sudo install -m 0644 deploy/topst-nav.service /etc/systemd/system/
 - CPU 온도와 부하: 스로틀링이 계획과 렌더링을 늦추면 프레임이 200 ms 신선도 예산을 넘기고 경로가 stale로 숨겨진다.
 - 메모리: 워커와 FFmpeg가 나눠 쓴다.
 - 디스크: 로그가 SD 카드를 채운다.
-- 네트워크: 보드 링크와 Mac 링크.
+- 네트워크: 보드 링크와 서버 링크.
 - `SERVICE_PATTERNS=topst-*,beszel*`에 맞는 서비스.
 
 ### Agent 유닛(초안)

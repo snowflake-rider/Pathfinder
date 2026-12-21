@@ -1,5 +1,5 @@
-# Local services for the Mac side: NATS JetStream and TimescaleDB (design doc › Mac mini › NATS path,
-# Mac mini › Recorder). `make services-up` runs `docker compose up -d --wait`; nothing is pulled.
+# Local services for the Server side: NATS JetStream and TimescaleDB (design doc › Server › NATS path,
+# Server › Recorder). `make services-up` runs `docker compose up -d --wait`; nothing is pulled.
 #
 # Logins (local only; the parent process puts them in TOPST_NATS_URL and TOPST_PG_URL):
 #   NATS  bev       nats://bev:bev-local@127.0.0.1:4222             Pi160's publisher

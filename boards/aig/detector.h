@@ -1,6 +1,6 @@
 /* OWNER: P3
  * The seam between the AI-G worker and YOLOv8s (design doc: Boards).
- * detector_npu.c runs the model on the board's NPU; detector_stub.c stands in for it in the Mac tests.
+ * detector_npu.c runs the model on the board's NPU; detector_stub.c stands in for it in the Server tests.
  */
 #ifndef AIG_DETECTOR_H
 #define AIG_DETECTOR_H

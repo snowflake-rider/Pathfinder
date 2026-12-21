@@ -73,10 +73,10 @@
     <div class="diagram-container">
       <svg viewBox="0 0 1360 456" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="build-order-title build-order-desc">
         <title id="build-order-title">topst-rebuild build order and its test gates</title>
-        <desc id="build-order-desc">The rebuild is built in order from scaffold, core reducer, planner and floor detector, io shell, systemd unit with replay, and board workers, each with its repository folders and the tests that gate it, before the Mac-side steps 07 to 11, which never block navigation; the core reducer is the focal step.</desc>
+        <desc id="build-order-desc">The rebuild is built in order from scaffold, core reducer, planner and floor detector, io shell, systemd unit with replay, and board workers, each with its repository folders and the tests that gate it, before the Server-side steps 07 to 11, which never block navigation; the core reducer is the focal step.</desc>
         <rect width="100%" height="100%" fill="#f5f5f5"/>
 
-        <!-- Group brackets: the doc splits steps 1-6 (navigation, first) from 7-11 (Mac, never blocks them) -->
+        <!-- Group brackets: the doc splits steps 1-6 (navigation, first) from 7-11 (Server, never blocks them) -->
         <g aria-hidden="true" stroke="#bfc0c0" stroke-width="1">
           <line x1="96" y1="68" x2="1096" y2="68"/>
           <line x1="96" y1="68" x2="96" y2="76"/>
@@ -151,7 +151,7 @@
           <text x="680" y="296" fill="#2d3142" font-size="12" font-weight="600">io shell</text><text x="680" y="324" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">io/ capture, boards, http</text><text x="680" y="344" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">io faults, BEV-CAM</text>
           <text x="848" y="296" fill="#2d3142" font-size="12" font-weight="600">systemd + replay</text><text x="848" y="324" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">deploy/ · replay/</text><text x="848" y="344" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">e2e, kill, liveness</text>
           <text x="1016" y="296" fill="#2d3142" font-size="12" font-weight="600">Board workers</text><text x="1016" y="324" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">boards/aig/ · boards/d3g/</text><text x="1016" y="344" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">C filter, golden bytes</text>
-          <text x="1184" y="296" fill="#2d3142" font-size="12" font-weight="600">Mac side · 07–11</text><text x="1184" y="324" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">recorder/ ui/ io/video</text><text x="1184" y="344" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">recorder, view poll, venv</text>
+          <text x="1184" y="296" fill="#2d3142" font-size="12" font-weight="600">Server side · 07–11</text><text x="1184" y="324" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">recorder/ ui/ io/video</text><text x="1184" y="344" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">recorder, view poll, venv</text>
         </g>
 
         <!-- Legend strip -->

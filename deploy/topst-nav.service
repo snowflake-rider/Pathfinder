@@ -1,7 +1,7 @@
 # topst-nav.service: the Pi160 navigation worker (docs/pi160-service.md › 유닛 설정, 설치).
 # /etc/topst-nav.env (root, mode 0600; systemd reads it before dropping to User=) sets, for example:
-#   TOPST_NATS_URL=nats://<user>:<pass>@<Mac>:4222
-#   TOPST_NAV_ARGS=--aig-addr <AI-G IP> --d3-addr <D3-G IP> --allow <Mac Tailscale IP>
+#   TOPST_NATS_URL=nats://<user>:<pass>@<Server>:4222
+#   TOPST_NAV_ARGS=--aig-addr <AI-G IP> --d3-addr <D3-G IP> --allow <Server Tailscale IP>
 #                  --video https://<relay> --broadcast bev-01
 # The NATS URL carries the password, so it is an environment variable (TOPST_NATS_URL, read by the worker and
 # by nats/publisher), never an argument that ps shows: TOPST_NAV_ARGS never carries it.
@@ -11,7 +11,7 @@
 # the defaults are --aig-ssh topst@topst-ai-g --d3-ssh topst@topst-d3-g --pi160-addr 192.168.0.50
 # --aig-worker ./aig_worker --reference /var/lib/topst-nav/floor-reference.bin (StateDirectory below).
 # Every SSH session is in this unit's control group.
-# Checked as text by tests/io; never installed on the Mac.
+# Checked as text by tests/io; never installed on the Server.
 
 [Unit]
 Description=topst-rebuild Pi160 navigation worker (BEV-CAM only)

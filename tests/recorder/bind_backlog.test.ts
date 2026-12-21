@@ -1,5 +1,5 @@
-// experiment.bind against a replayed backlog (design doc › Mac mini › Recorder › Session API, Binding).
-// The consumer passes each GridState's JetStream store time (Mac clock) as bind's seen_at; the /view
+// experiment.bind against a replayed backlog (design doc › Server › Recorder › Session API, Binding).
+// The consumer passes each GridState's JetStream store time (Server clock) as bind's seen_at; the /view
 // proxy passes none, which means now. A session first seen before the open recording's own session
 // is from the backlog: it gets a closed, empty recording of its own and never closes or takes the
 // open one, nor a Restart's waiting named one.

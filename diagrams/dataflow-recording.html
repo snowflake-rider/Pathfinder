@@ -46,7 +46,7 @@
     <div class="diagram-container">
     <svg viewBox="0 0 928 436" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="dataflow-recording-title dataflow-recording-desc">
       <title id="dataflow-recording-title">Recording path from Pi160 to TimescaleDB</title>
-      <desc id="dataflow-recording-desc">Pi160's publisher and signal-node publish protobuf on their own subjects into the JetStream stream CROSSWALK on the Mac mini; the Bun recorder decodes each message, binds grid rows to a recording through the session API, and writes rows to TimescaleDB, while navigation never waits on any of it.</desc>
+      <desc id="dataflow-recording-desc">Pi160's publisher and signal-node publish protobuf on their own subjects into the JetStream stream CROSSWALK on the Server; the Bun recorder decodes each message, binds grid rows to a recording through the session API, and writes rows to TimescaleDB, while navigation never waits on any of it.</desc>
       <defs>
         <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="0.8" fill="rgba(45,49,66,0.10)"/></pattern>
         <marker id="arr-muted" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#4f5d75"/></marker>
@@ -150,7 +150,7 @@
       <line x1="420" y1="412" x2="444" y2="412" stroke="#2e5aa8" marker-end="url(#arr-link)"/><text x="452" y="415" class="legend-text">External publisher</text>
     </svg>
     </div>
-    <p class="caption">From the design doc: Mac mini › NATS path, Recorder and Protobuf plan.</p>
+    <p class="caption">From the design doc: Server › NATS path, Recorder and Protobuf plan.</p>
   </main>
 </body>
 </html>

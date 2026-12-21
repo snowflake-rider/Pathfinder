@@ -25,7 +25,7 @@ The properties are written in [model/check.py](model/check.py) against a spec th
 
 ## Run it
 
-From the repo root, using the stock Python 3.9 on this Mac with the standard library only. One run takes about 25 seconds.
+From the repo root, using the stock Python 3.9 on this Server with the standard library only. One run takes about 25 seconds.
 
 ```bash
 python3 -I .claude/skills/prove-nav-gate/model/check.py --mutants
@@ -100,5 +100,5 @@ The check drives two reducers through the same properties. `model/design_core.py
 - **The Core tab changes.** Read its rev. If it is newer than the rev above, compare the rules in the coverage table. Update the model, run `--mutants`, then move the sync line.
 - **An intended behavior change.** Change the model first, then decide whether a property changes too. A property only changes when the Core tab's promise changes, never to make a run pass.
 - **The real core (landed 2026-12-20).** `model/impl_core.py` is in place. To redo it: `model/impl_core.py` next to the model. It must expose the same names (`BOUNDS`, `FRESH`, `CLEAN_PAIRS_TO_RESUME`, `init`, `events`, `step`, `obs`) by calling `topst_nav.core.state.step` with an injected `now_ns` and the `Budgets` defaults, and map `Exit(...)` to a fresh `init()` with the next session. Its `obs` must report `capture`, `session`, `now`, `inflight`, `pend` and `drawn` in the model's shapes. Run it with `check.py --impl impl_core --mutants`. The mutants live in `design_core`, so prove that the real core can fail by breaking one rule in a scratch copy of the core and watching the check catch it. Then point the coverage record at the real files.
-- **Why not TLA+.** This Mac has no Java runtime, and TLA+ would need a JDK and a download. The rebuild's core is pure Python, so this explorer can later drive the real `step()`, which a TLA+ model never could. If the team adopts TLA+, the same seven properties carry over as invariants. Read its results with `/pstack:statechart`.
+- **Why not TLA+.** This Server has no Java runtime, and TLA+ would need a JDK and a download. The rebuild's core is pure Python, so this explorer can later drive the real `step()`, which a TLA+ model never could. If the team adopts TLA+, the same seven properties carry over as invariants. Read its results with `/pstack:statechart`.
 - After changes that skipped this check, run `/pstack:maintain-formal-verification-skill`.

@@ -1,7 +1,7 @@
--- recorder/schema.sql: the rebuild's one migration (design doc › Mac mini › Recorder › Tables).
+-- recorder/schema.sql: the rebuild's one migration (design doc › Server › Recorder › Tables).
 -- Tables, the timeline view, the role and its grants. No functions: experiment.bind lives in
 -- recorder/bind.sql, applied after this file, which also grants EXECUTE on it to recorder.
--- Field-to-column rules: Mac mini › Protobuf plan › Field to column mapping. Unknown or absent
+-- Field-to-column rules: Server › Protobuf plan › Field to column mapping. Unknown or absent
 -- values are NULL, or 'UNKNOWN' in the NOT NULL route_status and signal, never 0.
 -- Safe to run again: every statement is IF NOT EXISTS or OR REPLACE.
 
@@ -14,10 +14,10 @@ CREATE SCHEMA IF NOT EXISTS experiment;
 CREATE TABLE IF NOT EXISTS experiment.sessions (
   id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name       text CHECK (name ~ '[^[:space:]]'),            -- the Restart's optional name; NULL when no Restart opened it
-  started_at timestamptz NOT NULL DEFAULT now(),            -- Mac clock
-  ended_at   timestamptz CHECK (ended_at >= started_at),    -- Mac clock; NULL while open
+  started_at timestamptz NOT NULL DEFAULT now(),            -- Server clock
+  ended_at   timestamptz CHECK (ended_at >= started_at),    -- Server clock; NULL while open
   stream_id  text CHECK (stream_id ~ '^[a-f0-9]{32}$'),     -- the SessionId; NULL on a Restart's recording until its session is first seen
-  seen_at    timestamptz                                    -- Mac clock: when that session's first message reached the Mac; NULL while stream_id is
+  seen_at    timestamptz                                    -- Server clock: when that session's first message reached the Server; NULL while stream_id is
 );
 -- At most one recording is open.
 CREATE UNIQUE INDEX IF NOT EXISTS one_active_session
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS experiment.detections (
   frame_seq       bigint NOT NULL CHECK (frame_seq >= 0),                 -- GridState.frame_seq
   cam_id          text NOT NULL DEFAULT 'grid-cam' CHECK (cam_id = 'grid-cam'),
   captured_at     timestamptz NOT NULL,                                   -- GridState.captured_at_ms, Pi160 wall clock
-  received_at     timestamptz NOT NULL DEFAULT now(),                     -- set by the consumer, Mac clock
+  received_at     timestamptz NOT NULL DEFAULT now(),                     -- set by the consumer, Server clock
   obstacle_count  integer CHECK (obstacle_count >= 0),                    -- NULL when absent
   person_detected boolean,                                                -- SEEN true, NONE false, UNKNOWN NULL
   route_status    text NOT NULL CHECK (route_status IN ('READY', 'HIDDEN', 'NO_PATH', 'UNKNOWN')),
@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS experiment.traffic (
   frame_seq         bigint NOT NULL CHECK (frame_seq >= 0),               -- SignalState.frame_seq (uint32)
   cam_id            text NOT NULL DEFAULT 'traffic-cam' CHECK (cam_id = 'traffic-cam'),
   captured_at       timestamptz NOT NULL,                                 -- SignalState.ts_ms, Pi 5 clock, data only
-  received_at       timestamptz NOT NULL,                                 -- set by the consumer, Mac clock
+  received_at       timestamptz NOT NULL,                                 -- set by the consumer, Server clock
   signal            text NOT NULL CHECK (signal IN ('RED', 'GREEN', 'UNKNOWN')),
   remaining_seconds smallint,                                             -- NULL when -1 or the signal is UNKNOWN
   confidence        real CHECK (confidence BETWEEN 0 AND 1),              -- NULL when the signal is UNKNOWN
@@ -72,7 +72,7 @@ CREATE INDEX IF NOT EXISTS detections_by_session ON experiment.detections (sessi
 CREATE INDEX IF NOT EXISTS traffic_by_received ON experiment.traffic (received_at);
 
 -- The newest grid reading and the newest light reading per recording per second, both bucketed
--- on received_at (Mac clock), so no Pi clock is compared with the Mac's.
+-- on received_at (Server clock), so no Pi clock is compared with the Server's.
 CREATE OR REPLACE VIEW experiment.timeline AS
 WITH grid AS (
   SELECT DISTINCT ON (session_id, bucket)

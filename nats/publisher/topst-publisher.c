@@ -1,4 +1,4 @@
-/* topst-publisher: Pi160's GridState publisher (design doc › Mac mini › NATS path › Publisher and
+/* topst-publisher: Pi160's GridState publisher (design doc › Server › NATS path › Publisher and
  * transport). A child of the worker. The main thread reads frames from stdin into the queue; one
  * sender thread publishes them in order to JetStream and waits for each ack. At stdin EOF, or at
  * the first bad frame, it publishes what is queued and exits. Contracts: nats/include/topst_nats.h.

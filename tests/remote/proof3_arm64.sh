@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Review proof "venv publish smoke test" (design doc: Verification › Venv smoke test) on a stand-in aarch64 host.
-# Run from the Mac at the repo root: bash tests/remote/proof3_arm64.sh. Exits non-zero on the first failure.
+# Run from the Server at the repo root: bash tests/remote/proof3_arm64.sh. Exits non-zero on the first failure.
 #
 # 1. Copies the working tree (git ls-files, so no .venv, node_modules, .git or build output) to a fresh
 #    $PROOF3_REMOTE_DIR/repo on $PROOF3_HOST, builds Pi160's venv the way docs/pi160-service.md › 설치 says
 #    (uv sync --locked --no-dev --python 3.13: exactly uv.lock, plus topst_nav itself), reports wheel vs source
 #    builds, checks the unit's own command runs from that venv before any uv run, runs uv run --locked pytest -q,
 #    and runs the replay flows end to end.
-# 2. Runs moq-relay 0.22.0 on this Mac's Tailscale address (built once with cargo into $PROOF3_SCRATCH),
+# 2. Runs moq-relay 0.22.0 on this Server's Tailscale address (built once with cargo into $PROOF3_SCRATCH),
 #    publishes from the remote with the repo's own io/video.py (replay --video), and has a subscriber on the
 #    remote count the frames that came back through the relay for at least $PROOF3_PUBLISH_S seconds.
 # Never touches a camera: the replay worker uses the fake BEV camera (src/topst_nav/replay/camera.py).
@@ -46,7 +46,7 @@ trap cleanup EXIT INT TERM
 
 # ---- 0. preflight
 say "preflight"
-[ -n "$RELAY_IP" ] || die "no Tailscale IPv4 on this Mac (set PROOF3_RELAY_IP)"
+[ -n "$RELAY_IP" ] || die "no Tailscale IPv4 on this Server (set PROOF3_RELAY_IP)"
 arch="$("${SSH[@]}" 'uname -m')" || die "ssh $HOST failed"
 [ "$arch" = aarch64 ] || die "$HOST is $arch, not aarch64"
 "${SSH[@]}" 'test -x ~/.local/bin/uv || command -v uv' >/dev/null || die "uv missing on $HOST"
@@ -93,7 +93,7 @@ PY" || die "venv inspection failed"
 
 # ---- 1c. full Python suite on aarch64
 # The protoc freshness check is deselected: the host has no protoc (no apt here), so the run uses the
-# generated code committed in the repo; make verify on the Mac runs that check.
+# generated code committed in the repo; make verify on the Server runs that check.
 say "uv run --locked pytest -q (without the protoc freshness check)"
 "${SSH[@]}" "$PRELUDE; uv run --locked pytest -q -rsx -p no:cacheprovider --basetemp \"\$HOME/$REMOTE_DIR/pytest-tmp\" -k 'not test_generated_code_is_fresh' 2>&1 | tee ../logs/pytest.log | tail -15" \
   || die "pytest failed on $HOST"
@@ -111,13 +111,13 @@ v = json.load(open(shown[0]))
 print(f'route shown: {shown[0]}: session {v[\"session_id\"]} seq {v[\"seq\"]} route_points {len(v[\"route_points\"])} reason {v[\"reason\"]} path {v[\"path\"]} motion_clearance {v[\"motion_clearance\"]}')
 PY" || die "no shown route in the replay evidence"
 
-# ---- 2a. moq-relay 0.22.0 on this Mac
+# ---- 2a. moq-relay 0.22.0 on this Server
 say "moq-relay $RELAY_VERSION"
 RELAY_BIN="$SCRATCH/relay/install/bin/moq-relay"
 if [ -x "$RELAY_BIN" ] && "$RELAY_BIN" --version | grep -qx "moq-relay $RELAY_VERSION"; then
   echo "reusing $RELAY_BIN"
 else
-  command -v cargo >/dev/null || die "cargo missing on this Mac"
+  command -v cargo >/dev/null || die "cargo missing on this Server"
   mkdir -p "$SCRATCH/relay"
   t0=$(date +%s)
   CARGO_HOME="$SCRATCH/relay/cargo-home" CARGO_TARGET_DIR="$SCRATCH/relay/target" \

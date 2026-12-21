@@ -1,5 +1,5 @@
 // recorder/contracts.ts: shared TypeScript contracts (BUILD_PLAN.md P0). Types only.
-// Spec: design doc › Viewer › Routes, Mac mini › Recorder › Session API and Consumer.
+// Spec: design doc › Viewer › Routes, Server › Recorder › Session API and Consumer.
 
 // ---- Pi160 GET /view: ViewState.to_json() ----
 
@@ -38,7 +38,7 @@ export type ViewState = ViewStateFields &
 
 // ---- Commands ----
 
-/** POST /command body that Bun sends to Pi160. It carries only its kind; the name never leaves the Mac. */
+/** POST /command body that Bun sends to Pi160. It carries only its kind; the name never leaves the Server. */
 export type Command = { readonly kind: "restart" };
 
 /** Pi160's reply to POST /command: 200 ok, or 400 for any other body (io/http, never step()). */
@@ -52,7 +52,7 @@ export type NameProblem = "control" | "empty" | "too_long";
 
 // ---- Recordings (experiment.sessions) ----
 
-/** One recording, as Bun reports it. Times are epoch ms on the Mac clock. */
+/** One recording, as Bun reports it. Times are epoch ms on the Server clock. */
 export interface Session {
   /** experiment.sessions.id, a uuid. */
   readonly id: string;
@@ -67,7 +67,7 @@ export type SessionOutcome =
   /** 400 from http.ts before Pi160 is asked anything. */
   | { readonly kind: "rejected"; readonly reason: "BAD_NAME"; readonly problem: NameProblem };
 
-/** GET /recording: the open recording, or null before the first one opens. started_at is epoch ms, Mac clock. */
+/** GET /recording: the open recording, or null before the first one opens. started_at is epoch ms, Server clock. */
 export type RecordingView = { readonly name: string | null; readonly started_at: number } | null;
 
 /** recorder/session.ts. http.ts checks the origin and answers BAD_ORIGIN itself before calling handle. */
@@ -94,9 +94,9 @@ export interface SignalLine {
   /** NULL when the signal is UNKNOWN or signal_conf is not finite. */
   readonly confidence: number | null;
   readonly frame_seq: number;
-  /** SignalState.ts_ms, Pi 5 clock; data only, never compared with the Mac clock. */
+  /** SignalState.ts_ms, Pi 5 clock; data only, never compared with the Server clock. */
   readonly captured_at_ms: number;
-  /** The consumer's received_at stamp, epoch ms on the Mac clock; the same value it writes to the row. */
+  /** The consumer's received_at stamp, epoch ms on the Server clock; the same value it writes to the row. */
   readonly received_at_ms: number;
 }
 
@@ -108,14 +108,14 @@ export interface HeartbeatLine {
   readonly fps: number | null;
   /** Heartbeat.ts_ms, Pi 5 clock; data only. */
   readonly ts_ms: number;
-  /** The consumer's receive stamp, epoch ms on the Mac clock. */
+  /** The consumer's receive stamp, epoch ms on the Server clock. */
   readonly received_at_ms: number;
 }
 
 export type ConsumerLine = SignalLine | HeartbeatLine;
 
 /** GET /signal: the latest SignalState, or null before the first reading. online is false after 2 s with no
- *  new line from that node, or when its latest heartbeat says online=false, timed on the Mac clock only. */
+ *  new line from that node, or when its latest heartbeat says online=false, timed on the Server clock only. */
 export type SignalView = {
   readonly node_id: string;
   readonly signal: SignalColour;

@@ -36,7 +36,7 @@ def test_parse_command(body, ok):
         ("127.1.2.3", True),
         ("::1", True),
         ("::ffff:127.0.0.1", True),
-        ("100.64.0.9", True),  # in the allow list (the Mac's Tailscale IP)
+        ("100.64.0.9", True),  # in the allow list (the Server's Tailscale IP)
         ("100.64.0.10", False),
         ("192.168.1.20", False),
         ("0.0.0.0", False),

@@ -2,7 +2,7 @@
 
 Every session runs through tests/io/fakes/ssh, which drops the destination and runs the remote command here, so
 the real D3-G zipapp and the real AI-G stub worker dial the worker on loopback. No test reaches a real board.
-AI-G dials 127.0.0.1 and D3-G ::1: TcpBoards admits each board by its source address, and this Mac has two
+AI-G dials 127.0.0.1 and D3-G ::1: TcpBoards admits each board by its source address, and this Server has two
 loopback addresses, one per family (the C worker takes IPv4 only).
 """
 

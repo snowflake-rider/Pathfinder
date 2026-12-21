@@ -8,7 +8,7 @@
 
 - Pi160이 모든 내비게이션 판단을 한다.
 - 보드(AI-G, D3-G)는 감지만 한다.
-- Mac은 영상을 보여 주고, 운영자의 명령을 전달하고, 기록한다.
+- 서버는 영상을 보여 주고, 운영자의 명령을 전달하고, 기록한다.
 - 브라우저는 내비게이션 상태를 갖지 않는다. `ViewState`를 보여 주고 명령을 보낼 뿐이다.
 
 ## 시스템 흐름
@@ -27,7 +27,7 @@ flowchart LR
     W -- "JPEG" --> D3G["D3-G<br/>바닥 영역"]
     AIG -- "reply" --> W
     D3G -- "reply" --> W
-    subgraph MAC["Mac mini"]
+    subgraph MAC["서버"]
         RELAY["moq-relay"]
         BUN["Bun 서버<br/>뷰어 페이지 · 프록시"]
         JS["NATS JetStream<br/>CROSSWALK"]
@@ -70,7 +70,7 @@ flowchart LR
    - 그 JPEG에서 나온 D3-G 영역을 전부 넘기고, AI-G에서는 아무것도 넘기지 않는다.
    - `frame_regions`가 비어 있으면 `Reject(EMPTY)`가 되고 계획하지 않는다.
 5. **그리기.** 같은 `step()` 안에서 그 계획이 표시할 계획이 되고, `draw()`가 프레임을 그린다. 시간 초과나 `Reject`로 끝난 프레임도 경로 없이 그려진다.
-6. **영상 내보내기.** 그린 프레임은 인코더의 한 칸짜리 슬롯으로 가고 `inflight`가 비워진다. 인코더 스레드가 가장 새 프레임을 H.264로 인코딩해 MoQ로 Mac의 relay에 보낸다.
+6. **영상 내보내기.** 그린 프레임은 인코더의 한 칸짜리 슬롯으로 가고 `inflight`가 비워진다. 인코더 스레드가 가장 새 프레임을 H.264로 인코딩해 MoQ로 서버의 relay에 보낸다.
 7. **상태 내보내기.** `view()`가 `ViewState`를 만들고, 셸이 가장 새것을 `GET /view`로 제공한다.
 
 리듀서 코드: [`src/topst_nav/core/state.py`](../src/topst_nav/core/state.py).
@@ -95,7 +95,7 @@ flowchart LR
 Restart:
 
 1. 탭이 `POST /command`로 `Restart`를 보낸다. 기록 이름 `name`은 선택이다.
-   - 요청은 Mac의 Bun 서버를 거치고, 서버가 이름을 보관한다.
+   - 요청은 서버의 Bun 프로세스를 거치고, 서버가 이름을 보관한다.
    - `step()`은 어떤 캡처 상태에서든 `Ok`로 답한 뒤 `Exit`을 낸다.
 2. 셸이 답을 보내고 종료한다. systemd가 worker를 다시 띄우고, 새 `SessionId`와 새로 띄운 보드로 시작 과정이 다시 돈다.
 3. `CaptureEnded`, 크래시, watchdog이 잡은 멈춤도 같은 재시작을 거친다. 어느 경우든 세션은 끝나고, 기록을 이어 붙이지 않는다.
@@ -110,22 +110,22 @@ Restart:
   - 그래서 사람과 경로가 한 화면에 함께 나오지 않는다.
 - START 위의 로버는 다른 장애물과 같다. 로버가 START에 들어오면 경로가 사라진다. 경로는 출발 전에 보기 위한 것이다.
 
-## 기록과 Mac
+## 기록과 서버
 
 세션 기록:
 
 1. worker 프로세스 하나가 세션 하나다. 뷰어의 Restart가 새 세션을 시작한다. 세션 API는 그것을 `GET /view`가 알려 주는 `SessionId`에 묶는다.
-2. LIVE 동안 1초에 한 번, worker의 NATS 작업이 가장 새 `ViewState`를 읽는다. `seq`가 새것이면 `GridState` protobuf를 C publisher에 넘기고, publisher가 Tailscale로 Mac의 NATS stream `CROSSWALK`에 보낸다.
+2. LIVE 동안 1초에 한 번, worker의 NATS 작업이 가장 새 `ViewState`를 읽는다. `seq`가 새것이면 `GridState` protobuf를 C publisher에 넘기고, publisher가 Tailscale로 서버의 NATS stream `CROSSWALK`에 보낸다.
 3. consumer가 그것을 디코드해 `session_id`로 세션에 묶인 행을 쓴다. 저장한 뒤에만 ack한다.
 4. Restart 뒤 탭은 레코더에 아무것도 보내지 않는다. SQL 함수 `experiment.bind`가 새 세션이 처음 나타날 때 기록에 묶는다. Restart의 `Ok`가 연 기록이거나, 크래시 뒤라면 새 기록이다. 어느 쪽이든 이전 기록은 닫힌다.
 
-Mac의 다른 일:
+서버의 다른 일:
 
-- **뷰어.** Mac의 Bun 서버가 `ui/` 페이지를 제공한다. 페이지는 `GET /view`와 `POST /command`를 자기 origin에만 보내고, Bun 서버가 Tailscale로 Pi160에 프록시한다. 영상은 Mac의 MoQ relay에서 `<moq-watch>`로 재생한다.
+- **뷰어.** 서버의 Bun 프로세스가 `ui/` 페이지를 제공한다. 페이지는 `GET /view`와 `POST /command`를 자기 origin에만 보내고, Bun 서버가 Tailscale로 Pi160에 프록시한다. 영상은 서버의 MoQ relay에서 `<moq-watch>`로 재생한다.
 - **view 폴링.** 탭은 `view_poll_ms`(250 ms, [`ui/app.ts`](../ui/app.ts))마다 `GET /view`를 한 번 보낸다. Pi160은 가장 새 `ViewState`로 바로 답한다.
 - **신호등.** signal-node가 신호등 색과 남은 초를 읽어 `crosswalk.hh.<node_id>.state`에 `SignalState` protobuf로 보낸다.
   - `CROSSWALK`가 그것을 받고, 레코더가 `experiment.traffic`에 쓴다.
-  - 신호등 행은 Mac 시계의 `received_at`으로 세션에 묶는다. `captured_at`은 쓰지 않는다.
+  - 신호등 행은 서버 시계의 `received_at`으로 세션에 묶는다. `captured_at`은 쓰지 않는다.
   - 브라우저는 영상 옆 배지로 보여 준다.
   - 내비게이션은 이 값을 읽지 않는다.
 

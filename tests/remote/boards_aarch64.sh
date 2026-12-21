@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Board code on a Linux aarch64 host, run from this Mac: bash tests/remote/boards_aarch64.sh
+# Board code on a Linux aarch64 host, run from this Server: bash tests/remote/boards_aarch64.sh
 #
 # It copies the board sources and fixtures to ~/pathfinder-boards/repo on BOARDS_HOST (default pi@pi0805), then:
 #   1. builds boards/aig with gcc -Werror and runs `make test`: the filter test, the stub worker's golden bytes
 #      and the board worker against fake_npu/;
 #   2. runs tests/boards and the floor parity tests under the host's python3 (3.13), in ~/pathfinder-boards/.venv;
 #   3. sends every floor parity fixture through the D3-G zipapp, as a process over loopback, and checks each
-#      reply line is byte-for-byte the line this Mac computes, and its frame_regions are topst-mini's.
+#      reply line is byte-for-byte the line this Server computes, and its frame_regions are topst-mini's.
 # Fixture JPEGs only: nothing here opens a camera. Everything it writes on the host lives in ~/pathfinder-boards.
 set -euo pipefail
 
@@ -18,7 +18,7 @@ WORK=$(mktemp -d)
 trap 'rm -rf "${WORK:?}"' EXIT
 
 cat >"$WORK/d3g_replies.py" <<'PY'
-"""expect: the D3-G reply line for every floor parity fixture, in process (this Mac).
+"""expect: the D3-G reply line for every floor parity fixture, in process (this Server).
 check: the same fixtures through the zipapp as a process; each line must equal the expected one."""
 
 import json
@@ -74,7 +74,7 @@ def check(path):
             conn.sendall(struct.pack(P.HEADER_FORMAT, seq, len(jpeg)) + jpeg)
             line = rx.readline()
             reply = json.loads(line)
-            assert line == want_lines[n], f"{name} seq {seq}\n pi:  {line!r}\n mac: {want_lines[n]!r}"
+            assert line == want_lines[n], f"{name} seq {seq}\n pi:  {line!r}\n server: {want_lines[n]!r}"
             assert (reply["seq"], reply["crc"], reply["reject"]) == (seq, zlib.crc32(jpeg), None), (name, seq)
             assert reply["frame_regions"] == regions, (name, seq, reply["frame_regions"], regions)
             n += 1
@@ -84,14 +84,14 @@ def check(path):
         _, err = proc.communicate(timeout=60)
         assert proc.returncode == 0 and not err, (name, proc.returncode, err)
     assert n == len(want_lines), (n, len(want_lines))
-    print(f"d3g zipapp: {n} replies equal the Mac's, frame_regions equal topst-mini's")
+    print(f"d3g zipapp: {n} replies equal the Server's, frame_regions equal topst-mini's")
 
 
 if __name__ == "__main__":
     expect() if sys.argv[1] == "expect" else check(sys.argv[2])
 PY
 
-echo "== expected D3-G replies, on this Mac"
+echo "== expected D3-G replies, on this Server"
 (cd "$REPO" && PYTHONPATH=src:. uv run python "$WORK/d3g_replies.py" expect >"$WORK/d3g_expected.jsonl")
 wc -l <"$WORK/d3g_expected.jsonl"
 
@@ -148,10 +148,10 @@ PINS=$(grep -hE '^(numpy|opencv-python-headless|pytest|hypothesis)==' repo/requi
 .venv/bin/python -c 'import sys, cv2, numpy; print("python", sys.version.split()[0], "opencv", cv2.__version__, "numpy", numpy.__version__)'
 
 echo "== pytest tests/boards tests/parity/test_floor_parity.py"
-# src on PYTHONPATH stands in for the Mac venv's editable install: `python -m boards.d3g` children import topst_nav.
+# src on PYTHONPATH stands in for the Server venv's editable install: `python -m boards.d3g` children import topst_nav.
 (cd repo && PYTHONPATH=src ../.venv/bin/python -m pytest -q -p no:cacheprovider tests/boards tests/parity/test_floor_parity.py)
 
-echo "== D3-G zipapp against the Mac's replies"
+echo "== D3-G zipapp against the Server's replies"
 (cd repo && PYTHONPATH=src:. ../.venv/bin/python ../d3g_replies.py check ../d3g_expected.jsonl)
 echo "boards_aarch64: ok"
 REMOTE_SCRIPT

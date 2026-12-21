@@ -36,7 +36,7 @@ DECODE_FLAGS = 1 | 128
 # ---- Ports.
 BOARD_PORT = 37482  # topst-mini camera/aig_relay.py:16; both boards connect back to it
 HTTP_PORT = 8765  # Pi160 worker HTTP (GET /view, POST /command)
-REPLAY_HTTP_PORT = 8766  # replay on the Mac, since 8765 is Bun's there
+REPLAY_HTTP_PORT = 8766  # replay on the Server, since 8765 is Bun's there
 
 # ---- Pi160 command: POST /command {"kind":"restart"} -> 200 {"result":"ok"};
 # any other body -> 400 {"result":"rejected","reason":"BAD_COMMAND"} from io/http, never reaching step().

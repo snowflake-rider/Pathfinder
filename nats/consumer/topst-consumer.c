@@ -1,4 +1,4 @@
-/* topst-consumer: the Mac recorder consumer (design doc › Mac mini › Recorder › Consumer).
+/* topst-consumer: the Server recorder consumer (design doc › Server › Recorder › Consumer).
  *
  * Reads stream CROSSWALK through the durable pull consumer "recorder" and core hb.>, as NATS user
  * recorder. Each stored message is saved in one statement (bind and row in one transaction), then

@@ -1,5 +1,5 @@
 /* OWNER: P3
- * The Mac test detector behind detector.h: no NPU, no model. Every inference answers with the boxes of
+ * The Server test detector behind detector.h: no NPU, no model. Every inference answers with the boxes of
  * the JSON file named by AIG_STUB_BOXES (the shape of tests/fixtures/wire/aig_boxes_mixed.json, frame
  * pixels), moved down by DETECTOR_LETTERBOX as the real detector reports them. With AIG_STUB_BOXES unset
  * it finds nothing. Its clock stands still, so every timing in a reply prints as 0.0000.

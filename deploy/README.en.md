@@ -16,7 +16,7 @@ Check in one line: `uv run pytest tests/io`
 
 ---
 
-[`topst-nav.service`](topst-nav.service) and [`99-bev-cam.rules`](99-bev-cam.rules) are checked as text here. They are never installed on this Mac.
+[`topst-nav.service`](topst-nav.service) and [`99-bev-cam.rules`](99-bev-cam.rules) are checked as text here. They are never installed on this Server.
 
 - **Unit.** Runs as the `topst` user and takes the NATS URL from `TOPST_NATS_URL` in `/etc/topst-nav.env`.
 - **udev rule.** Makes `/dev/bev-cam` for the BEV-CAM alone. Fill in the `XXXX` values with that camera's own at install.

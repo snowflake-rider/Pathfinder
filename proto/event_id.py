@@ -1,4 +1,4 @@
-"""event_id: the id of one GridState and its Nats-Msg-Id (design doc › Mac mini › NATS path › Identity).
+"""event_id: the id of one GridState and its Nats-Msg-Id (design doc › Server › NATS path › Identity).
 
     event_id = uuid5(NAMESPACE_URL, f"{node_id}:{id}:{frame_seq}")
 

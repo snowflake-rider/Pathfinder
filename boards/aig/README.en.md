@@ -24,7 +24,7 @@ YOLOv8s sits behind [`detector.h`](detector.h). The worker reports people (class
 | --- | --- |
 | [`aig_worker.c`](aig_worker.c) | The worker |
 | [`detector.h`](detector.h) | The detector interface in front of YOLOv8s |
-| [`detector_stub.c`](detector_stub.c) | Serves tests on this Mac |
+| [`detector_stub.c`](detector_stub.c) | Serves tests on this Server |
 | [`detector_npu.c`](detector_npu.c) | Runs on the board; in tests it runs against the fake NPU runtime in [`fake_npu/`](fake_npu/) (`make fake-npu-test`) |
 | [`tests/`](tests/README.en.md) | C tests |
 

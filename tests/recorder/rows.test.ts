@@ -1,5 +1,5 @@
 // Message to row, NULL rules, rejects, redelivery and duplicates (design doc › Verification › Recorder,
-// NATS publisher; Mac mini › Protobuf plan › Field to column mapping; Recorder › Consumer).
+// NATS publisher; Server › Protobuf plan › Field to column mapping; Recorder › Consumer).
 import { afterEach, beforeAll, beforeEach, describe, expect, setDefaultTimeout, test } from "bun:test";
 import type { HeartbeatLine, SignalLine } from "../../recorder/contracts.ts";
 import {

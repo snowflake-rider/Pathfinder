@@ -223,7 +223,7 @@ STARTING, LIVE --CaptureEnded--> Exit(CAPTURE_ENDED)
 - `route_points`는 그린 길의 grid 점이다. hold된 프레임이나 길 없이 그린 프레임은 `()`다.
 - `view()`는 `shown`이 아니라 `drawn`을 보고한다.
 - grid는 cell 단위 직교 좌표다. START = (0, 0), GOAL = (8, 10).
-- 이 점들은 Mac에 남기는 기록일 뿐, 로버가 따라갈 경로가 아니다.
+- 이 점들은 서버에 남기는 기록일 뿐, 로버가 따라갈 경로가 아니다.
   - 필드 이름은 절대 `path`가 아니다.
   - `path: []`와 `motion_clearance: null`은 그대로다.
 - hold에 필요한 view 정보(사람, 장애물 수, 숨긴 이유)는 `core/state.py`의 `Drawn` 비공개 subclass에 실린다.

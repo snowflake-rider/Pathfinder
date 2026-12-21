@@ -1,4 +1,4 @@
-// A named Restart against the relaunched worker's first bind (docs/mac-mini.md › Session API, Restart and Binding).
+// A named Restart against the relaunched worker's first bind (docs/server.md › Session API, Restart and Binding).
 // recorder/session.ts runs for real against Postgres; Pi160 is a fake on port 0 whose relaunched worker gets its
 // session bound before Pi160's Ok reaches Bun, the fastest a relaunch can be.
 //

@@ -1,5 +1,5 @@
 // Recordings, experiment.bind, the Restart's close-and-open and the timeline
-// (design doc › Verification › Recorder; Mac mini › Recorder › Recording identity, Session API, Light rows).
+// (design doc › Verification › Recorder; Server › Recorder › Recording identity, Session API, Light rows).
 // The Restart is the harness's copy of what recorder/session.ts runs once Pi160 answers Ok.
 import { afterEach, beforeAll, beforeEach, describe, expect, setDefaultTimeout, test } from "bun:test";
 import {

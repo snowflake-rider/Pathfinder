@@ -13,6 +13,6 @@ Pathfinder 내비게이션 시스템의 설계를 주제별로 나눈 문서 모
 | [pi160-service.md](pi160-service.md) | 서비스와 모니터링: systemd 유닛, watchdog, Beszel |
 | [boards.md](boards.md) | 보드: AI-G, D3-G, 바닥 감지 |
 | [viewer.md](viewer.md) | 뷰어: 화면, HTTP 경로, `ViewState`, 명령 |
-| [mac-mini.md](mac-mini.md) | Mac mini: 레코더, NATS, Protobuf |
+| [server.md](server.md) | 서버: 레코더, NATS, Protobuf |
 | [verification.md](verification.md) | 검증: 테스트, 빌드 순서, 도구, 저장소 구조 |
-| [traffic.md](traffic.md) | 신호등 쪽: signal-node와 Mac이 받는 신호 정보 |
+| [traffic.md](traffic.md) | 신호등 쪽: signal-node와 서버가 받는 신호 정보 |

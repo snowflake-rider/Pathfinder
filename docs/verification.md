@@ -2,7 +2,7 @@
 
 무엇을 어떤 명령으로 검사하고, 각 검사가 무엇을 증명하는지 정리한다.
 
-모든 검사는 오프라인으로 이 Mac에서 돌고, aarch64 검사는 pi0805(Pi160과 같은 Raspberry Pi 5)에서 돈다. 지난 버그는 하나하나 이름 붙은 테스트로 남아 있다. 정확한 경우는 테스트가 갖고, 이 문서는 각 묶음이 무엇을 증명하는지만 적는다.
+모든 검사는 오프라인으로 이 서버에서 돌고, aarch64 검사는 pi0805(Pi160과 같은 Raspberry Pi 5)에서 돈다. 지난 버그는 하나하나 이름 붙은 테스트로 남아 있다. 정확한 경우는 테스트가 갖고, 이 문서는 각 묶음이 무엇을 증명하는지만 적는다.
 
 ## 명령 한눈에 보기
 
@@ -10,7 +10,7 @@
 | --------------------------------------------------------------- | ------------------------------------------------------------ |
 | `make verify`                                                   | `verify-nav`와 `verify-mac`을 차례로 실행한다. 전체 검사.    |
 | `make verify-nav`                                               | 내비게이션 쪽: pytest, AI-G C 테스트, gate model             |
-| `make verify-mac`                                               | Mac 쪽: 로컬 서비스를 띄운 뒤 C NATS 클라이언트와 Bun 테스트 |
+| `make verify-mac`                                               | 서버 쪽: 로컬 서비스를 띄운 뒤 C NATS 클라이언트와 Bun 테스트 |
 | `uv run pytest tests/parity`                                    | parity 테스트만                                              |
 | `make replay SCENARIO=<name>`                                   | 가짜 BEV-CAM과 가짜 보드로 worker를 replay 모드로 실행       |
 | `.claude/skills/verify-topst-nav/verify.sh flow <scenario ...>` | replay 시나리오를 끝에서 끝까지 몰고 증거를 남김             |
@@ -100,7 +100,7 @@ pi0805에서만 돈다. Pi160, AI-G, D3-G에서는 절대 실행하지 않는다
 - **보드 worker** (`boards_aarch64.sh`, 호스트는 `BOARDS_HOST`, 기본 `pi@pi0805`)
   - AI-G NPU worker가 gcc `-Werror`로 빌드되고 가짜 NPU 런타임에서 돈다.
   - `tests/boards`와 바닥 parity 테스트가 호스트 Python 3.13에서 돈다.
-  - D3-G worker의 답이 모든 parity fixture에서 이 Mac의 답과 바이트 단위로 같다.
+  - D3-G worker의 답이 모든 parity fixture에서 이 서버의 답과 바이트 단위로 같다.
 - **Venv smoke test** (`proof3_arm64.sh`, 호스트는 `PROOF3_HOST`, 기본 `pi@pi0805`)
   - 고정된 venv가 wheel만으로 설치된다.
   - pytest 묶음과 replay flow 5개가 통과한다.
@@ -119,7 +119,7 @@ pi0805에서만 돈다. Pi160, AI-G, D3-G에서는 절대 실행하지 않는다
 
 ## 빌드 순서
 
-1~6단계는 내비게이션이며 먼저 온다. 7~11단계는 이들을 막지 않는다. 내비게이션은 Mac 없이도 그대로 돈다.
+1~6단계는 내비게이션이며 먼저 온다. 7~11단계는 이들을 막지 않는다. 내비게이션은 서버 없이도 그대로 돈다.
 
 | 단계 | 내용                                                                   | 검사                                            |
 | ---- | ---------------------------------------------------------------------- | ----------------------------------------------- |
@@ -132,7 +132,7 @@ pi0805에서만 돈다. Pi160, AI-G, D3-G에서는 절대 실행하지 않는다
 | 7    | 레코더: 스키마, C publisher와 consumer, session API                    | `make -C nats test`, `bun test tests/recorder`  |
 | 8    | 가짜 신호등과 신호등 배지                                              | `bun test tests/ui`, `tests/traffic`            |
 | 9    | MoQ 영상을 송출하는 인코더 스레드                                      | Venv smoke test                                 |
-| 10   | Mac의 moq-relay와 `tailscale cert`                                     | Restart 뒤 영상을 손으로 확인                   |
+| 10   | 서버의 moq-relay와 `tailscale cert`                                     | Restart 뒤 영상을 손으로 확인                   |
 | 11   | UI와 Bun 서버                                                          | `make replay`에 대한 View poll과 명령           |
 
 ## 도구

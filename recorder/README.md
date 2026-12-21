@@ -2,11 +2,11 @@
 
 # `recorder`
 
-**Mac 쪽: 페이지를 서빙하고 `nats/consumer`를 띄우는 Bun 프로세스 하나.**
+**서버 쪽: 페이지를 서빙하고 `nats/consumer`를 띄우는 Bun 프로세스 하나.**
 
-![TypeScript / Bun](https://img.shields.io/badge/TypeScript%20%2F%20Bun-000000?style=flat-square&logo=bun&logoColor=white) ![TimescaleDB](https://img.shields.io/badge/TimescaleDB-FDB515?style=flat-square&logo=timescale&logoColor=black) [![owner: P0, P5, P6](https://img.shields.io/badge/owner-P0%2C%20P5%2C%20P6-6f42c1?style=flat-square)](../BUILD_PLAN.md) [![spec: Mac mini](https://img.shields.io/badge/spec-Mac%20mini-0a7ea4?style=flat-square)](../docs/mac-mini.md) ![check: services-up + bun test](https://img.shields.io/badge/check-services--up%20%2B%20bun%20test-2ea44f?style=flat-square)
+![TypeScript / Bun](https://img.shields.io/badge/TypeScript%20%2F%20Bun-000000?style=flat-square&logo=bun&logoColor=white) ![TimescaleDB](https://img.shields.io/badge/TimescaleDB-FDB515?style=flat-square&logo=timescale&logoColor=black) [![owner: P0, P5, P6](https://img.shields.io/badge/owner-P0%2C%20P5%2C%20P6-6f42c1?style=flat-square)](../BUILD_PLAN.md) [![spec: Server](https://img.shields.io/badge/spec-Server-0a7ea4?style=flat-square)](../docs/server.md) ![check: services-up + bun test](https://img.shields.io/badge/check-services--up%20%2B%20bun%20test-2ea44f?style=flat-square)
 
-**[루트 README](../README.md) · [문서](../docs/mac-mini.md) · [한눈에 보기](#한눈에-보기)**
+**[루트 README](../README.md) · [문서](../docs/server.md) · [한눈에 보기](#한눈에-보기)**
 
 한 줄로 검사: `make services-up && bun test tests/recorder tests/server`
 
@@ -31,7 +31,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 📦 **담당** | P0, P5, P6 (파일별, 위 표 참고), [BUILD_PLAN.md](../BUILD_PLAN.md) 참고 |
-| 📐 **명세** | [`docs/mac-mini.md`](../docs/mac-mini.md): Recorder; [`docs/viewer.md`](../docs/viewer.md): Routes |
+| 📐 **명세** | [`docs/server.md`](../docs/server.md): Recorder; [`docs/viewer.md`](../docs/viewer.md): Routes |
 | ✅ **검사** | `make services-up && bun test tests/recorder tests/server` |
 
 설계와 규칙은 문서가 정하고, 정확한 값은 코드가 정합니다.

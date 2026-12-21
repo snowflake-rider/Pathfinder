@@ -2,11 +2,11 @@
 
 # `nats/consumer`
 
-**Mac 레코더 컨슈머. Bun의 자식 프로세스입니다.**
+**서버 레코더 컨슈머. Bun의 자식 프로세스입니다.**
 
-![C](https://img.shields.io/badge/C-A8B9CC?style=flat-square&logo=c&logoColor=white) ![NATS](https://img.shields.io/badge/NATS-27AAE1?style=flat-square&logo=natsdotio&logoColor=white) [![owner: P5](https://img.shields.io/badge/owner-P5-6f42c1?style=flat-square)](../../BUILD_PLAN.md) [![spec: Mac mini › Recorder › Consumer](https://img.shields.io/badge/spec-Mac%20mini%20%E2%80%BA%20Recorder%20%E2%80%BA%20Consumer-0a7ea4?style=flat-square)](../../docs/mac-mini.md) ![check: make -C nats test](https://img.shields.io/badge/check-make%20--C%20nats%20test-2ea44f?style=flat-square)
+![C](https://img.shields.io/badge/C-A8B9CC?style=flat-square&logo=c&logoColor=white) ![NATS](https://img.shields.io/badge/NATS-27AAE1?style=flat-square&logo=natsdotio&logoColor=white) [![owner: P5](https://img.shields.io/badge/owner-P5-6f42c1?style=flat-square)](../../BUILD_PLAN.md) [![spec: Server › Recorder › Consumer](https://img.shields.io/badge/spec-Server%20%E2%80%BA%20Recorder%20%E2%80%BA%20Consumer-0a7ea4?style=flat-square)](../../docs/server.md) ![check: make -C nats test](https://img.shields.io/badge/check-make%20--C%20nats%20test-2ea44f?style=flat-square)
 
-**[↑ 상위 폴더](../README.md) · [루트 README](../../README.md) · [문서](../../docs/mac-mini.md) · [한눈에 보기](#한눈에-보기)**
+**[↑ 상위 폴더](../README.md) · [루트 README](../../README.md) · [문서](../../docs/server.md) · [한눈에 보기](#한눈에-보기)**
 
 한 줄로 검사: `make -C nats test`
 
@@ -30,7 +30,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 📦 **담당** | P5, [BUILD_PLAN.md](../../BUILD_PLAN.md) 참고 |
-| 📐 **명세** | [`docs/mac-mini.md`](../../docs/mac-mini.md): Recorder › Consumer |
+| 📐 **명세** | [`docs/server.md`](../../docs/server.md): Recorder › Consumer |
 | ✅ **검사** | `make -C nats test` |
 
 기준은 문서이며, 이 파일은 문서를 가리키기만 합니다.

@@ -1,4 +1,4 @@
-// topst-rebuild wire schema (design doc › Mac mini › Protobuf plan).
+// topst-rebuild wire schema (design doc › Server › Protobuf plan).
 // GridState is the rebuild's own. Signal, SignalState and Heartbeat are copied from
 // signal-node (signal-node/proto/crosswalk.proto, commit f6eebca) with the same names,
 // types and field numbers, so the bytes on the wire are identical; never edit them here.

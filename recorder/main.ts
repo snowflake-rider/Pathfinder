@@ -1,4 +1,4 @@
-// recorder/main.ts: the recorder's one Bun process (design doc › Mac mini › Processes).
+// recorder/main.ts: the recorder's one Bun process (design doc › Server › Processes).
 // Serves the viewer on 127.0.0.1:8765 and spawns nats/consumer/ at start and again whenever it exits.
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";

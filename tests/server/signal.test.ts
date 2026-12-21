@@ -29,7 +29,7 @@ describe("GET /signal online rule", () => {
     expect(book.view(0)).toBeNull();
   });
 
-  test("offline after 2 s with no new line from that node, on the Mac clock", () => {
+  test("offline after 2 s with no new line from that node, on the Server clock", () => {
     const book = new SignalBook();
     book.apply(sig("hh-01", "GREEN"), 10_000);
     expect(book.view(11_999)?.online).toBe(true);
@@ -53,7 +53,7 @@ describe("GET /signal online rule", () => {
     expect(book.view(400)?.online).toBe(true);
   });
 
-  test("the Pi 5 clock in the line is never compared with the Mac clock", () => {
+  test("the Pi 5 clock in the line is never compared with the Server clock", () => {
     const book = new SignalBook();
     book.apply(sig("hh-01", "GREEN"), 50);
     expect(book.view(60)?.online).toBe(true);

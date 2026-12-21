@@ -4,9 +4,9 @@
 
 **`crosswalk.proto`와 `event_id.py` (uuid5).**
 
-![Protocol Buffers](https://img.shields.io/badge/Protocol%20Buffers-4285F4?style=flat-square) ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) [![owner: P0](https://img.shields.io/badge/owner-P0-6f42c1?style=flat-square)](../BUILD_PLAN.md) [![spec: Mac mini › Protobuf plan](https://img.shields.io/badge/spec-Mac%20mini%20%E2%80%BA%20Protobuf%20plan-0a7ea4?style=flat-square)](../docs/mac-mini.md) ![check: make proto + pytest](https://img.shields.io/badge/check-make%20proto%20%2B%20pytest-2ea44f?style=flat-square)
+![Protocol Buffers](https://img.shields.io/badge/Protocol%20Buffers-4285F4?style=flat-square) ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) [![owner: P0](https://img.shields.io/badge/owner-P0-6f42c1?style=flat-square)](../BUILD_PLAN.md) [![spec: Server › Protobuf plan](https://img.shields.io/badge/spec-Server%20%E2%80%BA%20Protobuf%20plan-0a7ea4?style=flat-square)](../docs/server.md) ![check: make proto + pytest](https://img.shields.io/badge/check-make%20proto%20%2B%20pytest-2ea44f?style=flat-square)
 
-**[루트 README](../README.md) · [문서](../docs/mac-mini.md) · [한눈에 보기](#한눈에-보기)**
+**[루트 README](../README.md) · [문서](../docs/server.md) · [한눈에 보기](#한눈에-보기)**
 
 한 줄로 검사: `make proto && uv run pytest tests/test_contracts.py`
 
@@ -26,7 +26,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 📦 **담당** | P0, [BUILD_PLAN.md](../BUILD_PLAN.md) 참고 |
-| 📐 **명세** | [`docs/mac-mini.md`](../docs/mac-mini.md): Protobuf plan, NATS path |
+| 📐 **명세** | [`docs/server.md`](../docs/server.md): Protobuf plan, NATS path |
 | ✅ **검사** | `make proto && uv run pytest tests/test_contracts.py` |
 
 설계와 규칙은 문서가 정하고, 정확한 값은 코드가 정합니다.

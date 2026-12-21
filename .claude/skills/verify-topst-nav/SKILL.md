@@ -42,7 +42,7 @@ Everything goes through one script, run from the repo root:
 | `flow <scenario ...>` | For each scenario: `launch`, its telling `await`, `snap`, the motion fields, `command restart`, `await session new`, the telling `await` again in the new session, `snap`, `cleanup`. `flow capture_end` checks the worker exits 1. Exit 0 only if every flow passed. |
 | `cleanup` | INT (Ctrl-C), then KILL, to the recorded process group. Removes `.verify/run/<id>`, keeps `.verify/evidence/<id>` (with the worker's exit statuses in `exits`), and fails if the evidence went missing. |
 
-Settings: `TOPST_VERIFY_PORT` (default 8766, kept off 8765, which the Mac page host owns), `TOPST_VERIFY_READY_S` (default 30) and `TOPST_VERIFY_RELAUNCH_S` (default 0.5, the stand-in for `RestartSec=3`).
+Settings: `TOPST_VERIFY_PORT` (default 8766, kept off 8765, which the Server page host owns), `TOPST_VERIFY_READY_S` (default 30) and `TOPST_VERIFY_RELAUNCH_S` (default 0.5, the stand-in for `RestartSec=3`).
 
 ## Launch
 

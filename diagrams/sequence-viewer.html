@@ -73,7 +73,7 @@
     <div class="diagram-container">
       <svg viewBox="0 0 1040 736" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sequence-viewer-title sequence-viewer-desc">
         <title id="sequence-viewer-title">The viewer: polling /view and Restart</title>
-        <desc id="sequence-viewer-desc">Sequence diagram of the viewer: the browser tab polls GET /view through the Bun server on the Mac, which proxies it to the Pi160 worker and binds the session of each reply; a Restart sent as POST /command reaches step() as a bare Restart, step() answers Ok in any state and exits, and systemd relaunches the worker into a new session after RestartSec=3.</desc>
+        <desc id="sequence-viewer-desc">Sequence diagram of the viewer: the browser tab polls GET /view through the Bun process on the Server, which proxies it to the Pi160 worker and binds the session of each reply; a Restart sent as POST /command reaches step() as a bare Restart, step() answers Ok in any state and exits, and systemd relaunches the worker into a new session after RestartSec=3.</desc>
         <defs>
           <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
           <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
@@ -258,7 +258,7 @@
         <text x="694" y="708" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">step() decides at once</text>
       </svg>
     </div>
-    <p class="caption">From the design doc: Viewer, with detail from Pi160 › Worker and Mac mini › Recorder › Session API.</p>
+    <p class="caption">From the design doc: Viewer, with detail from Pi160 › Worker and Server › Recorder › Session API.</p>
   </div>
 </body>
 </html>

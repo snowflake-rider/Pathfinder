@@ -1,5 +1,5 @@
-/* decode.h: the consumer's pure half (design doc › Mac mini › Recorder › Consumer,
- * Mac mini › Protobuf plan › Field to column mapping). No I/O, no clock: topst-consumer.c
+/* decode.h: the consumer's pure half (design doc › Server › Recorder › Consumer,
+ * Server › Protobuf plan › Field to column mapping). No I/O, no clock: topst-consumer.c
  * passes in the bytes, the Nats-Msg-Id header and the received_at stamp. */
 #ifndef TOPST_CONSUMER_DECODE_H
 #define TOPST_CONSUMER_DECODE_H
@@ -34,7 +34,7 @@ void row_free(Row *r);
 
 /* $1 event_id, $2 session, $3 frame_seq, $4 captured_at_ms, $5 received_at_ms,
  * $6 obstacle_count, $7 person_detected, $8 route_status, $9 route_points,
- * $10 stored_at_us: the JetStream store time (Mac clock), experiment.bind's seen_at. */
+ * $10 stored_at_us: the JetStream store time (Server clock), experiment.bind's seen_at. */
 extern const char GRID_SQL[];
 /* $1 node_id, $2 frame_seq, $3 captured_at_ms, $4 received_at_ms, $5 signal,
  * $6 remaining_seconds, $7 confidence. */

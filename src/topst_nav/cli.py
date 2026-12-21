@@ -55,14 +55,14 @@ def _parser() -> argparse.ArgumentParser:
     live.add_argument("--aig-addr", required=True, help="AI-G's fixed address, the only one admitted as AI-G")
     live.add_argument("--d3-addr", required=True, help="D3-G's fixed address, the only one admitted as D3-G")
     live.add_argument("--board-port", type=int, default=BOARD_PORT)
-    live.add_argument("--allow", action="append", default=[], help="a non-loopback source HTTP serves (the Mac)")
+    live.add_argument("--allow", action="append", default=[], help="a non-loopback source HTTP serves (the Server)")
     live.add_argument(
         "--nats", metavar="URL", help="start nats/publisher/ with this NATS URL (default: $TOPST_NATS_URL; dev only)"
     )
     _video_args(live)
     _launch_args(live)
 
-    rep = sub.add_parser("replay", help="the worker on this Mac with the fake camera and fake boards")
+    rep = sub.add_parser("replay", help="the worker on this Server with the fake camera and fake boards")
     rep.add_argument("--port", type=int, default=REPLAY_HTTP_PORT)
     rep.add_argument("--scenario", choices=[s.value for s in Scenario], default=DEFAULT_SCENARIO.value)
     rep.add_argument("--nats", metavar="URL", help="start the real nats/publisher/ instead of the recording fake")

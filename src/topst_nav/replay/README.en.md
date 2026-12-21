@@ -2,7 +2,7 @@
 
 # `src/topst_nav/replay`
 
-**Fakes for running the worker on this Mac.**
+**Fakes for running the worker on this Server.**
 
 ![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white) [![owner P4, P0](https://img.shields.io/badge/owner-P4%2C%20P0-6f42c1?style=flat-square)](../../../BUILD_PLAN.md) [![spec Verification › Build order](https://img.shields.io/badge/spec-Verification%20%E2%80%BA%20Build%20order-0a7ea4?style=flat-square)](../../../docs/verification.md) ![check make replay](https://img.shields.io/badge/check-make%20replay-2ea44f?style=flat-square)
 

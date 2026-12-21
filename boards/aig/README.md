@@ -24,7 +24,7 @@ YOLOv8s는 [`detector.h`](detector.h) 뒤에 있습니다. 워커는 사람(clas
 | --- | --- |
 | [`aig_worker.c`](aig_worker.c) | 워커 |
 | [`detector.h`](detector.h) | YOLOv8s 앞에 놓인 검출기 인터페이스 |
-| [`detector_stub.c`](detector_stub.c) | 이 Mac에서 테스트를 돌릴 때 씁니다 |
+| [`detector_stub.c`](detector_stub.c) | 이 서버에서 테스트를 돌릴 때 씁니다 |
 | [`detector_npu.c`](detector_npu.c) | 보드에서 돌아갑니다. 테스트에서는 [`fake_npu/`](fake_npu/)의 가짜 NPU 런타임에 붙여 돌립니다(`make fake-npu-test`) |
 | [`tests/`](tests/README.md) | C 테스트 |
 

@@ -30,9 +30,9 @@ Pi160에서 도는 Python 프로세스 하나로, 캡처·보드 교환·계획�
 | `io/capture` | BEV-CAM의 고정 링크 `/dev/bev-cam`만 연다. FFmpeg MJPEG 출력을 읽어 캡처 시각과 함께 `FrameCaptured`를 넣고, 캡처가 닫히면 `CaptureEnded`를 넣는다.             |
 | `io/boards`  | AI-G와 D3-G의 TCP 응답을 읽어 `BoardReplied`를 넣는다. 타임아웃은 직접 판단하지 않고, 리듀서가 `Tick`에서 판단한다.                                             |
 | `io/launch`  | 시작할 때 보드마다 SSH 세션을 하나씩 연다. 세션이 스스로 끝나면 워커는 상태 70으로 멈춘다.                                                                      |
-| `io/http`    | Mac 프록시를 거친 브라우저 요청을 `CommandReceived`로 바꾸고, `/view`에서 `ViewState`를 제공한다.                                                               |
+| `io/http`    | 서버 프록시를 거친 브라우저 요청을 `CommandReceived`로 바꾸고, `/view`에서 `ViewState`를 제공한다.                                                               |
 | `io/video`   | `PublishFrame`을 MoQ 비디오 트랙용 인코더에 넘긴다. 프레임 타임스탬프는 캡처 시각(마이크로초)이다.                                                              |
-| `io/nats`    | 1초마다 최신 `ViewState`를 Pi160 벽시계 시각을 찍은 `GridState` protobuf로 만들어 C 퍼블리셔의 stdin에 쓴다. 퍼블리셔는 Mac의 NATS 스트림 `CROSSWALK`로 보낸다. |
+| `io/nats`    | 1초마다 최신 `ViewState`를 Pi160 벽시계 시각을 찍은 `GridState` protobuf로 만들어 C 퍼블리셔의 stdin에 쓴다. 퍼블리셔는 서버의 NATS 스트림 `CROSSWALK`로 보낸다. |
 | `io/notify`  | 시작 시 한 번 `READY=1`, `Watchdog` 효과마다 `WATCHDOG=1`을 `NOTIFY_SOCKET`에 쓴다.                                                                             |
 | `io/runtime` | 이벤트 큐를 돌리며 `step()`을 부르고 각 효과를 실행한다.                                                                                                        |
 
@@ -126,7 +126,7 @@ systemd가 워커를 `topst-nav.service`로 실행한다. 런타임이 시작되
 | 항목            | 값                                                                            |
 | --------------- | ----------------------------------------------------------------------------- |
 | 서버            | `ThreadingHTTPServer`, 별도 스레드                                            |
-| 포트            | `8765` (Mac의 replay는 `8766`)                                                |
+| 포트            | `8765` (서버의 replay는 `8766`)                                                |
 | 바인드          | `0.0.0.0`                                                                     |
 | `GET /view`     | 최신 `ViewState`를 읽기 전용으로 돌려준다.                                    |
 | `POST /command` | 명령 하나, `Restart`만 받는다. 루프에 넘기고 `step()`이 결정하는 즉시 답한다. |
@@ -134,9 +134,9 @@ systemd가 워커를 `topst-nav.service`로 실행한다. 런타임이 시작되
 - 핸들러는 `NavState`를 건드리지 않는다.
 - 접근 제어
   - `0.0.0.0`에 바인드하므로 Tailscale과의 부팅 순서 규칙이 필요 없다.
-  - Mac의 Tailscale IP(`--allow`)와 loopback에만 답하고, 그 밖의 출처는 거부한다. 그래서 로컬 테스트와 Pi160 위의 `curl`도 동작한다.
+  - 서버의 Tailscale IP(`--allow`)와 loopback에만 답하고, 그 밖의 출처는 거부한다. 그래서 로컬 테스트와 Pi160 위의 `curl`도 동작한다.
 - 브라우저 경로
-  - Mac의 Bun 서버가 `GET /view`와 `POST /command`를 Pi160으로 프록시한다.
+  - 서버의 Bun 프로세스가 `GET /view`와 `POST /command`를 Pi160으로 프록시한다.
   - 탭은 `view_poll_ms`마다 `/view`를 폴링한다.
 
 ## 렌더링

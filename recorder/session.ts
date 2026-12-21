@@ -1,4 +1,4 @@
-// recorder/session.ts: the session API (design doc › Mac mini › Recorder › Session API).
+// recorder/session.ts: the session API (design doc › Server › Recorder › Session API).
 // With experiment.bind, the only writer of experiment.sessions.
 import type { SQL } from "bun";
 import type {
@@ -70,7 +70,7 @@ export function pgStore(sql: SQL): RecordingStore {
 const RESTART: Command = { kind: "restart" };
 
 /**
- * Restart sends Pi160 a Command that carries only its kind; the name never leaves the Mac. Pi160 is asked inside
+ * Restart sends Pi160 a Command that carries only its kind; the name never leaves the Server. Pi160 is asked inside
  * the store's Restart transaction, so the recording opens before any bind of the relaunched session can run.
  * No complete reply means Pi160 is between its exit and its relaunch: RESTARTING, and no recording
  * closes or opens. A complete reply other than ok is a fault in this server, so it throws.

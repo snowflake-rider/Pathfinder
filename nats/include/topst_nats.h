@@ -1,4 +1,4 @@
-/* topst_nats.h: process contracts of the two NATS clients (design doc › Mac mini › NATS path).
+/* topst_nats.h: process contracts of the two NATS clients (design doc › Server › NATS path).
  *
  * nats/publisher/ is a child of the Pi160 worker. io/nats writes each GridState to its stdin as
  * one frame: a 4-byte big-endian length, then that many encoded GridState bytes, with
@@ -8,7 +8,7 @@
  * the queue is full a new message drops the oldest. At stdin EOF it publishes what is queued,
  * waits for each ack, then exits TOPST_PUB_EXIT_OK.
  *
- * nats/consumer/ is a child of recorder/main.ts on the Mac. It reads stream CROSSWALK through
+ * nats/consumer/ is a child of recorder/main.ts on the Server. It reads stream CROSSWALK through
  * the durable JetStream consumer TOPST_NATS_RECORDER_DURABLE and core hb.> as NATS user
  * TOPST_NATS_RECORDER_USER, writes rows, and prints one ConsumerLine (recorder/contracts.ts)
  * per SignalState and Heartbeat on stdout.

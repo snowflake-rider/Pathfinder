@@ -1,5 +1,5 @@
 # OWNER: P4
-"""ViewState to GridState for the C NATS publisher (design doc: Mac mini › NATS path › Publisher and transport).
+"""ViewState to GridState for the C NATS publisher (design doc: Server › NATS path › Publisher and transport).
 
 Once a second io/nats reads the newest ViewState and, only in LIVE and only for a seq new since its
 last write, writes one GridState to the stdin of nats/publisher/topst-publisher: a 4-byte big-endian

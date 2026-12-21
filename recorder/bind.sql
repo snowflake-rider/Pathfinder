@@ -1,10 +1,10 @@
--- recorder/bind.sql: experiment.bind (design doc › Mac mini › Recorder › Session API, Processes).
+-- recorder/bind.sql: experiment.bind (design doc › Server › Recorder › Session API, Processes).
 -- Applied after recorder/schema.sql. Safe to run again: DROP IF EXISTS and CREATE OR REPLACE, then
 -- REVOKE and GRANT.
 --
 -- Called for the session of every /view reply Bun proxies (recorder/session.ts) and for every
 -- GridState, in the statement that writes its row (nats/consumer/). seen_at is when that message
--- reached the Mac: the consumer passes its JetStream store time, so a replayed backlog keeps its own
+-- reached the Server: the consumer passes its JetStream store time, so a replayed backlog keeps its own
 -- order; the /view proxy passes none, which means now. Returns the experiment.sessions.id of the
 -- recording that session belongs to:
 --   a session that names a recording gets it, open or closed;

@@ -6,7 +6,7 @@ import { bundleScript, bundleStyle } from "./bundle.ts";
 import type { ConsumerLine, SessionApi, SessionCommand, SessionOutcome, SignalLine, SignalView } from "./contracts.ts";
 import { checkName, isViewState } from "./wire.ts";
 
-/** A node is offline after this long with no new consumer line from it, on the Mac clock. */
+/** A node is offline after this long with no new consumer line from it, on the Server clock. */
 export const SILENCE_MS = 2000;
 
 /** The latest SignalState and Heartbeat per node, as GET /signal reports them. */

@@ -3,7 +3,7 @@
 
 A ThreadingHTTPServer in its own thread; its handlers never touch NavState. GET serves the newest
 immutable ViewState. POST submits the one command and answers once step() decides it. Only loopback
-and the allowed addresses (the Mac's Tailscale IP) are served; every other source is refused.
+and the allowed addresses (the Server's Tailscale IP) are served; every other source is refused.
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ def parse_command(body: bytes) -> Restart | None:
 
 
 def source_allowed(host: str, allow: frozenset[str]) -> bool:
-    """Loopback, or an address in `allow` (the Mac's Tailscale IP on Pi160); refuse every other source."""
+    """Loopback, or an address in `allow` (the Server's Tailscale IP on Pi160); refuse every other source."""
     try:
         ip = ipaddress.ip_address(host.split("%", 1)[0])
     except ValueError:

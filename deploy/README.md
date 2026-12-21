@@ -16,7 +16,7 @@
 
 ---
 
-[`topst-nav.service`](topst-nav.service)와 [`99-bev-cam.rules`](99-bev-cam.rules)는 여기서 텍스트로만 검사합니다. 이 Mac에는 절대 설치하지 않습니다.
+[`topst-nav.service`](topst-nav.service)와 [`99-bev-cam.rules`](99-bev-cam.rules)는 여기서 텍스트로만 검사합니다. 이 서버에는 절대 설치하지 않습니다.
 
 - **유닛.** `topst` 사용자로 돌고, NATS URL은 `/etc/topst-nav.env`의 `TOPST_NATS_URL`로 받습니다.
 - **udev 규칙.** BEV-CAM 하나에만 `/dev/bev-cam`을 만듭니다. `XXXX` 자리는 설치할 때 그 카메라의 값으로 채웁니다.
