@@ -25,7 +25,7 @@ Check everything in one line: `make verify`
 
 ## Overview
 
-Pathfinder (repository `topst-rebuild`) is navigation that finds a route from BEV-CAM frames. Four machines share the work. Pi160 runs the navigation, AI-G detects people, D3-G replies with floor regions, and the Mac mini records the results and serves the viewer. Pi160 runs Python, AI-G runs C (YOLOv8s), D3-G runs Python (OpenCV), and the Mac mini runs Bun (TypeScript) and C.
+Pathfinder (repository `topst-rebuild`) is navigation that finds a route from BEV-CAM frames. Six machines share the work. Pi160 runs the navigation, AI-G detects people, and D3-G replies with floor regions. On the traffic-light side, Pi173 reads the pedestrian signal's color and remaining seconds, and its own AI-G detects the signal. The Server records the results and serves the viewer. Pi160 runs Python, AI-G runs C (YOLOv8s), D3-G runs Python (OpenCV), Pi173 runs C, its AI-G runs C++, and the Server runs Bun (TypeScript) and C. Navigation never reads the traffic-light readings.
 
 The design lives in [`docs/`](docs/README.md).
 
@@ -36,7 +36,9 @@ The design lives in [`docs/`](docs/README.md).
 | Pi160 | Navigation worker. Runs as the `topst` systemd unit, reads BEV-CAM frames from `/dev/bev-cam`, sends each JPEG to both boards, runs the pure core, serves `GET /view` and `POST /command`, and publishes GridState. | Python 3.13 | [`src/topst_nav/`](src/topst_nav/README.en.md), [`deploy/`](deploy/README.en.md), [`nats/publisher/`](nats/publisher/README.en.md) |
 | AI-G | Person detection with YOLOv8s. Reports people (class 1) only. | C | [`boards/aig/`](boards/aig/README.en.md) |
 | D3-G | Floor worker. Replies with the floor regions of each JPEG. | Python (OpenCV) | [`boards/d3g/`](boards/d3g/README.en.md) |
-| Mac mini | Recorder. One Bun process serves the viewer and spawns the NATS consumer, which writes rows to TimescaleDB. | TypeScript (Bun), C | [`recorder/`](recorder/README.en.md), [`ui/`](ui/README.en.md), [`nats/consumer/`](nats/consumer/README.en.md) |
+| Pi173 | Traffic-light node (Raspberry Pi 5). Sends webcam frames to its own AI-G, reads the 7-segment remaining seconds, stabilizes them, and publishes `SignalState` (every frame) and `Heartbeat` (every second) to the Server's NATS. | C | [`signal-node/pi/`](signal-node/README.md) |
+| AI-G (Pi173) | Traffic-light inference server. Wired directly to Pi173 (TCP :9000), it finds red and green signals and the digit window with YOLO. Backends: `npu`, `onnx`, `mock`. | C++ | [`signal-node/aig/`](signal-node/README.md) |
+| Server | Recorder. One Bun process serves the viewer and spawns the NATS consumer, which writes rows to TimescaleDB. | TypeScript (Bun), C | [`recorder/`](recorder/README.en.md), [`ui/`](ui/README.en.md), [`nats/consumer/`](nats/consumer/README.en.md) |
 
 ## Data flow
 
@@ -56,24 +58,34 @@ flowchart LR
   boards_io <-->|"JPEG, JSON reply"| aig["AI-G · boards/aig<br/>YOLOv8s, people only"]
   boards_io <-->|"JPEG, JSON reply"| d3g["D3-G · boards/d3g<br/>floor regions"]
 
-  pub --> stream[("NATS JetStream<br/>stream CROSSWALK")]
+  webcam["Webcam<br/>pedestrian signal"] --> hh
 
-  subgraph mac["Mac mini"]
+  subgraph pi173["Pi173 · signal-node/pi"]
+    hh["hh_node<br/>7-segment reading, stabilizer"]
+  end
+
+  hh <-->|"RGB frames, detections (TCP :9000)"| sig_aig["AI-G · signal-node/aig<br/>YOLO, signal and digits"]
+
+  pub --> stream[("NATS JetStream<br/>stream CROSSWALK")]
+  hh -->|"SignalState"| stream
+
+  subgraph mac["Server"]
     consumer["nats/consumer (C)"] --> db[("TimescaleDB")]
     consumer -->|"JSON lines"| recorder["recorder/ (Bun)"]
     recorder -->|"serves 127.0.0.1:8765"| viewer["ui/ viewer"]
   end
 
   stream --> consumer
+  hh -.->|"Heartbeat (core NATS, not stored)"| consumer
   recorder -->|"proxies /view and /command"| http
 ```
 
 - **[`src/topst_nav/core`](src/topst_nav/core/README.en.md)**: the pure reducer. `NavState` changes only through `step()`.
 - **[`src/topst_nav/io`](src/topst_nav/io/README.en.md)**: the shell that wires up the camera, boards, HTTP and NATS.
 - **[`boards/aig`](boards/aig/README.en.md)**, **[`boards/d3g`](boards/d3g/README.en.md)**: person detection (AI-G) and floor regions (D3-G).
-- **[`nats/`](nats/README.en.md)**: the Pi160 publisher and the Mac consumer.
-- **[`recorder/`](recorder/README.en.md)**, **[`ui/`](ui/README.en.md)**: the Bun server and viewer on the Mac.
-- **[`signal-node/`](signal-node/README.md)**: the traffic-light node on its own Pi 5 and AI-G. It publishes `SignalState` and `Heartbeat` to the Mac's NATS. Navigation never reads it ([`docs/traffic.md`](docs/traffic.md)).
+- **[`nats/`](nats/README.en.md)**: the Pi160 publisher and the Server consumer.
+- **[`recorder/`](recorder/README.en.md)**, **[`ui/`](ui/README.en.md)**: the Bun recorder and viewer on the Server.
+- **[`signal-node/`](signal-node/README.md)**: the traffic-light node on Pi173 and its AI-G. It publishes `SignalState` and `Heartbeat` to the Server's NATS. Navigation never reads it ([`docs/traffic.md`](docs/traffic.md)).
 
 ## Quick start
 
@@ -109,7 +121,7 @@ bun install
 | `make verify-nav` | Runs the Python tests, `make -C boards/aig test`, and the gate model on the real core. |
 | `make verify-mac` | Starts the services, then runs `make -C nats test` and `bun test tests/recorder tests/server tests/ui`. |
 | `make proto` | Regenerates the Python and C code from `proto/crosswalk.proto`. |
-| `make replay` | Runs the Pi160 worker on this Mac with a fake camera and fake boards. The defaults are `PORT=8766` and `SCENARIO=clear`. |
+| `make replay` | Runs the Pi160 worker on this computer with a fake camera and fake boards. The defaults are `PORT=8766` and `SCENARIO=clear`. |
 | `make services-up` | Starts NATS JetStream and TimescaleDB in Docker. |
 | `make services-down` | Stops them. |
 | `cmake -S signal-node/pi -B signal-node/pi/build -DBUILD_NODE=OFF && cmake --build signal-node/pi/build && signal-node/pi/build/hh_tests` | Runs signal-node's hardware-free unit tests (7-segment reading and the stabilizer). `make verify` does not build signal-node. |
@@ -147,7 +159,7 @@ Every folder has its own README in English and Korean (`README.md` in Korean, th
 | [`src/topst_nav/`](src/topst_nav/README.en.md) | Pi160 worker: `core/` (pure reducer), `io/` (shell), `replay/` (fakes) |
 | [`boards/`](boards/README.en.md) | AI-G C worker and D3-G floor worker |
 | [`protocol/`](protocol/README.en.md), [`proto/`](proto/README.en.md) | Board wire constants; protobuf messages and `event_id` |
-| [`nats/`](nats/README.en.md) | C NATS publisher (Pi160) and consumer (Mac) |
+| [`nats/`](nats/README.en.md) | C NATS publisher (Pi160) and consumer (Server) |
 | [`recorder/`](recorder/README.en.md) | Bun server, session API, SQL |
 | [`ui/`](ui/README.en.md) | Viewer page |
 | [`deploy/`](deploy/README.en.md) | systemd unit and the BEV-CAM udev rule (`/dev/bev-cam`) |

@@ -6,7 +6,7 @@ FR-02, FR-03, FR-04(HH), FR-06(노드 heartbeat), NFR-02, NFR-07, NFR-09.
 ```
 웹캠 ─USB─ Pi 5 ──이더넷(TCP :9000)── AI-G (YOLOv8 상시 추론 서버)
              │
-             └─Wi-Fi── NATS (맥북)
+             └─Wi-Fi── NATS (서버)
                  crosswalk.hh.<node_id>.state  SignalState, 프레임마다
                  hb.<node_id>                  Heartbeat, 1초마다
 ```
@@ -41,7 +41,7 @@ PC의 WSL(Ubuntu)에서도 똑같이 빌드할 수 있다. 웹캠 없이 `--imag
 |---|---|---|
 | Pi eth0 | 192.168.0.1/24 | **Pi↔AI-G 랜선 직결 시 두 기기 간 연결 IP** (NetworkManager `netplan-eth0` 에 고정) |
 | AI-G eth0 | 192.168.0.100/24 | **Pi↔AI-G 랜선 직결 시 두 기기 간 연결 IP** (보드 기본 설정, systemd-networkd) |
-| Pi wlan0 | `<파이 ip>` (DHCP 또는 고정) | 무선 네트워크, 맥북(NATS)과 통신 |
+| Pi wlan0 | `<파이 ip>` (DHCP 또는 고정) | 무선 네트워크, 서버(NATS)와 통신 |
 
 192.168.0.x 는 Pi 와 AI-G 를 랜선 한 줄로 직결했을 때 두 기기끼리만 쓰는 주소다 (인터넷·외부망과 무관).
 AI-G 는 무선이 없어 Pi 와만 연결된다. AI-G 콘솔은 USB-TTL(115200)로 본다.
@@ -96,7 +96,7 @@ NPU 는 보드의 `/usr/lib/libtcndnpu.so.1` 을 실행 중에 `dlopen` 으로 �
 
 # Pi (--aig 192.168.0.100 = Pi↔AI-G 랜선 직결 시 두 기기 간 연결 IP)
 ./build/hh_node --aig 192.168.0.100:9000 --dry-run -v                # NATS 없이 stdout으로 확인
-./build/hh_node --aig 192.168.0.100:9000 --nats nats://<맥북 ip>:4222 --node-id hh-01
+./build/hh_node --aig 192.168.0.100:9000 --nats nats://<서버 ip>:4222 --node-id hh-01
 ./build/hh_node --aig ... --dry-run --save-dir frames --save-every 5 # 보정 이미지 수집
 ```
 
@@ -113,7 +113,7 @@ NPU 는 보드의 `/usr/lib/libtcndnpu.so.1` 을 실행 중에 `dlopen` 으로 �
 # Pi: 4MP 웹캠 1080p MJPEG, AI-G 에는 신호등 주변만 잘라 보내고 숫자는 원본 해상도로 읽는다
 #     --aig 192.168.0.100 = Pi↔AI-G 랜선 직결 시 두 기기 간 연결 IP
 ./build/hh_node --size 1920x1080 --fmt mjpeg --aig-roi 640,60,720,540 \
-    --aig 192.168.0.100:9000 --nats nats://<맥북 ip>:4222
+    --aig 192.168.0.100:9000 --nats nats://<서버 ip>:4222
 ```
 
 - `--class-map`: 모델 클래스를 프로토콜 번호(0 빨강, 1 초록, 2 숫자창)로 바꾼다. -1 은 버린다.
